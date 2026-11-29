@@ -1809,6 +1809,7 @@ const MessageItem: React.FC<MessageItemProps> = ({
                           onClose={onRefreshPolls}
                           onEdit={onEditPoll ? () => onEditPoll(matchedPoll) : undefined}
                           onDelete={onRefreshPolls}
+                          canManage={members.some((member) => member.userId === currentUserId && (member.role === "OWNER" || member.role === "ADMIN"))}
                         />
                       );
                     }

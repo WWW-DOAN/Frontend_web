@@ -30,7 +30,7 @@ const token = (userId) => {
 };
 function database(mode) {
   const code = `
-    const { AppDataSource, Conversation, ConversationMember, ConversationSummary, Message, User } = require('/app/dist/chat-service/src/db');
+    const { AppDataSource, Conversation, ConversationMember, ConversationSummary, ConversationPoll, PollVote, Message, User } = require('/app/dist/chat-service/src/db');
     const f = JSON.parse(process.env.CHAT_UI_FIXTURE);
     (async () => {
       AppDataSource.setOptions({ synchronize: false });
@@ -62,6 +62,8 @@ function database(mode) {
           const { connectRedis, closeRedis, cacheDeletePattern, getRedisClient } = require('/app/dist/chat-service/src/redis');
           await connectRedis();
           for (const conversationId of f.conversations) {
+            for (const poll of await repo(ConversationPoll).findBy({ conversationId })) await repo(PollVote).delete({ pollId: poll.id });
+            await repo(ConversationPoll).delete({ conversationId });
             const messages = await repo(Message).findBy({ conversationId });
             const redis = getRedisClient();
             await redis.del(['msgs:' + conversationId, ...messages.map((m) => 'msg:' + m.id)]);
@@ -236,6 +238,37 @@ async function screenshot(page, name) {
     await sender.locator('[id^="msg-"]').getByRole('img', { name: 'Gửi thất bại' }).waitFor();
     await sender.unroute(sendUrl);
     console.log('PASS: a rejected send keeps both the draft and failed bubble and displays the API error');
+
+    const headers = { Authorization: `Bearer ${token(a.id)}` };
+    const pollResponse = await sender.request.post(`http://localhost:4321/api/conversations/${ac}/polls`, {
+      headers, data: { question: 'Live poll results fixture', options: ['First answer', 'Second answer'] },
+    });
+    assert.equal(pollResponse.status(), 201);
+    const poll = await pollResponse.json();
+    const pollMessage = await sender.request.post(`http://localhost:4321/api/conversations/${ac}/messages`, {
+      headers, data: { content: `[Bình chọn] ${poll.question}`, attachments: [
+        { type: 'poll', contentType: 'application/poll', key: poll.id, name: poll.question },
+      ] },
+    });
+    assert.equal(pollMessage.status(), 201);
+    await receiver.getByRole('tab', { name: 'Tất cả', exact: true }).click();
+    await openConversation(receiver, a.displayName);
+    const observerCount = (count) => receiver.locator(`[aria-label="First answer: ${count} bình chọn"]`);
+    await observerCount(0).waitFor();
+    await sender.getByText('First answer', { exact: true }).click();
+    await sender.getByRole('button', { name: 'Bình chọn', exact: true }).click();
+    await observerCount(1).waitFor();
+    assert.equal(await receiver.getByRole('button', { name: 'Bình chọn', exact: true }).isVisible(), true,
+      'an observer who has not voted must see the updated counts');
+    await sender.getByRole('button', { name: 'Thu hồi', exact: true }).click();
+    await observerCount(0).waitFor();
+    await sender.getByText('First answer', { exact: true }).click();
+    await sender.getByRole('button', { name: 'Bình chọn', exact: true }).click();
+    await observerCount(1).waitFor();
+    await receiver.reload();
+    await openConversation(receiver, a.displayName);
+    await observerCount(1).waitFor();
+    console.log('PASS: non-voters see live per-answer counts after voting and withdrawal; results survive reload');
   } finally {
     for (const context of contexts) await context.close().catch(() => {});
     await browser?.close();

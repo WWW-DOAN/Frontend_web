@@ -165,6 +165,7 @@ interface PollItemProps {
   onClose?: () => void;
   onEdit?: () => void;
   onDelete?: () => void;
+  canManage?: boolean;
 }
 
 export default function PollItem({
@@ -175,6 +176,7 @@ export default function PollItem({
   onClose,
   onEdit,
   onDelete,
+  canManage = false,
 }: PollItemProps) {
   const t = useTrans();
   const authData = useAuthStore((s) => s.authData);
@@ -208,6 +210,7 @@ export default function PollItem({
       await chatService.votePoll(conversationId, poll.id, {
         option_ids: selectedOptions,
       });
+      setSelectedOptions([]);
       toast.success(t("POLL.VOTE_SUCCESS"));
       onVote?.();
     } catch (error) {
@@ -220,6 +223,7 @@ export default function PollItem({
   const handleWithdraw = async () => {
     try {
       await chatService.withdrawVote(conversationId, poll.id);
+      setSelectedOptions([]);
       toast.success(t("POLL.WITHDRAW_SUCCESS"));
       onWithdraw?.();
     } catch (error) {
@@ -245,7 +249,7 @@ export default function PollItem({
       setDeleteDialogOpen(false);
       onDelete?.();
     } catch (error) {
-      toast.error("Không thể xóa cuộc bình chọn");
+      toast.error(error instanceof Error ? error.message : "Không thể xóa cuộc bình chọn");
     } finally {
       setIsDeleting(false);
     }
@@ -306,7 +310,7 @@ export default function PollItem({
             </Typography>
           </Meta>
         </Box>
-        {isOwner && (
+        {(isOwner || canManage) && (
           <Box>
             {poll.status === "OPEN" && (
               <Tooltip title="Đóng bình chọn">
@@ -328,7 +332,7 @@ export default function PollItem({
               open={Boolean(menuAnchor)}
               onClose={() => setMenuAnchor(null)}
             >
-              {onEdit && (
+              {isOwner && onEdit && (
                 <MenuItem
                   onClick={() => {
                     setMenuAnchor(null);
@@ -366,18 +370,12 @@ export default function PollItem({
               data-is-voted={isUserVoted}
               onClick={() => handleOptionClick(option.id)}
             >
-              {(hasVoted || poll.status === "CLOSED") && (
-                <ProgressBar percentage={percentage} />
-              )}
+              <ProgressBar percentage={percentage} />
               <OptionContent>
                 <OptionLabel>{option.label}</OptionLabel>
                 <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                  {(hasVoted || poll.status === "CLOSED") && (
-                    <>
-                      <VoteCount>{option.votes}</VoteCount>
-                      <Percentage>{percentage.toFixed(1)}%</Percentage>
-                    </>
-                  )}
+                  <VoteCount aria-label={`${option.label}: ${option.votes} bình chọn`}>{option.votes}</VoteCount>
+                  <Percentage>{percentage.toFixed(1)}%</Percentage>
                   {isSelected && poll.status === "OPEN" && (
                     <HowToVote sx={{ fontSize: 16, color: "#3B82F6" }} />
                   )}

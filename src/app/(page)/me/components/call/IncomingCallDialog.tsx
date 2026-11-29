@@ -14,6 +14,8 @@ import { useTrans } from "@/src/common/utilities/hook/trans";
 import { playRingtone, stopRingtone } from "@/src/common/service/ringtone";
 import { resolveMediaUrl } from "@/src/common/helpers/displayMedia.helpers";
 import AppAvatar from "@/src/shared/component/Avatar";
+import { matchesCall } from "@/src/common/helpers/callSignal";
+import { getcurrentUserId } from "@/src/common/utilities/utils";
 
 const pulseRing = keyframes`
   0% { transform: scale(1); opacity: 0.8; }
@@ -190,6 +192,7 @@ export default function IncomingCallDialog() {
   useEffect(() => {
     const incomingHandler = (e: Event) => {
       const detail = (e as CustomEvent).detail;
+      if (detail.started_by === getcurrentUserId()) return;
       const store = useCallStore.getState();
       if (store.status !== "idle") return;
       setData(detail);
@@ -204,10 +207,10 @@ export default function IncomingCallDialog() {
       const detail = (e as CustomEvent).detail;
       const current = dataRef.current;
       if (!current) return;
-      const sameCall =
-        (detail?.call_id && detail.call_id === (current.call_id || current.session_id)) ||
-        (detail?.conversation_id && detail.conversation_id === current.conversation_id) ||
-        (!detail?.call_id && !detail?.conversation_id);
+      const sameCall = detail && matchesCall(detail, {
+        callId: current.call_id || current.session_id,
+        conversationId: current.conversation_id,
+      });
       if (sameCall) {
         stopRingtone();
         setVisible(false);

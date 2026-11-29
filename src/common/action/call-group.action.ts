@@ -6,6 +6,7 @@ import { subscribeToConversation } from "../socket/socket";
 import { getcurrentUserId } from "../utilities/utils";
 import { Device } from "mediasoup-client";
 import { toast } from "react-toastify";
+import { requireMediaDevices } from "../helpers/mediaDevices";
 
 let currentUserId: string | null = null;
 let localStream: MediaStream | null = null;
@@ -100,16 +101,17 @@ async function loadIceServers(): Promise<RTCIceServer[]> {
 
 async function getLocalStream(video: boolean, attempt: number): Promise<MediaStream> {
   if (localStream) return localStream;
+  const mediaDevices = requireMediaDevices();
   let stream: MediaStream;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({
+    stream = await mediaDevices.getUserMedia({
       audio: true,
       video: video ? { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24 } } : false,
     });
   } catch (err) {
     if (video) {
       console.warn("[GroupCall] Camera unavailable, falling back to audio-only:", err);
-      stream = await navigator.mediaDevices.getUserMedia({
+      stream = await mediaDevices.getUserMedia({
         audio: true,
         video: false,
       });
@@ -505,6 +507,7 @@ export async function startGroupCall(conversationId: string, callType: "AUDIO" |
   let acquiredSessionId: string | null = null;
 
   try {
+    requireMediaDevices();
     useCallStore.getState().setStarting(true);
 
     const res = await callService.createGroupCall(conversationId, callType);
@@ -592,6 +595,7 @@ export async function handleIncomingGroupCall(
   const attempt = ++callAttempt;
 
   try {
+    requireMediaDevices();
     useCallStore.getState().setAnswering(true);
     subscribeToConversation(conversationId);
     const joinRes: any = await callService.joinGroupCall(conversationId, sessionId);
@@ -732,7 +736,7 @@ export async function toggleGroupVideo(enabled: boolean) {
     }
 
     try {
-      const videoStream = await navigator.mediaDevices.getUserMedia({
+      const videoStream = await requireMediaDevices().getUserMedia({
         audio: false,
         video: { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24 } },
       });

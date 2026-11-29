@@ -187,14 +187,22 @@ export default function ChatPanel({
   }, [conversationId]);
 
   useEffect(() => {
-    if (isGroup) {
-      fetchPolls();
-    } else {
-      setPolls([]);
+    setPolls([]);
+    void fetchPolls();
+    if (!isGroup) {
       setShowPollsList(false);
       setActiveGroupCall(null);
     }
   }, [conversationId, isGroup, fetchPolls]);
+
+  useEffect(() => {
+    const handlePollUpdate = (event: Event) => {
+      const detail = (event as CustomEvent).detail;
+      if (detail?.conversationId === conversationId) void fetchPolls();
+    };
+    window.addEventListener("chat:poll-updated", handlePollUpdate);
+    return () => window.removeEventListener("chat:poll-updated", handlePollUpdate);
+  }, [conversationId, fetchPolls]);
 
   const fetchActiveGroupCall = useCallback(async () => {
     if (!conversationId || !isGroup) {
@@ -627,6 +635,7 @@ export default function ChatPanel({
                   onClose={fetchPolls}
                   onEdit={() => setEditingPoll(poll)}
                   onDelete={fetchPolls}
+                  canManage={isGroupAdmin}
                 />
               ))}
             </Box>
@@ -642,6 +651,9 @@ export default function ChatPanel({
           currentUserId={currentUserId}
           conversationId={conversationId}
           pagination={pagination}
+          polls={polls}
+          onRefreshPolls={fetchPolls}
+          onEditPoll={setEditingPoll}
           onLoadMore={loadMoreMessages}
           onDeleteMessage={(conversationId, messageId) => { const msg = messages.find((m) => m.messageId === messageId); return deleteMessage(conversationId, messageId, msg?.createdAt ?? Date.now()); }}
           onScroll={handleScroll}
