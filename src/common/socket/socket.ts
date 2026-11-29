@@ -153,10 +153,12 @@ export const connectSocket = (accessToken?: string, userId?: string) => {
                 data.type === "call_cancelled"
               ) {
                 window.dispatchEvent(new CustomEvent("call:hangup", { detail: data }));
+                window.dispatchEvent(new CustomEvent("group-call:updated", { detail: data }));
                 handleCallSignal({
                   type: "hangup",
                   sender_id: data.started_by,
                   conversation_id: data.conversation_id,
+                  call_id: data.call_id,
                 });
                 return;
               }

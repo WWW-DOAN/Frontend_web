@@ -1,5 +1,6 @@
 import http from "../api/http";
 import { API } from "../api/path";
+import { v4 as uuidv4 } from "uuid";
 import type { IApiResponse } from "../interface/auth-interface";
 import type {
   ConversationListResponse,
@@ -112,7 +113,7 @@ const normalizeConversation = (item: RawConversation): ConversationDto => {
 };
 
 const normalizeMessage = (item: RawMessage, conversationId: string): UiMessage => ({
-  messageId: item.messageId || item.id || crypto.randomUUID(),
+  messageId: item.messageId || item.id || uuidv4(),
   conversationId: item.conversationId || item.conversation_id || conversationId,
   senderId: item.senderId || item.sender_id || "",
   body: item.body || item.content || "",
@@ -414,8 +415,8 @@ export const chatService = {
     return http.get(API.API_CONVERSATIONS_DETAIL(conversationId));
   },
 
-  markConversationAsRead(conversationId: string) {
-    return http.post(API.API_CONVERSATIONS_READ(conversationId));
+  markConversationAsRead(conversationId: string, messageId: string) {
+    return http.post<{ readAt: number; messageId: string; unreadCount: number }>(API.API_CONVERSATIONS_READ(conversationId), { messageId });
   },
 
   pinConversation(conversationId: string) {

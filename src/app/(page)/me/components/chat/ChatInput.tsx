@@ -70,7 +70,7 @@ interface ChatInputProps {
   /** Cho phép tạo bình chọn/ghi chú (nhóm có thể tắt với thành viên thường) */
   canCreatePoll?: boolean;
   conversationId?: string;
-  onSend: (value: string, attachments: ChatAttachmentPayload[]) => void;
+  onSend: (value: string, attachments: ChatAttachmentPayload[]) => boolean | void | Promise<boolean | void>;
   replyMessage?: {
     messageId: string;
     body: string;
@@ -687,18 +687,34 @@ export default function ChatInput({
     };
   }, [effectiveConvId, currentUserName]);
 
-  const handleSend = () => {
+  const sendInFlightRef = useRef(false);
+  const [isSending, setIsSending] = useState(false);
+
+  const handleSend = async () => {
     const text = value.trim();
-    if ((!text && !hasAttachments) || disabled) return;
-    onSend(text, pendingAttachments);
-    if (conversationId) sendStopTyping(conversationId, currentUserName);
-    setValue("");
-    if (effectiveConvId && typeof window !== "undefined") {
-      localStorage.removeItem("chat_draft_" + effectiveConvId);
+    if ((!text && !hasAttachments) || disabled || sendInFlightRef.current) return;
+    const submittedValue = value;
+    const submittedAttachments = pendingAttachments;
+    sendInFlightRef.current = true;
+    setIsSending(true);
+    try {
+      const sent = await onSend(text, submittedAttachments);
+      if (sent === false) return;
+      if (conversationId && useChatStore.getState().activeConversationId !== conversationId) return;
+      if (conversationId) sendStopTyping(conversationId, currentUserName);
+      if (effectiveConvId && inputRef.current?.value === submittedValue) {
+        localStorage.removeItem("chat_draft_" + effectiveConvId);
+      }
+      setValue((current) => current === submittedValue ? "" : current);
+      setPendingAttachments((current) => current === submittedAttachments ? [] : current);
+      setOpenEmoji(false);
+      setMentionFilter(null);
+    } catch {
+      toast.error("Không thể gửi tin nhắn. Nội dung vẫn được giữ để bạn thử lại.", { toastId: "message-send-error" });
+    } finally {
+      sendInFlightRef.current = false;
+      setIsSending(false);
     }
-    setPendingAttachments([]);
-    setOpenEmoji(false);
-    setMentionFilter(null);
   };
 
   const handleKeyDown: React.KeyboardEventHandler<HTMLTextAreaElement> = (e) => {
@@ -1222,7 +1238,7 @@ export default function ChatInput({
 
             {/* 5. Blue Send Button when typing */}
             {(hasText || hasAttachments) && (
-              <SendBtn onClick={handleSend} disabled={disabled || uploading}>
+              <SendBtn onClick={handleSend} disabled={disabled || uploading || isSending}>
                 <SendRoundedIcon fontSize="small" />
               </SendBtn>
             )}

@@ -24,6 +24,7 @@ import { callService } from "@/src/common/service/call-service";
 import { ConversationPoll } from "@/src/common/interface/conversation-interface";
 import { useChatStore } from "@/src/common/store/useChatStore";
 import { useCallStore } from "@/src/common/store/useCallStore";
+import { markVisibleConversationRead } from "@/src/common/action/chat.action";
 import { handleIncomingGroupCall } from "@/src/common/action/call.action";
 import {
   deleteMessage,
@@ -97,6 +98,7 @@ export default function ChatPanel({
   const listRef = useRef<HTMLDivElement | null>(null);
 
   const isAutoScrollingRef = useRef(false);
+  const wasAtBottomRef = useRef(true);
   const scrollHideTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const prevConversationIdRef = useRef<string | null>(null);
@@ -301,6 +303,32 @@ export default function ChatPanel({
   const firstMessageId = messages[0]?.messageId ?? null;
   const lastMessageId = messages[messages.length - 1]?.messageId ?? null;
 
+  useEffect(() => {
+    useChatStore.setState({ viewingConversationId: conversationId });
+    const acknowledgeVisibleMessages = () => {
+      const wrap = listRef.current;
+      if (!wrap || useChatStore.getState().paginationByConversation[conversationId]?.loading) return;
+      if (wrap.scrollHeight - wrap.scrollTop - wrap.clientHeight <= 80) {
+        void markVisibleConversationRead(conversationId);
+      }
+    };
+    // Run after the initial scroll has placed the newest messages in view.
+    const frame = requestAnimationFrame(() => requestAnimationFrame(acknowledgeVisibleMessages));
+    window.addEventListener("focus", acknowledgeVisibleMessages);
+    document.addEventListener("visibilitychange", acknowledgeVisibleMessages);
+    const wrap = listRef.current;
+    wrap?.addEventListener("scroll", acknowledgeVisibleMessages);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("focus", acknowledgeVisibleMessages);
+      document.removeEventListener("visibilitychange", acknowledgeVisibleMessages);
+      wrap?.removeEventListener("scroll", acknowledgeVisibleMessages);
+      if (useChatStore.getState().viewingConversationId === conversationId) {
+        useChatStore.setState({ viewingConversationId: null });
+      }
+    };
+  }, [conversationId, lastMessageId, loading]);
+
   const scrollToBottomStable = () => {
     const wrap = listRef.current;
     if (!wrap) return;
@@ -346,6 +374,7 @@ export default function ChatPanel({
     if (isAutoScrollingRef.current) return;
     const wrap = listRef.current;
     if (!wrap) return;
+    wasAtBottomRef.current = wrap.scrollHeight - wrap.scrollTop - wrap.clientHeight <= 80;
 
     setShowScrollbar(true);
     if (scrollHideTimeoutRef.current) clearTimeout(scrollHideTimeoutRef.current);
@@ -372,6 +401,7 @@ export default function ChatPanel({
   useEffect(() => {
     if (!conversationId) return;
     prevConversationIdRef.current = conversationId;
+    wasAtBottomRef.current = true;
     scrollIntentRef.current = "open";
     isLoadingMoreRef.current = false;
     prevScrollHeightRef.current = 0;
@@ -418,7 +448,7 @@ export default function ChatPanel({
         !!lastMessageId &&
         prevLastMessageId !== lastMessageId;
 
-      if (isAppendedNewMessage && !loading && !loadingMore) {
+      if (isAppendedNewMessage && !loading && !loadingMore && wasAtBottomRef.current) {
         requestAnimationFrame(() => scrollToBottomStable());
       }
 
@@ -664,10 +694,11 @@ export default function ChatPanel({
           onOpenCreateReminder={() => setShowCreateReminderModal(true)}
           onOpenCreateNote={() => setShowCreateNoteModal(true)}
           onOpenCreateTodo={() => setShowCreateTodoModal(true)}
-          onSend={(text, attachments) => {
+          onSend={async (text, attachments) => {
             const replyMsg = messages.find((m) => m.messageId === replyMessageId);
-            sendMessage(conversationId, text, attachments, replyMsg);
-            handleCancelReply();
+            const sent = await sendMessage(conversationId, text, attachments, replyMsg);
+            if (sent) handleCancelReply();
+            return Boolean(sent);
           }}
           replyMessage={replyMessageData}
           onCancelReply={handleCancelReply}

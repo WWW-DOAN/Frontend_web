@@ -14,6 +14,7 @@ import SystemMessageBanner from "./message-system/SystemMessageBanner";
 import TypingBubble from "./TypingBubble";
 import { useTrans } from "@/src/common/utilities/hook/trans";
 import i18n from "@/src/common/i18n/i18n";
+import { messageDeliveryStatus, messageReaders } from "@/src/common/helpers/readState";
 
 interface MessageListProps {
   listRef: React.RefObject<HTMLDivElement | null>;
@@ -146,6 +147,7 @@ export default function MessageList({
   const reactionsMap = useChatStore((s) => s.reactionsByConversation);
   const listConversation = useChatStore((s) => s.listConversation);
   const conversationDetailById = useChatStore((s) => s.conversationDetailById);
+  const readReceipts = useChatStore((s) => s.readReceiptsByConversation[conversationId]);
   const pinnedMessages = pinnedMessagesMap[conversationId] || [];
   const reactionsForConv = reactionsMap[conversationId] || {};
   
@@ -289,6 +291,7 @@ export default function MessageList({
             const mine = msg.senderId === currentUserId;
             const grouping = getGroupingInfo(msg, index);
             const isLastMessage = index === messages.length - 1;
+            const readers = messageReaders(msg, currentUserId, otherMembers, readReceipts);
 
             return (
               <Box key={msg.messageId} id={`msg-${msg.messageId}`}>
@@ -326,7 +329,7 @@ export default function MessageList({
                   isMiddleInGroup={grouping.isMiddleInGroup}
                   isLastInGroup={grouping.isLastInGroup}
                   senderRole={memberRolesMap.get(msg.senderId)}
-                  deliveryStatus="read"
+                  deliveryStatus={messageDeliveryStatus(msg, currentUserId, readReceipts)}
                   replyTo={msg.replyTo || null}
                   attachments={msg.attachments}
                   reactions={reactionsForConv[msg.messageId] || []}
@@ -345,8 +348,9 @@ export default function MessageList({
                   onEditPoll={onEditPoll}
                 />
 
-                {isLastMessage && mine && otherMembers.length > 0 && (
+                {isLastMessage && mine && readers.length > 0 && (
                   <Box
+                    data-testid="message-read-receipt"
                     sx={{
                       display: "flex",
                       justifyContent: "flex-end",
@@ -361,7 +365,7 @@ export default function MessageList({
                       {t("CHAT.SEEN")}
                     </Typography>
                     <Box sx={{ display: "flex", alignItems: "center" }}>
-                      {otherMembers.slice(0, 5).map((m: any, idx: number) => {
+                      {readers.slice(0, 5).map((m, idx) => {
                         const mName = m.displayName || m.fullName || m.username || "Thành viên";
                         return (
                           <Tooltip key={m.userId || idx} title={mName}>
@@ -383,9 +387,9 @@ export default function MessageList({
                           </Tooltip>
                         );
                       })}
-                      {otherMembers.length > 5 && (
+                      {readers.length > 5 && (
                         <Typography sx={{ fontSize: 10, color: "#64748B", ml: 0.5, fontWeight: 600 }}>
-                          +{otherMembers.length - 5}
+                          +{readers.length - 5}
                         </Typography>
                       )}
                     </Box>

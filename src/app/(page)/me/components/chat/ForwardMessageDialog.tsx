@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { v4 as uuidv4 } from "uuid";
 import {
   Dialog,
   DialogTitle,
@@ -74,10 +75,10 @@ export default function ForwardMessageDialog({
     setSending(true);
     try {
       await chatService.forwardMessage({
-        forward_id: crypto.randomUUID(),
+        forward_id: uuidv4(),
         source_message_id: messageId,
         targets: selectedIds.map((cid) => ({
-          message_id: crypto.randomUUID(),
+          message_id: uuidv4(),
           conversation_id: cid,
         })),
       });

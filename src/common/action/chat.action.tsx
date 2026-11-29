@@ -11,6 +11,63 @@ import { useChatStore } from "../store/useChatStore";
 import { usePresenceStore } from "../store/usePresenceStore";
 import http from "../api/http";
 import { toast } from "react-toastify";
+import { canReadConversation } from "../helpers/readState";
+import { v4 as uuidv4 } from "uuid";
+
+const lastReadMessages = new Map<string, string>();
+
+export const markVisibleConversationRead = async (conversationId: string) => {
+  const state = useChatStore.getState();
+  const readerId = state.currentUserId;
+  if (!readerId) return;
+  if (!canReadConversation(conversationId, state.viewingConversationId, document.visibilityState, document.hasFocus())) return;
+  const messages = state.messagesByConversation[conversationId] || [];
+  const latest = [...messages].reverse().find((message) => !message.pending && !message.failed);
+  if (!latest || lastReadMessages.get(conversationId) === latest.messageId) return;
+  lastReadMessages.set(conversationId, latest.messageId);
+  try {
+    const res = await chatService.markConversationAsRead(conversationId, latest.messageId);
+    if (!res.ok) throw new Error("Could not mark conversation as read");
+    if (useChatStore.getState().currentUserId !== readerId) return;
+    const readAt = Number(res.payload.readAt) || latest.createdAt;
+    useChatStore.setState((current) => ({
+      readReceiptsByConversation: { ...current.readReceiptsByConversation, [conversationId]: {
+        ...current.readReceiptsByConversation[conversationId],
+        [readerId]: Math.max(readAt, current.readReceiptsByConversation[conversationId]?.[readerId] || 0),
+      } },
+      listConversation: current.listConversation.map((conversation) => conversation.id === conversationId
+        ? { ...conversation, unreadCount: (current.messagesByConversation[conversationId] || []).filter((message) =>
+            message.createdAt > Math.max(readAt, current.readReceiptsByConversation[conversationId]?.[readerId] || 0) && message.senderId !== readerId && !message.pending
+          ).length }
+        : conversation),
+    }));
+    sendSocketMessage("/app/message.read", { conversation_id: conversationId, message_id: latest.messageId, read_at: readAt });
+  } catch {
+    if (lastReadMessages.get(conversationId) === latest.messageId) lastReadMessages.delete(conversationId);
+  }
+};
+
+const handleReadReceipt = (event: CustomEvent) => {
+  const data = event.detail;
+  const conversationId = data.conversationId ?? data.conversation_id;
+  const userId = data.userId ?? data.user_id;
+  const messageId = data.messageId ?? data.message_id;
+  const state = useChatStore.getState();
+  const message = state.messagesByConversation[conversationId]?.find((item) => item.messageId === messageId);
+  const readAt = Math.max(Number(data.readAt ?? data.read_at) || message?.createdAt || 0,
+    state.readReceiptsByConversation[conversationId]?.[userId] || 0);
+  if (!readAt || !userId || !conversationId) return;
+  useChatStore.setState((current) => ({
+    listConversation: userId === current.currentUserId ? current.listConversation.map((conversation) => conversation.id === conversationId
+      ? { ...conversation, unreadCount: (current.messagesByConversation[conversationId] || []).filter((item) =>
+          item.createdAt > readAt && item.senderId !== userId && !item.pending).length }
+      : conversation) : current.listConversation,
+    readReceiptsByConversation: {
+    ...current.readReceiptsByConversation,
+    [conversationId]: { ...current.readReceiptsByConversation[conversationId],
+      [userId]: readAt },
+  } }));
+};
 
 // Registry for window event listeners so cleanupChat can remove them
 const _windowListeners: Array<{ event: string; handler: any }> = [];
@@ -213,11 +270,7 @@ export const fetchListConversation = async (params: { page?: number; limit?: num
         : [];
     const meta = payload?.meta ?? null;
 
-    const activeId = (useChatStore.getState().activeConversationId || "").trim().toLowerCase();
-    const sanitizedItems = items.map((item: any) =>
-      activeId && (item.id || "").trim().toLowerCase() === activeId ? { ...item, unreadCount: 0 } : item
-    );
-    state.setListConversation(sortConversations(sanitizedItems));
+    state.setListConversation(sortConversations(items));
     state.setConversationMeta(meta);
     state.setConversationLoading(false);
     state.setConversationFetched(true);
@@ -535,6 +588,7 @@ export const initChat = (accessToken: string, currentUserId: string) => {
 
   // Add event listeners for STOMP events dispatched from socket.ts
   _registerWindowListener('chat:new', handleWindowIncomingMessage);
+  _registerWindowListener('message:read', handleReadReceipt);
   _registerWindowListener('presence:update', handlePresenceUpdate);
   _registerWindowListener('socket:connect', handleSocketConnect);
   _registerWindowListener('socket:error', handleSocketError);
@@ -575,13 +629,6 @@ export const openConversation = async (conversationId: string) => {
 
   state.setActiveConversationId(conversationId);
   state.setError(null);
-  useChatStore.setState((prev) => ({
-    listConversation: prev.listConversation.map((item) =>
-      item.id === conversationId ? { ...item, unreadCount: 0 } : item
-    ),
-  }));
-
-  chatService.markConversationAsRead(conversationId).catch(() => { });
 
   subscribeToConversation(conversationId);
   if (socket?.connected) {
@@ -600,6 +647,14 @@ export const openConversation = async (conversationId: string) => {
 
     const normalizedItems = dedupeByMessageId(messages.map(normalizeMessage));
     const hydratedItems = hydrateReplyMessages(normalizedItems);
+    if (payloadData?.readReceipts) {
+      useChatStore.setState((current) => ({ readReceiptsByConversation: {
+        ...current.readReceiptsByConversation,
+        [conversationId]: { ...current.readReceiptsByConversation[conversationId], ...Object.fromEntries(Object.entries(payloadData.readReceipts).map(([userId, readAt]) =>
+          [userId, Math.max(Number(readAt), current.readReceiptsByConversation[conversationId]?.[userId] || 0)]
+        )) },
+      } }));
+    }
 
     const oldItems =
       useChatStore.getState().messagesByConversation[conversationId] || [];
@@ -730,7 +785,7 @@ export const sendMessageHttp = async (
     return;
   }
 
-  const clientMessageId = crypto.randomUUID();
+  const clientMessageId = uuidv4();
   const now = Date.now();
 
   // Optimistic UI - Add message immediately
@@ -774,7 +829,7 @@ export const sendMessageHttp = async (
     if (response.ok && response.payload) {
       // Success - Update optimistic message with server data
       const serverMessage = normalizeMessage(response.payload);
-      const currentMessages = state.messagesByConversation[conversationId] || [];
+      const currentMessages = useChatStore.getState().messagesByConversation[conversationId] || [];
       const alreadyDelivered = currentMessages.some(m => m.messageId === serverMessage.messageId);
 
       if (alreadyDelivered) {
@@ -800,7 +855,7 @@ export const sendMessageHttp = async (
       }
 
       // Update conversation list with last message info
-      const conversation = state.listConversation.find(c => c.id === conversationId);
+      const conversation = useChatStore.getState().listConversation.find(c => c.id === conversationId);
       if (conversation) {
         state.upsertConversationToTop({
           ...conversation,
@@ -826,13 +881,15 @@ export const sendMessageHttp = async (
 
       if (response.statusCode === 429) {
         toast.warning(errorMessage, { toastId: "message-rate-limit" });
+      } else {
+        toast.error(errorMessage, { toastId: "message-send-error" });
       }
 
       // Mark as failed
       state.setMessages(
         conversationId,
-        (state.messagesByConversation[conversationId] || []).map((msg) =>
-          msg.messageId === clientMessageId ? { ...msg, pending: false, failed: true } : msg
+        (useChatStore.getState().messagesByConversation[conversationId] || []).map((msg) =>
+          msg.messageId === clientMessageId ? { ...msg, pending: false, failed: true, errorMessage } : msg
         )
       );
       state.setError(errorMessage);
@@ -845,7 +902,7 @@ export const sendMessageHttp = async (
     // Mark as failed
     state.setMessages(
       conversationId,
-      (state.messagesByConversation[conversationId] || []).map((msg) =>
+      (useChatStore.getState().messagesByConversation[conversationId] || []).map((msg) =>
         msg.messageId === clientMessageId ? { ...msg, pending: false, failed: true } : msg
       )
     );
@@ -1276,6 +1333,7 @@ const handleReactionEvent = (raw: any) => {
 };
 
 export const cleanupChat = () => {
+  lastReadMessages.clear();
   const state = useChatStore.getState();
   const socket = getSocket();
 
@@ -1424,13 +1482,14 @@ const handleWindowIncomingMessage = (event: any) => {
     const conversationExists = state.listConversation.some(
       (cvs) => (cvs.id || "").trim().toLowerCase() === convId.toLowerCase()
     );
-    const isActiveConversation = Boolean(
-      activeConvId && convId && activeConvId.toLowerCase() === convId.toLowerCase()
-    );
     const isOwnMessage = Boolean(
       state.currentUserId &&
       normalized.senderId &&
       state.currentUserId.trim().toLowerCase() === normalized.senderId.trim().toLowerCase()
+    );
+    const alreadyRead = (state.readReceiptsByConversation[normalized.conversationId]?.[state.currentUserId || ""] || 0) >= msg.createdAt;
+    const alreadyInSummary = state.listConversation.some((conversation) =>
+      conversation.id.toLowerCase() === convId.toLowerCase() && conversation.lastMessage?.id === msg.messageId
     );
 
     if (!isOwnMessage && typeof window !== "undefined" && "Notification" in window && Notification.permission === "granted") {
@@ -1466,22 +1525,14 @@ const handleWindowIncomingMessage = (event: any) => {
 
     nextConversations = nextConversations.map((conversation) => {
       const cId = (conversation.id || "").trim().toLowerCase();
-      if (cId !== convId.toLowerCase()) {
-        if (activeConvId && cId === activeConvId.toLowerCase()) {
-          return { ...conversation, unreadCount: 0 };
-        }
-        return conversation;
-      }
+      if (cId !== convId.toLowerCase()) return conversation;
       return {
         ...conversation,
-        unreadCount: isActiveConversation ? 0 : (conversation.unreadCount ?? 0) + (isOwnMessage ? 0 : 1),
+        unreadCount: (conversation.unreadCount ?? 0) + (isOwnMessage || alreadyRead || alreadyInSummary || existingIndex >= 0 ? 0 : 1),
       };
     });
 
-    if (isActiveConversation && !isOwnMessage) {
-      chatService.markConversationAsRead(normalized.conversationId).catch(() => { });
-    }
-    if (!isActiveConversation && !isOwnMessage) {
+    if (!isOwnMessage && existingIndex < 0) {
       _scheduleListSync();
     }
 

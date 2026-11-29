@@ -1,5 +1,19 @@
 import { initCallUser as initCallUser1vs1 } from './call-1-1.action';
 import { initCallUser as initCallUserGroup } from './call-group.action';
+import { handleCallSignal as handleDirectCallSignal } from './call-1-1.action';
+import { endGroupCall as finishGroupCall } from './call-group.action';
+import { useCallStore } from '../store/useCallStore';
+
+export function handleCallSignal(data: { type: string; conversation_id?: string; call_id?: string; [key: string]: unknown }) {
+  const state = useCallStore.getState();
+  if (data.conversation_id && state.active && data.conversation_id !== state.conversationId) return;
+  if (data.call_id && state.callId && data.call_id !== state.callId) return;
+  if (state.active && state.type === 'GROUP') {
+    if (data.type === 'hangup') void finishGroupCall();
+    return;
+  }
+  handleDirectCallSignal(data);
+}
 
 export function initCallUser() {
   initCallUser1vs1();
@@ -11,7 +25,6 @@ export {
   answerCall,
   rejectCall,
   endCall,
-  handleCallSignal,
   enableVideo,
   replaceVideoTrack1vs1,
   notifyMediaState1vs1,

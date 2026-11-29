@@ -2,9 +2,10 @@ import { useCallStore } from "../store/useCallStore";
 import { useChatStore } from "../store/useChatStore";
 import { callService } from "../service/call-service";
 import { userService } from "../service/user-service";
-import { sendSocketMessage, subscribeToConversation } from "../socket/socket";
+import { subscribeToConversation } from "../socket/socket";
 import { getcurrentUserId } from "../utilities/utils";
 import { Device } from "mediasoup-client";
+import { toast } from "react-toastify";
 
 let currentUserId: string | null = null;
 let localStream: MediaStream | null = null;
@@ -14,9 +15,15 @@ let sendTransport: any = null;
 let recvTransport: any = null;
 let sfuWs: WebSocket | null = null;
 let activeRoomId: string | null = null;
+let callAttempt = 0;
+
+function ensureAttempt(attempt: number) {
+  if (attempt !== callAttempt) throw new Error("Cuộc gọi đã kết thúc");
+}
 
 const sfuProducers: Map<string, any> = new Map();
 const sfuConsumers: Map<string, any> = new Map();
+const consumingProducers = new Set<string>();
 const fetchingUserProfiles = new Set<string>();
 
 function getActiveUserId(): string | null {
@@ -91,25 +98,31 @@ async function loadIceServers(): Promise<RTCIceServer[]> {
   return iceServers;
 }
 
-async function getLocalStream(video: boolean): Promise<MediaStream> {
+async function getLocalStream(video: boolean, attempt: number): Promise<MediaStream> {
   if (localStream) return localStream;
+  let stream: MediaStream;
   try {
-    localStream = await navigator.mediaDevices.getUserMedia({
+    stream = await navigator.mediaDevices.getUserMedia({
       audio: true,
       video: video ? { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24 } } : false,
     });
   } catch (err) {
     if (video) {
       console.warn("[GroupCall] Camera unavailable, falling back to audio-only:", err);
-      localStream = await navigator.mediaDevices.getUserMedia({
+      stream = await navigator.mediaDevices.getUserMedia({
         audio: true,
         video: false,
       });
-      useCallStore.getState().setVideoMuted(true);
     } else {
       throw err;
     }
   }
+  if (attempt !== callAttempt) {
+    stream.getTracks().forEach((track) => track.stop());
+    ensureAttempt(attempt);
+  }
+  localStream = stream;
+  useCallStore.getState().setVideoMuted(!stream.getVideoTracks().length);
   return localStream;
 }
 
@@ -126,6 +139,7 @@ function cleanupSfu() {
     try { consumer.close(); } catch {}
   }
   sfuConsumers.clear();
+  consumingProducers.clear();
 
   for (const [, producer] of sfuProducers) {
     try { producer.close(); } catch {}
@@ -154,7 +168,7 @@ function getSfuWsUrl(roomId: string, peerId: string): string {
   const envUrl = process.env.NEXT_PUBLIC_SOCKET_URL || (typeof window !== "undefined" ? window.location.origin : "http://localhost:4321");
   const wsBase = envUrl.replace(/^http:/, "ws:").replace(/^https:/, "wss:").replace(/\/ws\/?$/, "");
   const token = typeof window !== "undefined" ? (localStorage.getItem("accessToken") || "") : "";
-  return `${wsBase}/sfu/ws?token=${token}&roomId=${roomId}&peerId=${peerId}`;
+  return `${wsBase}/sfu/ws?${new URLSearchParams({ token, roomId, peerId })}`;
 }
 
 async function connectSfuWs(roomId: string, peerId: string): Promise<WebSocket> {
@@ -169,14 +183,19 @@ async function connectSfuWs(roomId: string, peerId: string): Promise<WebSocket> 
 
   return new Promise((resolve, reject) => {
     let resolved = false;
+    const timeout = setTimeout(() => {
+      if (!resolved) { resolved = true; ws.close(); reject(new Error("Kết nối cuộc gọi nhóm quá thời gian chờ")); }
+    }, 10000);
 
     ws.onopen = () => {
+      clearTimeout(timeout);
       resolved = true;
       console.log("[SFU-WS] Connected successfully to room:", roomId);
       resolve(ws);
     };
 
     ws.onerror = (err) => {
+      clearTimeout(timeout);
       console.error("[SFU-WS] WebSocket error:", err);
       if (!resolved) {
         resolved = true;
@@ -185,6 +204,7 @@ async function connectSfuWs(roomId: string, peerId: string): Promise<WebSocket> 
     };
 
     ws.onmessage = async (event) => {
+      if (sfuWs !== ws) return;
       try {
         const msg = JSON.parse(event.data);
         switch (msg.type) {
@@ -244,6 +264,14 @@ async function connectSfuWs(roomId: string, peerId: string): Promise<WebSocket> 
             break;
           }
 
+          case "producer-closed": {
+            const consumer = sfuConsumers.get(msg.producerId);
+            if (consumer) { consumer.close(); sfuConsumers.delete(msg.producerId); }
+            useCallStore.getState().updatePeerStream(msg.peerId,
+              msg.kind === "audio" ? { audio: null, audioMuted: true } : { video: null, videoMuted: true });
+            break;
+          }
+
           case "peer-media-state": {
             if (msg.peerId) {
               useCallStore.getState().updatePeerStream(msg.peerId, {
@@ -265,31 +293,41 @@ async function connectSfuWs(roomId: string, peerId: string): Promise<WebSocket> 
     };
 
     ws.onclose = () => {
+      clearTimeout(timeout);
+      if (!resolved) { resolved = true; reject(new Error("Kết nối cuộc gọi nhóm đã đóng")); }
       console.log("[SFU-WS] Connection closed for room:", roomId);
       if (sfuWs === ws) {
         sfuWs = null;
+        const state = useCallStore.getState();
+        if (state.active && state.type === "GROUP" && !state.isEnding) {
+          toast.error("Mất kết nối cuộc gọi nhóm");
+          void endGroupCall();
+        }
       }
     };
   });
 }
 
-async function setupTransports(roomId: string) {
+async function setupTransports(roomId: string, attempt: number) {
   if (!device) throw new Error("Mediasoup device not initialized");
   const myId = getActiveUserId() || `user-${Date.now()}`;
 
   // 1. Create send transport
   const sendParams = await callService.createSfuTransport(roomId, myId, "send");
-  sendTransport = device.createSendTransport({
+  ensureAttempt(attempt);
+  const sendingTransport = device.createSendTransport({
     id: sendParams.transportId,
     iceParameters: sendParams.iceParameters,
     iceCandidates: sendParams.iceCandidates,
     dtlsParameters: sendParams.dtlsParameters,
     iceServers,
   });
+  sendTransport = sendingTransport;
 
-  sendTransport.on("connect", async ({ dtlsParameters }: any, callback: any, errback: any) => {
+  sendingTransport.on("connect", async ({ dtlsParameters }: any, callback: any, errback: any) => {
     try {
-      await callService.connectSfuTransport(roomId, sendTransport.id, dtlsParameters);
+      ensureAttempt(attempt);
+      await callService.connectSfuTransport(roomId, sendingTransport.id, dtlsParameters);
       callback();
     } catch (err: any) {
       console.error("[SFU] Connect send transport error:", err);
@@ -297,9 +335,10 @@ async function setupTransports(roomId: string) {
     }
   });
 
-  sendTransport.on("produce", async ({ kind, rtpParameters, appData }: any, callback: any, errback: any) => {
+  sendingTransport.on("produce", async ({ kind, rtpParameters, appData }: any, callback: any, errback: any) => {
     try {
-      const res = await callService.produce(roomId, sendTransport.id, kind, rtpParameters, {
+      ensureAttempt(attempt);
+      const res = await callService.produce(roomId, sendingTransport.id, kind, rtpParameters, {
         ...appData,
         peerId: getActiveUserId(),
       });
@@ -312,26 +351,38 @@ async function setupTransports(roomId: string) {
 
   // 2. Create recv transport
   const recvParams = await callService.createSfuTransport(roomId, myId, "recv");
-  recvTransport = device.createRecvTransport({
+  ensureAttempt(attempt);
+  const receivingTransport = device.createRecvTransport({
     id: recvParams.transportId,
     iceParameters: recvParams.iceParameters,
     iceCandidates: recvParams.iceCandidates,
     dtlsParameters: recvParams.dtlsParameters,
     iceServers,
   });
+  recvTransport = receivingTransport;
 
-  recvTransport.on("connect", async ({ dtlsParameters }: any, callback: any, errback: any) => {
+  receivingTransport.on("connect", async ({ dtlsParameters }: any, callback: any, errback: any) => {
     try {
-      await callService.connectSfuTransport(roomId, recvTransport.id, dtlsParameters);
+      ensureAttempt(attempt);
+      await callService.connectSfuTransport(roomId, receivingTransport.id, dtlsParameters);
       callback();
     } catch (err: any) {
       console.error("[SFU] Connect recv transport error:", err);
       errback(err);
     }
   });
+  for (const transport of [sendTransport, recvTransport]) {
+    transport.on("connectionstatechange", (state: string) => {
+      if (attempt !== callAttempt) return;
+      if (state === "failed") {
+        toast.error("Không thể truyền âm thanh hoặc video của cuộc gọi nhóm");
+        void endGroupCall();
+      }
+    });
+  }
 }
 
-async function produceTracks(stream: MediaStream, roomId: string) {
+async function produceTracks(stream: MediaStream, roomId: string, attempt: number) {
   if (!sendTransport || !device) return;
   const myId = getActiveUserId();
 
@@ -342,10 +393,10 @@ async function produceTracks(stream: MediaStream, roomId: string) {
         track: audioTrack,
         appData: { peerId: myId, kind: "audio" },
       });
+      if (attempt !== callAttempt) { audioProducer.close(); ensureAttempt(attempt); }
       sfuProducers.set("audio", audioProducer);
-      notifyProducerReady(roomId, audioProducer.id, "audio");
     } catch (e) {
-      console.error("[SFU] Failed to produce audio track:", e);
+      throw e;
     }
   }
 
@@ -356,24 +407,11 @@ async function produceTracks(stream: MediaStream, roomId: string) {
         track: videoTrack,
         appData: { peerId: myId, kind: "video" },
       });
+      if (attempt !== callAttempt) { videoProducer.close(); ensureAttempt(attempt); }
       sfuProducers.set("video", videoProducer);
-      notifyProducerReady(roomId, videoProducer.id, "video");
     } catch (e) {
       console.error("[SFU] Failed to produce video track:", e);
     }
-  }
-}
-
-function notifyProducerReady(roomId: string, producerId: string, kind: "audio" | "video") {
-  if (sfuWs && sfuWs.readyState === WebSocket.OPEN) {
-    sfuWs.send(
-      JSON.stringify({
-        type: "new-consumer",
-        producerId,
-        peerId: getActiveUserId(),
-        kind,
-      })
-    );
   }
 }
 
@@ -386,7 +424,8 @@ async function consumeProducer(
   if (!recvTransport || !device) return;
   const myId = getActiveUserId();
   if (peerId === myId) return;
-  if (sfuConsumers.has(producerId)) return;
+  if (sfuConsumers.has(producerId) || consumingProducers.has(producerId)) return;
+  consumingProducers.add(producerId);
 
   try {
     const consumeResult = await callService.consume(
@@ -431,11 +470,13 @@ async function consumeProducer(
       avatarUrl: existingPeer?.avatarUrl ?? profile.avatarUrl,
       audio: kind === "audio" ? stream : (existingPeer?.audio ?? null),
       video: kind === "video" ? stream : (existingPeer?.video ?? null),
-      audioMuted: kind === "audio" ? false : (existingPeer?.audioMuted ?? false),
-      videoMuted: kind === "video" ? false : (existingPeer?.videoMuted ?? false),
+      audioMuted: existingPeer?.audioMuted ?? false,
+      videoMuted: existingPeer?.videoMuted ?? false,
     });
   } catch (err) {
     console.error(`[SFU] Error consuming producer ${producerId}:`, err);
+  } finally {
+    consumingProducers.delete(producerId);
   }
 }
 
@@ -457,9 +498,11 @@ async function fetchAndConsumeExistingProducers(roomId: string) {
 
 export async function startGroupCall(conversationId: string, callType: "AUDIO" | "VIDEO" = "AUDIO") {
   const store = useCallStore.getState();
-  if (store.active) return;
+  if (store.active || store.isStarting || store.isAnswering || store.isEnding) return;
 
   initCallUser();
+  const attempt = ++callAttempt;
+  let acquiredSessionId: string | null = null;
 
   try {
     useCallStore.getState().setStarting(true);
@@ -480,6 +523,8 @@ export async function startGroupCall(conversationId: string, callType: "AUDIO" |
     const resolvedCallType: "AUDIO" | "VIDEO" = session.type === "VIDEO" ? "VIDEO" : callType;
     const roomId = session.sfuRoomId;
     const sessionId = session.id;
+    acquiredSessionId = sessionId;
+    ensureAttempt(attempt);
     activeRoomId = roomId;
 
     subscribeToConversation(conversationId);
@@ -494,35 +539,44 @@ export async function startGroupCall(conversationId: string, callType: "AUDIO" |
     useCallStore.getState().setConnecting();
 
     await loadIceServers();
-    const stream = await getLocalStream(resolvedCallType === "VIDEO");
+    ensureAttempt(attempt);
+    const stream = await getLocalStream(resolvedCallType === "VIDEO", attempt);
     if (resolvedCallType === "AUDIO") {
       useCallStore.getState().setVideoMuted(true);
     }
 
     const roomInfo = await callService.createSfuRoom(roomId, conversationId);
+    ensureAttempt(attempt);
     device = new Device();
     await device.load({ routerRtpCapabilities: roomInfo.routerRtpCapabilities });
+    ensureAttempt(attempt);
 
-    await setupTransports(roomId);
+    await setupTransports(roomId, attempt);
     await connectSfuWs(roomId, getActiveUserId() || `user-${Date.now()}`);
+    ensureAttempt(attempt);
 
-    sendSocketMessage("/app/sfu.join", {
-      conversation_id: conversationId,
-      sfu_room_id: roomId,
-    });
-
-    useCallStore.getState().setConnected(stream);
-    await produceTracks(stream, roomId);
+    await produceTracks(stream, roomId, attempt);
     await fetchAndConsumeExistingProducers(roomId);
+    ensureAttempt(attempt);
+    useCallStore.getState().setConnected(stream);
+    broadcastGroupMediaState(false, useCallStore.getState().videoMuted);
     window.dispatchEvent(new CustomEvent("group-call:updated", { detail: { conversation_id: conversationId } }));
   } catch (err: any) {
+    if (attempt !== callAttempt) {
+      if (acquiredSessionId && useCallStore.getState().sessionId !== acquiredSessionId) {
+        await callService.leaveGroupCall(conversationId, acquiredSessionId).catch(() => {});
+      }
+      return;
+    }
     console.error("[startGroupCall] error:", err);
-    useCallStore.getState().setError(err.message || "Không thể khởi tạo cuộc gọi nhóm");
+    toast.error(err.message || "Không thể khởi tạo cuộc gọi nhóm");
+    const failed = useCallStore.getState();
+    if (failed.sessionId) await callService.leaveGroupCall(conversationId, failed.sessionId).catch(() => {});
     cleanupLocalStream();
     cleanupSfu();
     useCallStore.getState().resetCall();
   } finally {
-    useCallStore.getState().setStarting(false);
+    if (attempt === callAttempt) useCallStore.getState().setStarting(false);
   }
 }
 
@@ -532,15 +586,16 @@ export async function handleIncomingGroupCall(
   sfuRoomId: string,
   callType: "AUDIO" | "VIDEO" = "AUDIO"
 ) {
+  const current = useCallStore.getState();
+  if (current.isAnswering || current.isStarting || current.isEnding || current.status === "connected") return;
   initCallUser();
+  const attempt = ++callAttempt;
 
   try {
     useCallStore.getState().setAnswering(true);
     subscribeToConversation(conversationId);
-    const joinRes: any = await callService.joinGroupCall(conversationId, sessionId).catch((err) => {
-      console.warn("[joinGroupCall] non-fatal:", err);
-      return null;
-    });
+    const joinRes: any = await callService.joinGroupCall(conversationId, sessionId);
+    ensureAttempt(attempt);
 
     const resolvedCallType: "AUDIO" | "VIDEO" =
       joinRes?.session?.type === "VIDEO" || callType === "VIDEO" ? "VIDEO" : "AUDIO";
@@ -553,7 +608,8 @@ export async function handleIncomingGroupCall(
     useCallStore.getState().setSessionId(sessionId);
 
     await loadIceServers();
-    const stream = await getLocalStream(resolvedCallType === "VIDEO");
+    ensureAttempt(attempt);
+    const stream = await getLocalStream(resolvedCallType === "VIDEO", attempt);
     if (resolvedCallType === "AUDIO") {
       useCallStore.getState().setVideoMuted(true);
     }
@@ -562,49 +618,52 @@ export async function handleIncomingGroupCall(
     if (!roomInfo || !roomInfo.routerRtpCapabilities) {
       roomInfo = await callService.createSfuRoom(sfuRoomId, conversationId);
     }
+    ensureAttempt(attempt);
     device = new Device();
     await device.load({ routerRtpCapabilities: roomInfo.routerRtpCapabilities });
+    ensureAttempt(attempt);
 
-    await setupTransports(sfuRoomId);
+    await setupTransports(sfuRoomId, attempt);
     await connectSfuWs(sfuRoomId, getActiveUserId() || `user-${Date.now()}`);
+    ensureAttempt(attempt);
 
-    sendSocketMessage("/app/sfu.join", {
-      conversation_id: conversationId,
-      sfu_room_id: sfuRoomId,
-    });
-
-    useCallStore.getState().setConnected(stream);
-    await produceTracks(stream, sfuRoomId);
+    await produceTracks(stream, sfuRoomId, attempt);
     await fetchAndConsumeExistingProducers(sfuRoomId);
+    ensureAttempt(attempt);
+    useCallStore.getState().setConnected(stream);
+    broadcastGroupMediaState(false, useCallStore.getState().videoMuted);
     window.dispatchEvent(new CustomEvent("group-call:updated", { detail: { conversation_id: conversationId } }));
   } catch (err: any) {
+    if (attempt !== callAttempt) {
+      const active = useCallStore.getState();
+      if (active.sessionId !== sessionId || !active.active || active.isEnding) {
+        await callService.leaveGroupCall(conversationId, sessionId).catch(() => {});
+      }
+      return;
+    }
     console.error("[handleIncomingGroupCall] error:", err);
-    useCallStore.getState().setError(err.message || "Không thể tham gia cuộc gọi nhóm");
+    toast.error(err.message || "Không thể tham gia cuộc gọi nhóm");
+    await callService.leaveGroupCall(conversationId, sessionId).catch(() => {});
     cleanupLocalStream();
     cleanupSfu();
     useCallStore.getState().resetCall();
   } finally {
-    useCallStore.getState().setAnswering(false);
+    if (attempt === callAttempt) useCallStore.getState().setAnswering(false);
   }
 }
 
 export async function endGroupCall(conversationId?: string, sessionId?: string) {
   const store = useCallStore.getState();
+  if (store.isEnding) return;
+  callAttempt += 1;
   const cId = conversationId || store.conversationId;
   const sId = sessionId || store.sessionId;
-  const rId = store.sfuRoomId;
 
   useCallStore.getState().setEnding(true);
 
   try {
     if (cId && sId) {
       await callService.leaveGroupCall(cId, sId).catch(() => {});
-    }
-    if (cId && rId) {
-      sendSocketMessage("/app/sfu.leave", {
-        conversation_id: cId,
-        sfu_room_id: rId,
-      });
     }
   } catch (err) {
     console.warn("[endGroupCall] error:", err);
@@ -693,13 +752,11 @@ export async function toggleGroupVideo(enabled: boolean) {
             existingProducer.resume();
           } catch {}
         } else {
-          const roomId = activeRoomId || store.sfuRoomId;
           const videoProducer = await sendTransport.produce({
             track: videoTrack,
             appData: { peerId: getActiveUserId(), kind: "video" },
           });
           sfuProducers.set("video", videoProducer);
-          if (roomId) notifyProducerReady(roomId, videoProducer.id, "video");
         }
       }
       broadcastGroupMediaState(store.audioMuted, false);
