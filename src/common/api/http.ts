@@ -148,7 +148,8 @@ export const request = async <T = any>(
 
   try {
     const isChatbotRequest = url.includes("/chatbot/");
-    const timeoutMs = isChatbotRequest ? 90000 : 10000;
+    const isOtpEmailRequest = url.includes("/auth/") && url.endsWith("/send-otp");
+    const timeoutMs = isChatbotRequest ? 90000 : isOtpEmailRequest ? 30000 : 10000;
 
     for (let attempt = 1; attempt <= retryAttempts; attempt += 1) {
       const controller = new AbortController();
