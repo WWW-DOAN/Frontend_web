@@ -15,6 +15,18 @@ export const buildSystemMessageText = (message: UiMessage) => {
     // console.log("SystemEventType enum:", SystemEventType);
     // console.log("message.system_event_type:", message.system_event_type);
     switch (message.system_event_type) {
+        case SystemEventType.POLL_VOTED:
+        case SystemEventType.POLL_VOTE_CHANGED:
+        case SystemEventType.POLL_VOTE_WITHDRAWN: {
+            const data = message.metadata as Record<string, unknown> | undefined;
+            const actor = data?.is_anonymous ? "Một thành viên" : data?.actor_name || "Một thành viên";
+            const action = message.system_event_type === SystemEventType.POLL_VOTE_WITHDRAWN
+                ? "đã thu hồi bình chọn"
+                : message.system_event_type === SystemEventType.POLL_VOTE_CHANGED
+                    ? "đã thay đổi bình chọn" : "đã bình chọn";
+            const question = data?.poll_question ? ` trong "${data.poll_question}"` : "";
+            return `${actor} ${action}${question}`;
+        }
         case SystemEventType.MEMBER_ADDED: {
             const data = message.metadata as MemberAddedMetadata;
             const actor = data?.added_by_name || "Ai đó";

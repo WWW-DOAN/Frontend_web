@@ -222,3 +222,52 @@ test('poll deletion and vote withdrawal surface HTTP failures instead of reporti
   await assert.rejects(chatService.withdrawVote('conversation', 'poll'), /Permission denied/);
   await assert.rejects(chatService.votePoll('conversation', 'poll', { option_ids: ['option'] }), /Poll is closed/);
 });
+
+test('poll creation surfaces the server five-poll limit instead of reporting success', async () => {
+  const { chatService } = load('service/chat-service.ts', {
+    '../api/http': { default: { post: async () => ({ ok: false, payload: { message: 'Mỗi nhóm chỉ được có tối đa 5 cuộc bình chọn đang mở' } }) } },
+    '../api/path': { API: { API_CONVERSATIONS_POLLS_CREATE: () => '/polls' } }, uuid: {},
+  });
+  await assert.rejects(chatService.createPoll('group', { question: 'Sixth', options: ['A', 'B'] }), /tối đa 5/);
+});
+
+test('poll activity banners describe the voter, change and withdrawal and preserve anonymity', () => {
+  const { SystemEventType } = load('interface/chat-interface.ts', {});
+  const { buildSystemMessageText } = load('helpers/systemMessage.helpers.ts', {
+    '@/src/common/interface/chat-interface': { SystemEventType }, './callLog': {},
+  });
+  const message = { metadata: { actor_name: 'Nguyễn Văn An', poll_question: 'Chọn công việc' } };
+  assert.equal(buildSystemMessageText({ ...message, system_event_type: 'POLL_VOTED' }), 'Nguyễn Văn An đã bình chọn trong "Chọn công việc"');
+  assert.match(buildSystemMessageText({ ...message, system_event_type: 'POLL_VOTE_CHANGED' }), /đã thay đổi bình chọn/);
+  assert.match(buildSystemMessageText({ ...message, system_event_type: 'POLL_VOTE_WITHDRAWN' }), /đã thu hồi bình chọn/);
+  const anonymous = buildSystemMessageText({ ...message, system_event_type: 'POLL_VOTED', metadata: { ...message.metadata, is_anonymous: true } });
+  assert.match(anonymous, /^Một thành viên đã bình chọn/);
+  assert.ok(!anonymous.includes('Nguyễn Văn An'));
+});
+
+test('poll cards are inserted chronologically between ordinary chat messages', () => {
+  const { buildPollTimeline } = load('helpers/pollTimeline.helpers.ts', {});
+  const before = { messageId: 'before', body: 'Tin nhắn trước', attachments: [], createdAt: 1000 };
+  const after = { messageId: 'after', body: 'Tin nhắn sau', attachments: [], createdAt: 3000 };
+  const poll = { id: 'poll', conversationId: 'group', createdBy: 'a', createdAt: new Date(2000).toISOString() };
+  const timeline = buildPollTimeline([before, after], [poll]);
+  assert.deepEqual(Array.from(timeline, item => item.messageId), ['before', 'poll-poll', 'after']);
+  assert.equal(timeline[1].system_event_type, 'POLL_CARD');
+  assert.equal(timeline[0].body, before.body);
+  assert.equal(timeline[2].body, after.body);
+});
+
+test('existing poll attachments produce one timeline card and preserve accompanying text and files', () => {
+  const { buildPollTimeline } = load('helpers/pollTimeline.helpers.ts', {});
+  const poll = { id: 'poll', conversationId: 'group', createdBy: 'a', createdAt: new Date(1000).toISOString() };
+  const attachment = { type: 'poll', key: 'poll' };
+  const original = { messageId: 'original', body: '[Bình chọn] Chọn công việc', attachments: [attachment], createdAt: 1500 };
+  const mixed = { messageId: 'mixed', body: 'Tài liệu cho bình chọn', attachments: [attachment, { type: 'file', key: 'report' }], createdAt: 2000 };
+  const timeline = buildPollTimeline([original, mixed], [poll]);
+  assert.equal(timeline.filter(message => message.system_event_type === 'POLL_CARD').length, 1);
+  assert.equal(timeline[0].messageId, 'original');
+  assert.equal(timeline[1].body, mixed.body);
+  assert.equal(timeline[1].attachments.length, 1);
+  assert.equal(timeline[1].attachments[0].key, 'report');
+  assert.equal(mixed.attachments.length, 2, 'source messages must remain intact');
+});

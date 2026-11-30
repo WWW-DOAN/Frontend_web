@@ -27,6 +27,7 @@ interface PollVotersDialogProps {
   open: boolean;
   poll: ConversationPoll | null;
   onClose: () => void;
+  initialOptionId?: string;
 }
 
 const StyledDialog = styled(Dialog)({
@@ -38,8 +39,8 @@ const StyledDialog = styled(Dialog)({
   },
 });
 
-export default function PollVotersDialog({ open, poll, onClose }: PollVotersDialogProps) {
-  const [selectedTab, setSelectedTab] = useState<string>("ALL");
+export default function PollVotersDialog({ open, poll, onClose, initialOptionId }: PollVotersDialogProps) {
+  const [selectedTab, setSelectedTab] = useState<string>(initialOptionId || "ALL");
 
   if (!poll) return null;
 
@@ -47,12 +48,13 @@ export default function PollVotersDialog({ open, poll, onClose }: PollVotersDial
   const totalVoters = poll.totalVoters ?? totalVotes;
   const votersByOption = poll.votersByOption || {};
   const userVotedIds = poll.userVote?.optionIds || [];
+  const activeTab = poll.options.some(option => option.id === selectedTab) ? selectedTab : "ALL";
 
   const visibleOptions =
-    selectedTab === "ALL" ? poll.options : poll.options.filter((o) => o.id === selectedTab);
+    activeTab === "ALL" ? poll.options : poll.options.filter((o) => o.id === activeTab);
 
   return (
-    <StyledDialog open={open} onClose={onClose} fullWidth>
+    <StyledDialog open={open} onClose={onClose} fullWidth aria-labelledby={`poll-details-${poll.id}`}>
       <DialogTitle
         sx={{
           display: "flex",
@@ -65,18 +67,18 @@ export default function PollVotersDialog({ open, poll, onClose }: PollVotersDial
       >
         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
           <PollOutlinedIcon sx={{ color: "#0068FF", fontSize: 22 }} />
-          <Typography sx={{ fontSize: 16, fontWeight: 700, color: "#111827" }}>
+          <Typography id={`poll-details-${poll.id}`} sx={{ fontSize: 16, fontWeight: 700, color: "#111827" }}>
             Chi tiết bình chọn
           </Typography>
         </Box>
-        <IconButton size="small" onClick={onClose}>
+        <IconButton size="small" aria-label="Đóng chi tiết bình chọn" onClick={onClose}>
           <CloseIcon fontSize="small" />
         </IconButton>
       </DialogTitle>
 
       <DialogContent sx={{ p: 0, bgcolor: "#F8FAFC" }}>
         <Box sx={{ p: 2, bgcolor: "#FFFFFF", borderBottom: "1px solid #E5E7EB" }}>
-          <Typography sx={{ fontSize: 15, fontWeight: 700, color: "#111827", mb: 0.75 }}>
+          <Typography sx={{ fontSize: 15, fontWeight: 700, color: "#111827", mb: 0.75, overflowWrap: "anywhere" }}>
             {poll.question}
           </Typography>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
@@ -98,7 +100,7 @@ export default function PollVotersDialog({ open, poll, onClose }: PollVotersDial
         </Box>
 
         <Tabs
-          value={selectedTab}
+          value={activeTab}
           onChange={(_, val) => setSelectedTab(val)}
           variant="scrollable"
           scrollButtons="auto"
@@ -147,7 +149,7 @@ export default function PollVotersDialog({ open, poll, onClose }: PollVotersDial
           )}
 
           {visibleOptions.map((option) => {
-            const pct = totalVotes > 0 ? Math.round((option.votes / totalVotes) * 100) : 0;
+            const pct = totalVoters > 0 ? Math.min(100, Math.round((option.votes / totalVoters) * 100)) : 0;
             const voters = votersByOption[option.id] || [];
             const votedByMe = userVotedIds.includes(option.id);
 
@@ -176,12 +178,12 @@ export default function PollVotersDialog({ open, poll, onClose }: PollVotersDial
                     {votedByMe && (
                       <CheckCircleRoundedIcon sx={{ fontSize: 16, color: "#0068FF", flexShrink: 0 }} />
                     )}
-                    <Typography sx={{ fontSize: 13.5, fontWeight: 700, color: "#111827" }}>
+                    <Typography sx={{ fontSize: 13.5, fontWeight: 700, color: "#111827", overflowWrap: "anywhere", minWidth: 0 }}>
                       {option.label}
                     </Typography>
                   </Box>
                   <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: "#0068FF", flexShrink: 0 }}>
-                    {option.votes} ({pct}%)
+                    {option.votes} phiếu · {pct}%
                   </Typography>
                 </Box>
 
@@ -191,7 +193,7 @@ export default function PollVotersDialog({ open, poll, onClose }: PollVotersDial
                     <Box sx={{ px: 1.75, py: 1 }}>
                       {voters.length === 0 ? (
                         <Typography sx={{ fontSize: 12, color: "#9CA3AF", py: 0.5 }}>
-                          Chưa có thành viên nào chọn phương án này
+                          {option.votes > 0 ? "Chưa tải được danh sách người bình chọn" : "Chưa có thành viên nào chọn phương án này"}
                         </Typography>
                       ) : (
                         <Box sx={{ display: "flex", flexDirection: "column", gap: 0.75 }}>
@@ -202,12 +204,13 @@ export default function PollVotersDialog({ open, poll, onClose }: PollVotersDial
                             >
                               <Avatar
                                 src={resolveMediaUrl(voter.avatarUrl) || undefined}
-                                sx={{ width: 26, height: 26, fontSize: 12, bgcolor: "#0068FF" }}
+                                alt={voter.displayName}
+                                sx={{ width: 32, height: 32, fontSize: 13, bgcolor: "#0068FF" }}
                               >
                                 {voter.displayName.charAt(0).toUpperCase()}
                               </Avatar>
-                              <Typography sx={{ fontSize: 13, fontWeight: 500, color: "#374151" }}>
-                                {voter.displayName}
+                              <Typography sx={{ fontSize: 13, fontWeight: 500, color: "#374151", overflowWrap: "anywhere", minWidth: 0 }}>
+                                {voter.displayName}{poll.userVote?.userId === voter.userId && " (Bạn)"}
                               </Typography>
                             </Box>
                           ))}

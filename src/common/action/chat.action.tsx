@@ -13,6 +13,7 @@ import { usePresenceStore } from "../store/usePresenceStore";
 import http from "../api/http";
 import { toast } from "react-toastify";
 import { canReadConversation } from "../helpers/readState";
+import { buildSystemMessageText } from "../helpers/systemMessage.helpers";
 import { v4 as uuidv4 } from "uuid";
 
 const lastReadMessages = new Map<string, string>();
@@ -359,7 +360,8 @@ export const initChat = (accessToken: string, currentUserId: string) => {
     }
 
     const rawEventType = raw?.system_event_type ?? raw?.systemEventType;
-    if (rawEventType === "POLL_CREATED" || rawEventType === "POLL_UPDATED") {
+    const isPollActivity = ["POLL_VOTED", "POLL_VOTE_CHANGED", "POLL_VOTE_WITHDRAWN"].includes(rawEventType);
+    if (rawEventType === "POLL_CREATED" || rawEventType === "POLL_UPDATED" || isPollActivity) {
       if (typeof window !== "undefined") {
         window.dispatchEvent(
           new CustomEvent("chat:poll-updated", {
@@ -371,7 +373,7 @@ export const initChat = (accessToken: string, currentUserId: string) => {
           })
         );
       }
-      return;
+      if (!isPollActivity) return;
     }
 
     const systemMessage: UiMessage = {
@@ -379,11 +381,7 @@ export const initChat = (accessToken: string, currentUserId: string) => {
       conversationId,
       senderId: raw?.sender_id ?? raw?.senderId ?? "SYSTEM",
       body: raw?.body ?? "",
-      createdAt:
-        raw?.created_at ??
-        raw?.createdAt ??
-        raw?.sent_at ??
-        Date.now(),
+      createdAt: normalizeMessage(raw).createdAt,
       attachments: [],
       type: "system",
       message_type: raw?.message_type ?? raw?.messageType ?? "system",
@@ -395,6 +393,7 @@ export const initChat = (accessToken: string, currentUserId: string) => {
       pending: false,
       failed: false,
     };
+    if (isPollActivity) systemMessage.body = buildSystemMessageText(systemMessage);
 
     console.log("[chat:system-message mapped]", systemMessage);
 
@@ -1430,6 +1429,16 @@ const handleWindowStopTyping = (event: any) => {
 
 const handleWindowIncomingMessage = (event: any) => {
   console.log('Window event - chat:new:', event.detail);
+  const raw = event.detail;
+  const systemEventType = raw?.system_event_type ?? raw?.systemEventType ?? raw?.metadata?.system_event_type;
+  if ((raw?.content_type ?? raw?.contentType) === "SYSTEM"
+    && ["POLL_VOTED", "POLL_VOTE_CHANGED", "POLL_VOTE_WITHDRAWN"].includes(systemEventType)) {
+    // Personal notifications also reach members who have not opened this chat.
+    // Route them through the system handler so duplicates share one ID and do
+    // not become ordinary messages or add an unread message badge.
+    window.dispatchEvent(new CustomEvent("chat:system-message", { detail: { ...raw, system_event_type: systemEventType } }));
+    return;
+  }
   const normalized = normalizeMessage(event.detail);
 
   if (!normalized.conversationId || !normalized.messageId) return;
