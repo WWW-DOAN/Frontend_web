@@ -14,6 +14,7 @@ import {
   FormControlLabel,
   Checkbox,
   CircularProgress,
+  Alert,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import AddIcon from "@mui/icons-material/Add";
@@ -28,6 +29,7 @@ interface CreatePollModalProps {
   conversationId: string;
   onClose: () => void;
   onCreated?: () => void;
+  openPollCount?: number;
 }
 
 const StyledDialog = styled(Dialog)({
@@ -43,6 +45,7 @@ export default function CreatePollModal({
   conversationId,
   onClose,
   onCreated,
+  openPollCount = 0,
 }: CreatePollModalProps) {
   const [question, setQuestion] = useState("");
   const [options, setOptions] = useState<string[]>(["", ""]);
@@ -50,6 +53,7 @@ export default function CreatePollModal({
   const [allowAddOption, setAllowAddOption] = useState(true);
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const limitReached = openPollCount >= 5;
 
   const resetForm = () => {
     setQuestion("");
@@ -88,6 +92,7 @@ export default function CreatePollModal({
   };
 
   const handleSubmit = async () => {
+    if (submitting || limitReached) return;
     const trimmedQuestion = question.trim();
     if (!trimmedQuestion) {
       toast.error("Vui lòng nhập câu hỏi bình chọn");
@@ -114,7 +119,7 @@ export default function CreatePollModal({
       onCreated?.();
     } catch (err: any) {
       console.error("Create poll failed:", err);
-      toast.error(err?.response?.data?.message || "Không thể tạo bình chọn");
+      toast.error(err?.message || err?.response?.data?.message || "Không thể tạo bình chọn");
     } finally {
       setSubmitting(false);
     }
@@ -147,6 +152,11 @@ export default function CreatePollModal({
 
       <DialogContent sx={{ px: 2.5, py: 2 }}>
         <Box sx={{ display: "flex", flexDirection: "column", gap: 2, mt: 1 }}>
+          <Alert severity={limitReached ? "warning" : "info"}>
+            {limitReached
+              ? "Nhóm đã có 5 cuộc bình chọn đang mở. Hãy đóng một cuộc bình chọn trước khi tạo thêm."
+              : `Mỗi nhóm được mở tối đa 5 cuộc bình chọn (${openPollCount}/5 đang mở).`}
+          </Alert>
           <Box>
             <Typography sx={{ fontSize: 13, fontWeight: 600, mb: 0.5, color: "#374151" }}>
               Câu hỏi bình chọn *
@@ -252,7 +262,7 @@ export default function CreatePollModal({
         <Button
           variant="contained"
           onClick={handleSubmit}
-          disabled={submitting}
+          disabled={submitting || limitReached}
           sx={{ textTransform: "none", minWidth: 100 }}
         >
           {submitting ? <CircularProgress size={20} color="inherit" /> : "Tạo bình chọn"}

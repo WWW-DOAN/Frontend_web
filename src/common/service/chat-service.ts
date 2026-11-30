@@ -487,12 +487,15 @@ export const chatService = {
     return http.post(API.API_CONVERSATIONS_INVITES_CANCEL(conversationId, inviteId));
   },
 
-  getPolls(conversationId: string) {
-    return http.get<IApiResponse<any>>(API.API_CONVERSATIONS_POLLS_LIST(conversationId));
+  getPolls(conversationId: string, status?: "open" | "closed") {
+    const query = status ? `?status=${status}&limit=100` : "?limit=100";
+    return http.get<IApiResponse<any>>(`${API.API_CONVERSATIONS_POLLS_LIST(conversationId)}${query}`);
   },
 
-  createPoll(conversationId: string, body: CreatePollRequest) {
-    return http.post(API.API_CONVERSATIONS_POLLS_CREATE(conversationId), body);
+  async createPoll(conversationId: string, body: CreatePollRequest) {
+    const response = await http.post<{ message?: string }>(API.API_CONVERSATIONS_POLLS_CREATE(conversationId), body);
+    if (!response.ok) throw new Error(response.payload?.message || "Không thể tạo bình chọn");
+    return response;
   },
 
   async votePoll(conversationId: string, pollId: string, body: VotePollRequest) {

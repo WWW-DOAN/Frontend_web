@@ -15,6 +15,8 @@ import TypingBubble from "./TypingBubble";
 import { useTrans } from "@/src/common/utilities/hook/trans";
 import i18n from "@/src/common/i18n/i18n";
 import { messageDeliveryStatus, messageReaders } from "@/src/common/helpers/readState";
+import { POLL_CARD_EVENT } from "@/src/common/helpers/pollTimeline.helpers";
+import PollItem from "./PollItem";
 
 interface MessageListProps {
   listRef: React.RefObject<HTMLDivElement | null>;
@@ -33,6 +35,7 @@ interface MessageListProps {
   polls?: ConversationPoll[];
   onRefreshPolls?: () => void;
   onEditPoll?: (poll: ConversationPoll) => void;
+  onOpenPoll?: (pollId: string) => void;
 }
 
 const MessagesWrap = styled(Box, {
@@ -140,8 +143,10 @@ export default function MessageList({
   polls,
   onRefreshPolls,
   onEditPoll,
+  onOpenPoll,
 }: MessageListProps) {
   const t = useTrans();
+  const pollsById = useMemo(() => new Map(polls?.map(poll => [poll.id, poll])), [polls]);
   const paginationByConversation = useChatStore((s) => s.paginationByConversation);
   const pinnedMessagesMap = useChatStore((s) => s.pinnedMessagesByConversation);
   const reactionsMap = useChatStore((s) => s.reactionsByConversation);
@@ -275,6 +280,32 @@ export default function MessageList({
           {messages.map((msg, index) => {
             const isSystem = msg.type === "system" || msg.message_type === "system";
 
+            if (msg.system_event_type === POLL_CARD_EVENT) {
+              const poll = pollsById.get(String(msg.metadata?.poll_id));
+              if (!poll) return null;
+              return (
+                <Box key={msg.messageId} id={`msg-${msg.messageId}`}>
+                  {shouldShowDateSeparator(msg, index) && (
+                    <DateSeparator><DateLabel>{formatDateLabel(msg.createdAt)}</DateLabel></DateSeparator>
+                  )}
+                  <Box sx={{ display: "flex", justifyContent: "center", px: 2, py: 0.5 }}>
+                    <Box sx={{ width: "100%", maxWidth: 480, minWidth: 0 }}>
+                      <PollItem
+                        poll={poll}
+                        conversationId={conversationId}
+                        onVote={onRefreshPolls}
+                        onWithdraw={onRefreshPolls}
+                        onClose={onRefreshPolls}
+                        onEdit={onEditPoll ? () => onEditPoll(poll) : undefined}
+                        onDelete={onRefreshPolls}
+                        canManage={isGroupAdmin}
+                      />
+                    </Box>
+                  </Box>
+                </Box>
+              );
+            }
+
             if (isSystem) {
               return (
                 <Box key={msg.messageId} id={`msg-${msg.messageId}`}>
@@ -283,7 +314,7 @@ export default function MessageList({
                       <DateLabel>{formatDateLabel(msg.createdAt)}</DateLabel>
                     </DateSeparator>
                   )}
-                  <SystemMessageBanner message={msg} />
+                  <SystemMessageBanner message={msg} onOpenPoll={onOpenPoll} />
                 </Box>
               );
             }

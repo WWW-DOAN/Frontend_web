@@ -8,7 +8,10 @@ import {
   Box,
   Typography,
   Button,
-  Chip,
+  ButtonBase,
+  Checkbox,
+  Radio,
+  FormControlLabel,
   IconButton,
   Tooltip,
   Menu,
@@ -21,7 +24,8 @@ import {
   ListItemIcon,
 } from "@mui/material";
 import {
-  HowToVote,
+  ArrowRight,
+  CheckCircleRounded,
   Add,
   MoreVert,
   Lock,
@@ -31,23 +35,27 @@ import {
 import { styled } from "@mui/material/styles";
 import { useState } from "react";
 import { toast } from "react-toastify";
+import PollVotersDialog from "./PollVotersDialog";
 
 const Root = styled(Box, {
   shouldForwardProp: (prop) => prop !== "compact",
 })<{ compact?: boolean }>(({ compact }) => ({
-  backgroundColor: "#F8FAFF",
+  backgroundColor: "#FFFFFF",
   border: "1px solid #E5E7EB",
   borderRadius: compact ? "8px" : "12px",
   padding: compact ? "10px" : "16px",
   margin: compact ? "4px 0" : "8px 0",
   maxWidth: compact ? "100%" : undefined,
+  minWidth: 0,
+  width: "100%",
+  boxSizing: "border-box",
 }));
 
 const Header = styled(Box, {
   shouldForwardProp: (prop) => prop !== "compact",
 })<{ compact?: boolean }>(({ compact }) => ({
   display: "flex",
-  alignItems: "center",
+  alignItems: "flex-start",
   justifyContent: "space-between",
   marginBottom: compact ? "8px" : "12px",
 }));
@@ -55,34 +63,11 @@ const Header = styled(Box, {
 const Question = styled(Typography, {
   shouldForwardProp: (prop) => prop !== "compact",
 })<{ compact?: boolean }>(({ compact }) => ({
-  fontSize: compact ? "14px" : "16px",
+  fontSize: compact ? "15px" : "18px",
   fontWeight: 600,
   color: "#111827",
   marginBottom: "4px",
   wordBreak: "break-word",
-}));
-
-const Meta = styled(Box, {
-  shouldForwardProp: (prop) => prop !== "compact",
-})<{ compact?: boolean }>(({ compact }) => ({
-  display: "flex",
-  alignItems: "center",
-  flexWrap: "wrap",
-  gap: "8px",
-  marginBottom: compact ? "8px" : "12px",
-}));
-
-const StatusChip = styled(Chip)(({ status }: { status: string }) => ({
-  fontSize: "11px",
-  height: "20px",
-  ...(status === "OPEN" && {
-    backgroundColor: "#D1FAE5",
-    color: "#065F46",
-  }),
-  ...(status === "CLOSED" && {
-    backgroundColor: "#FEE2E2",
-    color: "#991B1B",
-  }),
 }));
 
 const OptionsContainer = styled(Box, {
@@ -94,38 +79,36 @@ const OptionsContainer = styled(Box, {
   marginBottom: compact ? "8px" : "12px",
 }));
 
-const OptionItem = styled(Box, {
+const OptionItem = styled(ButtonBase, {
   shouldForwardProp: (prop) => prop !== "compact",
 })<{ compact?: boolean }>(({ compact }) => ({
   position: "relative",
-  padding: compact ? "8px 10px" : "12px",
-  borderRadius: "8px",
-  border: "2px solid #E5E7EB",
-  backgroundColor: "#FFFFFF",
+  padding: compact ? "10px 12px" : "12px 14px",
+  minHeight: compact ? 42 : 46,
+  width: "100%",
+  justifyContent: "flex-start",
+  textAlign: "left",
+  borderRadius: "4px",
+  backgroundColor: "#EBECF0",
+  overflow: "hidden",
   cursor: "pointer",
-  transition: "all 0.2s ease",
+  transition: "background-color 0.2s ease",
   "&:hover": {
-    borderColor: "#3B82F6",
-    backgroundColor: "#F9FAFB",
+    backgroundColor: "#E2E5EB",
   },
-  '&[data-is-voted="true"]': {
-    borderColor: "#3B82F6",
-    backgroundColor: "#EFF6FF",
-  },
-  '&[data-is-voted="true"]:hover': {
-    borderColor: "#3B82F6",
-    backgroundColor: "#EFF6FF",
-  },
+  "&.Mui-focusVisible": { outline: "2px solid #0068FF", outlineOffset: 2 },
 }));
 
-const ProgressBar = styled(Box)(({ percentage }: { percentage: number }) => ({
+const ProgressBar = styled(Box, {
+  shouldForwardProp: (prop) => prop !== "percentage",
+})<{ percentage: number }>(({ percentage }) => ({
   position: "absolute",
   top: 0,
   left: 0,
   height: "100%",
   width: `${percentage}%`,
-  backgroundColor: "rgba(59, 130, 246, 0.1)",
-  borderRadius: "6px",
+  backgroundColor: "#C9E0FF",
+  transition: "width 0.2s ease",
   zIndex: 0,
 }));
 
@@ -135,45 +118,24 @@ const OptionContent = styled(Box)({
   display: "flex",
   alignItems: "center",
   justifyContent: "space-between",
+  width: "100%",
+  gap: 8,
 });
 
 const OptionLabel = styled(Typography, {
   shouldForwardProp: (prop) => prop !== "compact",
 })<{ compact?: boolean }>(({ compact }) => ({
-  fontSize: compact ? "13px" : "14px",
-  fontWeight: 500,
+  fontSize: compact ? "13px" : "15px",
+  fontWeight: 400,
   color: "#111827",
   wordBreak: "break-word",
 }));
 
-const VoteCount = styled(Typography)({
-  fontSize: "12px",
-  color: "#6B7280",
-  fontWeight: 600,
-});
-
-const Percentage = styled(Typography)({
-  fontSize: "12px",
-  color: "#3B82F6",
-  fontWeight: 600,
-});
-
 const Actions = styled(Box)({
   display: "flex",
-  alignItems: "center",
-  justifyContent: "space-between",
+  flexDirection: "column",
   gap: "8px",
 });
-
-const VoteButton = styled(Button)<{ isVoted?: boolean }>(({ isVoted }) => ({
-  ...(isVoted && {
-    backgroundColor: "#3B82F6",
-    color: "#FFFFFF",
-    "&:hover": {
-      backgroundColor: "#2563EB",
-    },
-  }),
-}));
 
 interface PollItemProps {
   poll: ConversationPoll;
@@ -208,11 +170,20 @@ export default function PollItem({
   const [addOptionOpen, setAddOptionOpen] = useState(false);
   const [newOptionLabel, setNewOptionLabel] = useState("");
   const [isAddingOption, setIsAddingOption] = useState(false);
+  const [voteDialogOpen, setVoteDialogOpen] = useState(false);
+  const [votersDialog, setVotersDialog] = useState<{ optionId?: string } | null>(null);
 
   const totalVotes = poll.options.reduce((sum, option) => sum + option.votes, 0);
+  const totalVoters = poll.totalVoters ?? totalVotes;
   const isOwner = poll.createdBy === authData?.data?.user?.id;
-  const hasVoted = poll.userVote && poll.userVote.optionIds.length > 0;
-  const isExpired = poll.expiresAt && new Date(poll.expiresAt) < new Date();
+  const hasVoted = Boolean(poll.userVote?.optionIds.length);
+  const isExpired = Boolean(poll.expiresAt && new Date(poll.expiresAt) < new Date());
+  const canVote = poll.status === "OPEN" && !isExpired;
+
+  const openVoteDialog = () => {
+    setSelectedOptions(poll.userVote?.optionIds.filter(id => poll.options.some(option => option.id === id)) || []);
+    setVoteDialogOpen(true);
+  };
 
   const handleVote = async () => {
     if (selectedOptions.length === 0) {
@@ -231,6 +202,7 @@ export default function PollItem({
         option_ids: selectedOptions,
       });
       setSelectedOptions([]);
+      setVoteDialogOpen(false);
       toast.success(t("POLL.VOTE_SUCCESS"));
       onVote?.();
     } catch (error) {
@@ -241,13 +213,18 @@ export default function PollItem({
   };
 
   const handleWithdraw = async () => {
+    if (isVoting) return;
+    setIsVoting(true);
     try {
       await chatService.withdrawVote(conversationId, poll.id);
       setSelectedOptions([]);
+      setVoteDialogOpen(false);
       toast.success(t("POLL.WITHDRAW_SUCCESS"));
       onWithdraw?.();
     } catch (error) {
       toast.error(t("POLL.WITHDRAW_FAILED"));
+    } finally {
+      setIsVoting(false);
     }
   };
 
@@ -306,35 +283,21 @@ export default function PollItem({
   };
 
   return (
-    <Root compact={compact}>
+    <Root compact={compact} data-poll-id={poll.id}>
       <Header compact={compact}>
-        <Box>
+        <Box sx={{ minWidth: 0 }}>
           <Question compact={compact}>{poll.question}</Question>
-          <Meta compact={compact}>
-            <StatusChip
-              label={isExpired ? "Hết hạn" : poll.status === "OPEN" ? "Đang mở" : "Đã đóng"}
-              status={isExpired ? "CLOSED" : poll.status}
-            />
-            {poll.isAnonymous && (
-              <Tooltip title="Bình chọn ẩn danh">
-                <Lock sx={{ fontSize: 16, color: "#6B7280" }} />
-              </Tooltip>
-            )}
-            {poll.allowMultiple && (
-              <Tooltip title="Chọn nhiều lựa chọn">
-                <HowToVote sx={{ fontSize: 16, color: "#6B7280" }} />
-              </Tooltip>
-            )}
-            <Typography variant="caption" color="#6B7280">
-              {totalVotes} bình chọn
-            </Typography>
-          </Meta>
+          <Typography sx={{ fontSize: compact ? 12 : 14, color: "#64748B", lineHeight: 1.5 }}>
+            {poll.allowMultiple ? "Chọn nhiều phương án" : "Chọn một phương án"}
+            {poll.isAnonymous && " · Ẩn danh"}
+            {!canVote && (isExpired ? " · Đã hết hạn" : " · Đã kết thúc")}
+          </Typography>
         </Box>
         {(isOwner || canManage) && (
-          <Box>
+          <Box sx={{ display: "flex", flexShrink: 0 }}>
             {poll.status === "OPEN" && (
               <Tooltip title="Đóng bình chọn">
-                <IconButton size="small" onClick={handleClose}>
+                <IconButton size="small" aria-label="Đóng bình chọn" onClick={handleClose}>
                   <Lock sx={{ fontSize: 18 }} />
                 </IconButton>
               </Tooltip>
@@ -342,6 +305,7 @@ export default function PollItem({
             <Tooltip title="Thêm tùy chọn">
               <IconButton
                 size="small"
+                aria-label="Thêm tùy chọn"
                 onClick={(e) => setMenuAnchor(e.currentTarget)}
               >
                 <MoreVert sx={{ fontSize: 18 }} />
@@ -378,66 +342,63 @@ export default function PollItem({
         )}
       </Header>
 
+      <Button
+        onClick={() => setVotersDialog({})}
+        endIcon={<ArrowRight />}
+        sx={{ color: "#0068FF", textTransform: "none", p: 0, mb: 1.5, minWidth: 0, fontSize: compact ? 13 : 14 }}
+      >
+        {totalVoters} người bình chọn
+      </Button>
+
       <OptionsContainer compact={compact}>
         {poll.options.map((option) => {
-          const percentage = totalVotes > 0 ? (option.votes / totalVotes) * 100 : 0;
-          const isSelected = selectedOptions.includes(option.id);
+          const percentage = totalVoters > 0 ? Math.min(100, (option.votes / totalVoters) * 100) : 0;
           const isUserVoted = hasVoted && poll.userVote?.optionIds.includes(option.id);
 
           return (
-            <OptionItem
-              key={option.id}
-              compact={compact}
-              data-is-voted={isUserVoted}
-              onClick={() => handleOptionClick(option.id)}
-            >
-              <ProgressBar percentage={percentage} />
-              <OptionContent>
-                <OptionLabel compact={compact}>{option.label}</OptionLabel>
-                <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                  <VoteCount aria-label={`${option.label}: ${option.votes} bình chọn`}>{option.votes}</VoteCount>
-                  <Percentage>{percentage.toFixed(1)}%</Percentage>
-                  {isSelected && poll.status === "OPEN" && (
-                    <HowToVote sx={{ fontSize: 16, color: "#3B82F6" }} />
-                  )}
-                </Box>
-              </OptionContent>
-            </OptionItem>
+            <Box key={option.id} sx={{ display: "flex", alignItems: "stretch", gap: 1 }}>
+              <OptionItem
+                compact={compact}
+                onClick={() => setVotersDialog({ optionId: option.id })}
+                aria-label={`Xem người chọn ${option.label}`}
+              >
+                <ProgressBar percentage={percentage} />
+                <OptionContent>
+                  <OptionLabel compact={compact}>{option.label}</OptionLabel>
+                  {isUserVoted && <CheckCircleRounded sx={{ fontSize: 18, color: "#0068FF", flexShrink: 0 }} />}
+                </OptionContent>
+              </OptionItem>
+              <ButtonBase
+                onClick={() => setVotersDialog({ optionId: option.id })}
+                aria-label={`${option.label}: ${option.votes} bình chọn`}
+                sx={{ minWidth: 28, flexShrink: 0, borderRadius: 1, color: "#334155", fontSize: 14 }}
+              >
+                {option.votes}
+              </ButtonBase>
+            </Box>
           );
         })}
       </OptionsContainer>
 
       <Actions>
-        {poll.status === "OPEN" && !isExpired && (
+        {canVote && (
           <>
-            {!hasVoted ? (
-              <VoteButton
-                variant="contained"
-                onClick={handleVote}
-                disabled={selectedOptions.length === 0 || isVoting}
-                isVoted={selectedOptions.length > 0}
+            <Button
+              variant="outlined"
+              fullWidth
+              onClick={openVoteDialog}
+              sx={{ color: "#0068FF", borderColor: "#0068FF", textTransform: "none", fontSize: compact ? 14 : 16, fontWeight: 600, py: 0.5, borderRadius: 1 }}
+            >
+              {hasVoted ? "Đổi bình chọn" : "Bình chọn"}
+            </Button>
+            {poll.allowAddOption && isOwner && (
+              <Button
+                startIcon={<Add />}
+                onClick={() => setAddOptionOpen(true)}
+                sx={{ textTransform: "none", fontSize: 13, alignSelf: "center" }}
               >
-                {isVoting ? "Đang bình chọn..." : "Bình chọn"}
-              </VoteButton>
-            ) : (
-              <Box sx={{ display: "flex", gap: 1 }}>
-                <Button
-                  variant="outlined"
-                  onClick={handleWithdraw}
-                  disabled={isVoting}
-                >
-                  Thu hồi
-                </Button>
-                {poll.allowAddOption && (
-                  <Button
-                    variant="outlined"
-                    startIcon={<Add />}
-                    onClick={() => setAddOptionOpen(true)}
-                  >
-                    Thêm lựa chọn
-                  </Button>
-                )}
-              </Box>
+                Thêm lựa chọn
+              </Button>
             )}
           </>
         )}
@@ -448,6 +409,51 @@ export default function PollItem({
           </Typography>
         )}
       </Actions>
+
+      {votersDialog && (
+        <PollVotersDialog
+          key={`${poll.id}-${votersDialog.optionId || "ALL"}`}
+          open
+          poll={poll}
+          initialOptionId={votersDialog.optionId}
+          onClose={() => setVotersDialog(null)}
+        />
+      )}
+
+      <Dialog open={voteDialogOpen} onClose={() => !isVoting && setVoteDialogOpen(false)} maxWidth="xs" fullWidth aria-labelledby={`vote-title-${poll.id}`}>
+        <DialogTitle id={`vote-title-${poll.id}`}>Bình chọn</DialogTitle>
+        <DialogContent>
+          <Typography sx={{ fontWeight: 600, mb: 0.5, overflowWrap: "anywhere" }}>{poll.question}</Typography>
+          <Typography sx={{ color: "#64748B", fontSize: 13, mb: 2 }}>
+            {poll.allowMultiple ? "Bạn có thể chọn nhiều phương án" : "Bạn chỉ được chọn một phương án"}
+          </Typography>
+          <Box role={poll.allowMultiple ? "group" : "radiogroup"} aria-label={poll.question} sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
+            {poll.options.map(option => (
+              <FormControlLabel
+                key={option.id}
+                label={option.label}
+                disabled={isVoting || !canVote}
+                control={poll.allowMultiple ? (
+                  <Checkbox checked={selectedOptions.includes(option.id)} onChange={() => handleOptionClick(option.id)} />
+                ) : (
+                  <Radio name={`poll-${poll.id}`} checked={selectedOptions.includes(option.id)} onChange={() => handleOptionClick(option.id)} />
+                )}
+                sx={{ m: 0, p: 0.5, border: "1px solid", borderColor: selectedOptions.includes(option.id) ? "#0068FF" : "#E2E8F0", borderRadius: 1, bgcolor: selectedOptions.includes(option.id) ? "#EFF6FF" : "#FFFFFF", "& .MuiFormControlLabel-label": { fontSize: 14, overflowWrap: "anywhere", minWidth: 0 } }}
+              />
+            ))}
+          </Box>
+          {!canVote && <Typography color="error" sx={{ fontSize: 13, mt: 1.5 }}>Cuộc bình chọn đã kết thúc.</Typography>}
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2, flexWrap: "wrap", gap: 1 }}>
+          {hasVoted && (
+            <Button onClick={handleWithdraw} disabled={isVoting || !canVote} sx={{ mr: "auto", textTransform: "none" }}>Thu hồi</Button>
+          )}
+          <Button onClick={() => setVoteDialogOpen(false)} disabled={isVoting} sx={{ textTransform: "none" }}>Hủy</Button>
+          <Button onClick={handleVote} disabled={!selectedOptions.length || isVoting || !canVote} variant="contained" sx={{ textTransform: "none" }}>
+            {isVoting ? "Đang lưu..." : hasVoted ? "Cập nhật" : "Bình chọn"}
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       {/* Delete Confirmation Dialog */}
       <Dialog open={deleteDialogOpen} onClose={() => setDeleteDialogOpen(false)} maxWidth="xs" fullWidth>

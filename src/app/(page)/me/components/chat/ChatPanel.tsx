@@ -1,18 +1,18 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback } from "react";
-import { Box, Typography, Collapse, IconButton, Button } from "@mui/material";
+import { Box, Typography, Button, ButtonBase, IconButton, Menu, MenuItem } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import PollOutlinedIcon from "@mui/icons-material/PollOutlined";
-import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
-import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import MoreHorizIcon from "@mui/icons-material/MoreHoriz";
 import PhoneInTalkIcon from "@mui/icons-material/PhoneInTalk";
 import VideocamIcon from "@mui/icons-material/Videocam";
 
 import ChatHeader from "./ChatHeader";
 import MessageList from "./MessageList";
 import ChatInput from "./ChatInput";
-import PollItem from "./PollItem";
+import PollsListDialog from "./PollsListDialog";
 import CreatePollModal from "./CreatePollModal";
 import EditPollModal from "./EditPollModal";
 import ShareContactModal from "./ShareContactModal";
@@ -43,6 +43,7 @@ import MediaPreviewModal from "@/src/common/components/MediaPreviewModal";
 import { MediaPreviewItem } from "@/src/common/components/MediaPreviewModal";
 import TypingIndicator from "./TypingIndicator";
 import { useTrans } from "@/src/common/utilities/hook/trans";
+import { buildPollTimeline } from "@/src/common/helpers/pollTimeline.helpers";
 
 interface ChatPanelProps {
   accessToken: string;
@@ -122,7 +123,10 @@ export default function ChatPanel({
   });
 
   const [polls, setPolls] = useState<ConversationPoll[]>([]);
+  const [pollNow, setPollNow] = useState(() => Date.now());
   const [showPollsList, setShowPollsList] = useState(false);
+  const [selectedPinnedPollId, setSelectedPinnedPollId] = useState<string | null>(null);
+  const [pollMenuAnchor, setPollMenuAnchor] = useState<HTMLElement | null>(null);
   const [showCreatePollModal, setShowCreatePollModal] = useState(false);
   const [editingPoll, setEditingPoll] = useState<ConversationPoll | null>(null);
   const [showShareContactModal, setShowShareContactModal] = useState(false);
@@ -171,20 +175,50 @@ export default function ChatPanel({
   const canSend = !isGroup || isGroupAdmin || groupPermissions.canSendMessage !== false;
   const canSendMedia = !isGroup || isGroupAdmin || groupPermissions.canSendMedia !== false;
   const canCreatePoll = !isGroup || isGroupAdmin || groupPermissions.canCreatePolls !== false;
+  const activePolls = polls.filter(poll => poll.status === "OPEN"
+    && (!poll.expiresAt || new Date(poll.expiresAt).getTime() > pollNow));
+  const pinnedPoll = activePolls.find(poll => poll.id === selectedPinnedPollId) || activePolls[0];
+
+  const showPollInChat = (pollId: string) => {
+    setSelectedPinnedPollId(pollId);
+    setPollMenuAnchor(null);
+    const wrap = listRef.current;
+    const card = wrap?.querySelector<HTMLElement>(`[data-poll-id="${pollId}"]`);
+    if (!wrap || !card) return;
+    wasAtBottomRef.current = false;
+    const top = wrap.scrollTop + card.getBoundingClientRect().top - wrap.getBoundingClientRect().top
+      - Math.max(0, (wrap.clientHeight - card.offsetHeight) / 2);
+    wrap.scrollTo({ top, behavior: "smooth" });
+  };
 
   const fetchPolls = useCallback(async () => {
     if (!conversationId) return;
     try {
-      const res = await chatService.getPolls(conversationId);
-      const list = res?.data?.data || res?.data || [];
-      setPolls(Array.isArray(list) ? list : []);
+      const responses = await Promise.all([
+        chatService.getPolls(conversationId),
+        chatService.getPolls(conversationId, "open"),
+      ]);
+      const lists = responses.flatMap(res => {
+        const list = res?.data?.data || res?.data || [];
+        return Array.isArray(list) ? list : [];
+      });
+      setPolls([...new Map(lists.map(poll => [poll.id, poll])).values()]);
+      setPollNow(Date.now());
     } catch {
       // silently ignore
     }
   }, [conversationId]);
 
   useEffect(() => {
+    const timer = setInterval(() => setPollNow(Date.now()), 30_000);
+    return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
     setPolls([]);
+    setShowPollsList(false);
+    setSelectedPinnedPollId(null);
+    setPollMenuAnchor(null);
     void fetchPolls();
     if (!isGroup) {
       setShowPollsList(false);
@@ -236,8 +270,8 @@ export default function ChatPanel({
   };
 
   const messages = useMemo(
-    () => messagesByConversation[conversationId] || [],
-    [messagesByConversation, conversationId]
+    () => buildPollTimeline(messagesByConversation[conversationId] || [], polls),
+    [messagesByConversation, conversationId, polls]
   );
 
   const pagination = paginationByConversation[conversationId];
@@ -558,47 +592,45 @@ export default function ChatPanel({
         />
       )}
 
-      {isGroup && polls.length > 0 && (
-        <Box sx={{ borderBottom: "1px solid #E5E7EB", bgcolor: "#F8FAFC" }}>
-          <Box
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              px: 2,
-              py: 1,
-              cursor: "pointer",
-              "&:hover": { bgcolor: "#F1F5F9" },
-            }}
-            onClick={() => setShowPollsList((prev) => !prev)}
+      {isGroup && pinnedPoll && (
+        <Box
+          component="section"
+          aria-label="Bình chọn đã ghim"
+          sx={{ display: "flex", alignItems: "center", gap: 1, flexShrink: 0, minWidth: 0, mx: 1, my: 0.75, px: 1.5, height: 62, boxSizing: "border-box", bgcolor: "#FFFFFF", border: "1px solid #E5E7EB", borderRadius: 1 }}
+        >
+          <ButtonBase
+            onClick={() => showPollInChat(pinnedPoll.id)}
+            aria-label={`Xem bình chọn: ${pinnedPoll.question}`}
+            sx={{ display: "flex", justifyContent: "flex-start", gap: 1.25, flex: 1, minWidth: 0, height: "100%", textAlign: "left", borderRadius: 1 }}
           >
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-              <PollOutlinedIcon sx={{ fontSize: 18, color: "#005AE0" }} />
-              <Typography sx={{ fontSize: 13, fontWeight: 600, color: "#1E293B" }}>
-                Bình chọn nhóm ({polls.filter((p) => p.status === "OPEN").length} đang mở)
-              </Typography>
+            <PollOutlinedIcon sx={{ fontSize: 23, color: "#22C55E", flexShrink: 0 }} />
+            <Box sx={{ minWidth: 0 }}>
+              <Typography sx={{ fontSize: 14, fontWeight: 600, color: "#1E293B" }}>Bình chọn</Typography>
+              <Typography noWrap sx={{ fontSize: 13, color: "#475569", mt: 0.25 }}>{pinnedPoll.question}</Typography>
             </Box>
-            <IconButton size="small">
-              {showPollsList ? <KeyboardArrowUpIcon fontSize="small" /> : <KeyboardArrowDownIcon fontSize="small" />}
-            </IconButton>
-          </Box>
-          <Collapse in={showPollsList}>
-            <Box sx={{ px: 2, pb: 2, maxHeight: 320, overflowY: "auto" }}>
-              {polls.map((poll) => (
-                <PollItem
-                  key={poll.id}
-                  poll={poll}
-                  conversationId={conversationId}
-                  onVote={fetchPolls}
-                  onWithdraw={fetchPolls}
-                  onClose={fetchPolls}
-                  onEdit={() => setEditingPoll(poll)}
-                  onDelete={fetchPolls}
-                  canManage={isGroupAdmin}
-                />
-              ))}
-            </Box>
-          </Collapse>
+          </ButtonBase>
+          {activePolls.length > 1 && (
+            <Button
+              size="small"
+              variant="outlined"
+              endIcon={<ExpandMoreIcon sx={{ fontSize: "16px !important" }} />}
+              onClick={event => setPollMenuAnchor(event.currentTarget)}
+              aria-haspopup="menu"
+              aria-expanded={Boolean(pollMenuAnchor)}
+              sx={{ textTransform: "none", flexShrink: 0, color: "#334155", borderColor: "#CBD5E1", py: 0, px: 1, fontSize: 13 }}
+            >
+              +{activePolls.length - 1} ghim
+            </Button>
+          )}
+          <IconButton size="small" aria-label="Xem tất cả bình chọn" onClick={() => setShowPollsList(true)}><MoreHorizIcon fontSize="small" /></IconButton>
+          <Menu anchorEl={pollMenuAnchor} open={Boolean(pollMenuAnchor)} onClose={() => setPollMenuAnchor(null)} slotProps={{ paper: { sx: { maxWidth: 340 } } }}>
+            {activePolls.slice(0, 5).map(poll => (
+              <MenuItem key={poll.id} selected={poll.id === pinnedPoll.id} onClick={() => showPollInChat(poll.id)} sx={{ gap: 1, maxWidth: "100%" }}>
+                <PollOutlinedIcon sx={{ fontSize: 18, color: "#22C55E", flexShrink: 0 }} />
+                <Typography noWrap sx={{ fontSize: 14 }}>{poll.question}</Typography>
+              </MenuItem>
+            ))}
+          </Menu>
         </Box>
       )}
 
@@ -613,6 +645,7 @@ export default function ChatPanel({
           polls={polls}
           onRefreshPolls={fetchPolls}
           onEditPoll={setEditingPoll}
+          onOpenPoll={showPollInChat}
           onLoadMore={loadMoreMessages}
           onDeleteMessage={(conversationId, messageId) => { const msg = messages.find((m) => m.messageId === messageId); return deleteMessage(conversationId, messageId, msg?.createdAt ?? Date.now()); }}
           onScroll={handleScroll}
@@ -690,6 +723,18 @@ export default function ChatPanel({
         conversationId={conversationId}
         onClose={() => setShowCreatePollModal(false)}
         onCreated={fetchPolls}
+        openPollCount={activePolls.length}
+      />
+
+      <PollsListDialog
+        open={showPollsList}
+        conversationId={conversationId}
+        polls={polls}
+        canCreatePoll={canCreatePoll && activePolls.length < 5}
+        onClose={() => setShowPollsList(false)}
+        onRefresh={fetchPolls}
+        onEditPoll={setEditingPoll}
+        onOpenCreatePoll={() => setShowCreatePollModal(true)}
       />
 
       <EditPollModal
