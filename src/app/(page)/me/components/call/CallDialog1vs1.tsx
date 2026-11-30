@@ -650,9 +650,6 @@ export default function CallDialog1vs1() {
         <ControlBtn onClick={handleToggleAudio} aria-label="Bật/tắt micro">
           {audioMuted ? <MicOffIcon /> : <MicIcon />}
         </ControlBtn>
-        <ControlBtn onClick={handleToggleVideo} aria-label="Bật camera">
-          <VideocamIcon />
-        </ControlBtn>
         <ControlBtn onClick={handleToggleSpeaker} sx={speakerOn ? { backgroundColor: "#22C55E", "&:hover": { backgroundColor: "#16A34A" } } : {}}>
           {speakerOn ? <VolumeUpIcon /> : <VolumeDownIcon />}
         </ControlBtn>

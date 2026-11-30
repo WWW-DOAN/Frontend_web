@@ -354,8 +354,6 @@ export default function IncomingCallDialog() {
           <ActionBtn role="button" aria-label="Chấp nhận cuộc gọi" bgcolor="#22C55E" color="#fff" onClick={handleAccept}>
             {isAnswering ? (
               <CircularProgress size={28} sx={{ color: "#fff" }} />
-            ) : isVideo ? (
-              <VideocamIcon sx={{ fontSize: 28 }} />
             ) : isGroup ? (
               <GroupsIcon sx={{ fontSize: 28 }} />
             ) : (

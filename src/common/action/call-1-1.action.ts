@@ -274,10 +274,11 @@ function setupIceStateHandler(pc: RTCPeerConnection) {
   };
 }
 
-export async function startCall(conversationId: string, type: "AUDIO" | "VIDEO") {
+export async function startCall(conversationId: string, _type: "AUDIO" | "VIDEO" = "AUDIO") {
   const store = useCallStore.getState();
   if (store.active) return;
 
+  const type = "AUDIO" as const;
   useCallStore.getState().setStarting(true);
   try {
     localIceCandidatesBuffer = [];
@@ -292,7 +293,7 @@ export async function startCall(conversationId: string, type: "AUDIO" | "VIDEO")
 
     await loadIceServers();
     useCallStore.getState().setConnecting();
-    const stream = await getLocalStream(type === "VIDEO");
+    const stream = await getLocalStream(false);
     useCallStore.getState().setLocalStream(stream);
 
     peerConnection = new RTCPeerConnection(getRTCConfig());
