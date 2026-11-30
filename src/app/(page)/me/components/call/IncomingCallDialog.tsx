@@ -8,13 +8,14 @@ import CallEndIcon from "@mui/icons-material/CallEnd";
 import GroupsIcon from "@mui/icons-material/Groups";
 import VideocamIcon from "@mui/icons-material/Videocam";
 import { CircularProgress } from "@mui/material";
-import { toast } from "react-toastify";
-import { answerCall, rejectCall, endCall } from "@/src/common/action/call.action";
+import { answerCall, rejectCall, handleIncomingGroupCall, endCall } from "@/src/common/action/call.action";
 import { useCallStore } from "@/src/common/store/useCallStore";
 import { useTrans } from "@/src/common/utilities/hook/trans";
 import { playRingtone, stopRingtone } from "@/src/common/service/ringtone";
 import { resolveMediaUrl } from "@/src/common/helpers/displayMedia.helpers";
 import AppAvatar from "@/src/shared/component/Avatar";
+import { matchesCall } from "@/src/common/helpers/callSignal";
+import { getcurrentUserId } from "@/src/common/utilities/utils";
 
 const pulseRing = keyframes`
   0% { transform: scale(1); opacity: 0.8; }
@@ -191,6 +192,7 @@ export default function IncomingCallDialog() {
   useEffect(() => {
     const incomingHandler = (e: Event) => {
       const detail = (e as CustomEvent).detail;
+      if (detail.started_by === getcurrentUserId()) return;
       const store = useCallStore.getState();
       if (store.status !== "idle") return;
       setData(detail);
@@ -205,10 +207,10 @@ export default function IncomingCallDialog() {
       const detail = (e as CustomEvent).detail;
       const current = dataRef.current;
       if (!current) return;
-      const sameCall =
-        (detail?.call_id && detail.call_id === (current.call_id || current.session_id)) ||
-        (detail?.conversation_id && detail.conversation_id === current.conversation_id) ||
-        (!detail?.call_id && !detail?.conversation_id);
+      const sameCall = detail && matchesCall(detail, {
+        callId: current.call_id || current.session_id,
+        conversationId: current.conversation_id,
+      });
       if (sameCall) {
         stopRingtone();
         setVisible(false);
@@ -247,13 +249,6 @@ export default function IncomingCallDialog() {
     stopRingtone();
     setVisible(false);
 
-    if (isGroup) {
-      toast.info("Tính năng gọi nhóm đang phát triển.");
-      setData(null);
-      dataRef.current = null;
-      return;
-    }
-
     const store = useCallStore.getState();
     const wasInExistingCall = store.active && store.status !== "idle";
 
@@ -273,7 +268,11 @@ export default function IncomingCallDialog() {
       sessionId: data.session_id,
     });
 
-    answerCall(data.conversation_id, data.call_id);
+    if (isGroup) {
+      handleIncomingGroupCall(data.conversation_id, data.session_id, data.sfu_room_id, resolvedGroupType);
+    } else {
+      answerCall(data.conversation_id, data.call_id);
+    }
   };
 
   const handleReject = (e: React.MouseEvent) => {
@@ -354,6 +353,8 @@ export default function IncomingCallDialog() {
           <ActionBtn role="button" aria-label="Chấp nhận cuộc gọi" bgcolor="#22C55E" color="#fff" onClick={handleAccept}>
             {isAnswering ? (
               <CircularProgress size={28} sx={{ color: "#fff" }} />
+            ) : isVideo ? (
+              <VideocamIcon sx={{ fontSize: 28 }} />
             ) : isGroup ? (
               <GroupsIcon sx={{ fontSize: 28 }} />
             ) : (

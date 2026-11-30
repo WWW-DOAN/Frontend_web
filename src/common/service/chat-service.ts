@@ -1,5 +1,6 @@
 import http from "../api/http";
 import { API } from "../api/path";
+import { v4 as uuidv4 } from "uuid";
 import type { IApiResponse } from "../interface/auth-interface";
 import type {
   ConversationListResponse,
@@ -112,7 +113,7 @@ const normalizeConversation = (item: RawConversation): ConversationDto => {
 };
 
 const normalizeMessage = (item: RawMessage, conversationId: string): UiMessage => ({
-  messageId: item.messageId || item.id || crypto.randomUUID(),
+  messageId: item.messageId || item.id || uuidv4(),
   conversationId: item.conversationId || item.conversation_id || conversationId,
   senderId: item.senderId || item.sender_id || "",
   body: item.body || item.content || "",
@@ -414,8 +415,8 @@ export const chatService = {
     return http.get(API.API_CONVERSATIONS_DETAIL(conversationId));
   },
 
-  markConversationAsRead(conversationId: string) {
-    return http.post(API.API_CONVERSATIONS_READ(conversationId));
+  markConversationAsRead(conversationId: string, messageId: string) {
+    return http.post<{ readAt: number; messageId: string; unreadCount: number }>(API.API_CONVERSATIONS_READ(conversationId), { messageId });
   },
 
   pinConversation(conversationId: string) {
@@ -494,20 +495,26 @@ export const chatService = {
     return http.post(API.API_CONVERSATIONS_POLLS_CREATE(conversationId), body);
   },
 
-  votePoll(conversationId: string, pollId: string, body: VotePollRequest) {
-    return http.post(API.API_CONVERSATIONS_POLLS_VOTE(conversationId, pollId), body);
+  async votePoll(conversationId: string, pollId: string, body: VotePollRequest) {
+    const response = await http.post<{ message?: string }>(API.API_CONVERSATIONS_POLLS_VOTE(conversationId, pollId), body);
+    if (!response.ok) throw new Error(response.payload?.message || "Không thể gửi bình chọn");
+    return response;
   },
 
-  withdrawVote(conversationId: string, pollId: string) {
-    return http.delete(API.API_CONVERSATIONS_POLLS_WITHDRAW(conversationId, pollId));
+  async withdrawVote(conversationId: string, pollId: string) {
+    const response = await http.delete<{ message?: string }>(API.API_CONVERSATIONS_POLLS_WITHDRAW(conversationId, pollId));
+    if (!response.ok) throw new Error(response.payload?.message || "Không thể hủy bình chọn");
+    return response;
   },
 
   closePoll(conversationId: string, pollId: string) {
     return http.post(API.API_CONVERSATIONS_POLLS_CLOSE(conversationId, pollId));
   },
 
-  deletePoll(conversationId: string, pollId: string) {
-    return http.delete(API.API_CONVERSATIONS_POLLS_DELETE(conversationId, pollId));
+  async deletePoll(conversationId: string, pollId: string) {
+    const response = await http.delete<{ message?: string; messageIds?: string[] }>(API.API_CONVERSATIONS_POLLS_DELETE(conversationId, pollId));
+    if (!response.ok) throw new Error(response.payload?.message || "Không thể xóa cuộc bình chọn");
+    return response;
   },
 
   updatePoll(conversationId: string, pollId: string, body: { question?: string }) {

@@ -52,6 +52,7 @@ import IncomingCallDialog from "./components/call/IncomingCallDialog";
 import CallDialog from "./components/call/CallDialog";
 
 import { cleanupChat, initChat } from "@/src/common/action/chat.action";
+import { handleSfuSignal } from "@/src/common/action/call.action";
 import { usePresenceHeartbeat } from "@/src/common/hooks/usePresenceHeartbeat";
 import { fetchAuthData } from "@/src/common/helpers/fetchDataHelpers";
 import { useTrans } from "@/src/common/utilities/hook/trans";
@@ -266,6 +267,16 @@ const Me = () => {
   // console.log("SenderId", authData?.data?.user?.id)
   const setActiveConversationId = useChatStore((s) => s.setActiveConversationId)
   const activeConversationId = useChatStore((s) => s.activeConversationId);
+  const unreadCount = useChatStore((s) => s.listConversation.reduce((total, conversation) =>
+    total + (s.hiddenConversationIds.includes(conversation.id) && !s.isPinUnlocked ? 0 : conversation.unreadCount || 0), 0
+  ));
+  const unreadTabLabel = <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.75 }}>
+    {t("ME.UNREAD")}
+    {unreadCount > 0 && <Box component="span" data-testid="unread-tab-badge" sx={{
+      minWidth: 18, height: 18, px: 0.5, borderRadius: "9px", bgcolor: "#E53935", color: "#fff",
+      fontSize: 11, fontWeight: 700, lineHeight: "18px", textAlign: "center",
+    }}>{unreadCount > 99 ? "99+" : unreadCount}</Box>}
+  </Box>;
 
   // Close search sidebar when conversation changes
   useEffect(() => {
@@ -386,6 +397,14 @@ const Me = () => {
     };
   }, []);
 
+  useEffect(() => {
+    const handler = (e: Event) => {
+      handleSfuSignal((e as CustomEvent).detail);
+    };
+    window.addEventListener("sfu:signal", handler);
+    return () => window.removeEventListener("sfu:signal", handler);
+  }, []);
+
   usePresenceHeartbeat({
     onPresenceUpdate: () => {},
     onUnauthorized: () => {
@@ -417,7 +436,7 @@ const Me = () => {
                   <ChatTabsWrapper data-testid="chat-tabs">
                     <TabListStyled onChange={handleChangeChatTab} aria-label="chat tabs">
                       <TabStyled label={t("ME.ALL_CHATS")} value="allChats" />
-                      <TabStyled label={t("ME.UNREAD")} value="unRead" />
+                      <TabStyled label={unreadTabLabel} value="unRead" />
                     </TabListStyled>
 
                     <TabsRight>
@@ -614,7 +633,7 @@ const Me = () => {
                   <ChatTabsWrapper data-testid="chat-tabs">
                     <TabListStyled onChange={handleChangeChatTab} aria-label="chat tabs">
                       <TabStyled label={t("ME.ALL_CHATS")} value="allChats" />
-                      <TabStyled label={t("ME.UNREAD")} value="unRead" />
+                      <TabStyled label={unreadTabLabel} value="unRead" />
                     </TabListStyled>
                     <TabsRight>
                       <ClickAwayListener onClickAway={() => setSelectedCategory(false)}>

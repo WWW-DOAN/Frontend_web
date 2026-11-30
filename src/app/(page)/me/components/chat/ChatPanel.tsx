@@ -1,11 +1,14 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback } from "react";
-import { Box, Typography, Collapse, IconButton } from "@mui/material";
+import { Box, Typography, Collapse, IconButton, Button } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import PollOutlinedIcon from "@mui/icons-material/PollOutlined";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
+import PhoneInTalkIcon from "@mui/icons-material/PhoneInTalk";
+import VideocamIcon from "@mui/icons-material/Videocam";
+
 import ChatHeader from "./ChatHeader";
 import MessageList from "./MessageList";
 import ChatInput from "./ChatInput";
@@ -17,8 +20,12 @@ import CreateReminderModal from "./CreateReminderModal";
 import CreateNoteModal from "./CreateNoteModal";
 import CreateTodoModal from "./CreateTodoModal";
 import { chatService } from "@/src/common/service/chat-service";
+import { callService } from "@/src/common/service/call-service";
 import { ConversationPoll } from "@/src/common/interface/conversation-interface";
 import { useChatStore } from "@/src/common/store/useChatStore";
+import { useCallStore } from "@/src/common/store/useCallStore";
+import { markVisibleConversationRead } from "@/src/common/action/chat.action";
+import { handleIncomingGroupCall } from "@/src/common/action/call.action";
 import {
   deleteMessage,
   editMessage,
@@ -92,6 +99,7 @@ export default function ChatPanel({
   const listRef = useRef<HTMLDivElement | null>(null);
 
   const isAutoScrollingRef = useRef(false);
+  const wasAtBottomRef = useRef(true);
   const scrollHideTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const prevConversationIdRef = useRef<string | null>(null);
@@ -121,6 +129,13 @@ export default function ChatPanel({
   const [showCreateReminderModal, setShowCreateReminderModal] = useState(false);
   const [showCreateNoteModal, setShowCreateNoteModal] = useState(false);
   const [showCreateTodoModal, setShowCreateTodoModal] = useState(false);
+  const [activeGroupCall, setActiveGroupCall] = useState<{
+    sessionId: string;
+    sfuRoomId: string;
+    type: "AUDIO" | "VIDEO";
+  } | null>(null);
+  const callActive = useCallStore((s) => s.active);
+  const callStatus = useCallStore((s) => s.status);
 
   const {
     socketConnected,
@@ -173,13 +188,66 @@ export default function ChatPanel({
   }, [conversationId]);
 
   useEffect(() => {
-    if (isGroup) {
-      fetchPolls();
-    } else {
-      setPolls([]);
+    setPolls([]);
+    void fetchPolls();
+    if (!isGroup) {
       setShowPollsList(false);
+      setActiveGroupCall(null);
     }
   }, [conversationId, isGroup, fetchPolls]);
+
+  useEffect(() => {
+    const handlePollUpdate = (event: Event) => {
+      const detail = (event as CustomEvent).detail;
+      if (detail?.conversationId === conversationId) void fetchPolls();
+    };
+    window.addEventListener("chat:poll-updated", handlePollUpdate);
+    return () => window.removeEventListener("chat:poll-updated", handlePollUpdate);
+  }, [conversationId, fetchPolls]);
+
+  const fetchActiveGroupCall = useCallback(async () => {
+    if (!conversationId || !isGroup) {
+      setActiveGroupCall(null);
+      return;
+    }
+    try {
+      const res: any = await callService.getActiveGroupCall(conversationId);
+      const session = res?.session || res?.payload?.session || res?.data?.session;
+      const participants = res?.participants || res?.payload?.participants || [];
+      const activeParticipants = Array.isArray(participants)
+        ? participants.filter((p: any) => !p.leftAt)
+        : [];
+      if (session?.id && session?.sfuRoomId && session?.status === "ACTIVE" && activeParticipants.length > 0) {
+        setActiveGroupCall({
+          sessionId: session.id,
+          sfuRoomId: session.sfuRoomId,
+          type: session.type === "VIDEO" ? "VIDEO" : "AUDIO",
+        });
+      } else {
+        setActiveGroupCall(null);
+      }
+    } catch {
+      setActiveGroupCall(null);
+    }
+  }, [conversationId, isGroup]);
+
+  useEffect(() => {
+    if (!isGroup) return;
+    void fetchActiveGroupCall();
+
+    const handleGroupCallEvent = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (!detail?.conversation_id || detail.conversation_id === conversationId) {
+        void fetchActiveGroupCall();
+      }
+    };
+    window.addEventListener("group-call:updated", handleGroupCallEvent);
+    window.addEventListener("sfu:signal", handleGroupCallEvent);
+    return () => {
+      window.removeEventListener("group-call:updated", handleGroupCallEvent);
+      window.removeEventListener("sfu:signal", handleGroupCallEvent);
+    };
+  }, [conversationId, isGroup, callStatus, fetchActiveGroupCall]);
 
   useEffect(() => {
     const handleOpenModal = (e: Event) => {
@@ -244,6 +312,32 @@ export default function ChatPanel({
   const firstMessageId = messages[0]?.messageId ?? null;
   const lastMessageId = messages[messages.length - 1]?.messageId ?? null;
 
+  useEffect(() => {
+    useChatStore.setState({ viewingConversationId: conversationId });
+    const acknowledgeVisibleMessages = () => {
+      const wrap = listRef.current;
+      if (!wrap || useChatStore.getState().paginationByConversation[conversationId]?.loading) return;
+      if (wrap.scrollHeight - wrap.scrollTop - wrap.clientHeight <= 80) {
+        void markVisibleConversationRead(conversationId);
+      }
+    };
+    // Run after the initial scroll has placed the newest messages in view.
+    const frame = requestAnimationFrame(() => requestAnimationFrame(acknowledgeVisibleMessages));
+    window.addEventListener("focus", acknowledgeVisibleMessages);
+    document.addEventListener("visibilitychange", acknowledgeVisibleMessages);
+    const wrap = listRef.current;
+    wrap?.addEventListener("scroll", acknowledgeVisibleMessages);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("focus", acknowledgeVisibleMessages);
+      document.removeEventListener("visibilitychange", acknowledgeVisibleMessages);
+      wrap?.removeEventListener("scroll", acknowledgeVisibleMessages);
+      if (useChatStore.getState().viewingConversationId === conversationId) {
+        useChatStore.setState({ viewingConversationId: null });
+      }
+    };
+  }, [conversationId, lastMessageId, loading]);
+
   const scrollToBottomStable = () => {
     const wrap = listRef.current;
     if (!wrap) return;
@@ -289,6 +383,7 @@ export default function ChatPanel({
     if (isAutoScrollingRef.current) return;
     const wrap = listRef.current;
     if (!wrap) return;
+    wasAtBottomRef.current = wrap.scrollHeight - wrap.scrollTop - wrap.clientHeight <= 80;
 
     setShowScrollbar(true);
     if (scrollHideTimeoutRef.current) clearTimeout(scrollHideTimeoutRef.current);
@@ -315,6 +410,7 @@ export default function ChatPanel({
   useEffect(() => {
     if (!conversationId) return;
     prevConversationIdRef.current = conversationId;
+    wasAtBottomRef.current = true;
     scrollIntentRef.current = "open";
     isLoadingMoreRef.current = false;
     prevScrollHeightRef.current = 0;
@@ -361,7 +457,7 @@ export default function ChatPanel({
         !!lastMessageId &&
         prevLastMessageId !== lastMessageId;
 
-      if (isAppendedNewMessage && !loading && !loadingMore) {
+      if (isAppendedNewMessage && !loading && !loadingMore && wasAtBottomRef.current) {
         requestAnimationFrame(() => scrollToBottomStable());
       }
 
@@ -396,6 +492,68 @@ export default function ChatPanel({
           onBackClick={onBackClick}
         />
       </HeaderWrap>
+
+      {isGroup && activeGroupCall && !callActive && (
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            px: 2,
+            py: 1,
+            bgcolor: "#ECFDF5",
+            borderBottom: "1px solid #A7F3D0",
+            gap: 1.5,
+          }}
+        >
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+            {activeGroupCall.type === "VIDEO" ? (
+              <VideocamIcon sx={{ fontSize: 20, color: "#059669" }} />
+            ) : (
+              <PhoneInTalkIcon sx={{ fontSize: 20, color: "#059669" }} />
+            )}
+            <Typography sx={{ fontSize: 13, fontWeight: 600, color: "#065F46" }}>
+              {activeGroupCall.type === "VIDEO"
+                ? "Cuộc gọi video nhóm đang diễn ra"
+                : "Cuộc gọi thoại nhóm đang diễn ra"}
+            </Typography>
+          </Box>
+          <Button
+            size="small"
+            variant="contained"
+            onClick={() => {
+              useCallStore.getState().receiveCall({
+                callId: activeGroupCall.sessionId,
+                conversationId,
+                callerId: "",
+                callerName: title || conversation?.name || t("CHAT.CALL_GROUP"),
+                type: "GROUP",
+                groupCallType: activeGroupCall.type,
+                sfuRoomId: activeGroupCall.sfuRoomId,
+                sessionId: activeGroupCall.sessionId,
+              });
+              void handleIncomingGroupCall(
+                conversationId,
+                activeGroupCall.sessionId,
+                activeGroupCall.sfuRoomId,
+                activeGroupCall.type
+              );
+            }}
+            sx={{
+              bgcolor: "#10B981",
+              textTransform: "none",
+              fontWeight: 600,
+              fontSize: 12,
+              px: 2,
+              borderRadius: "16px",
+              boxShadow: "none",
+              "&:hover": { bgcolor: "#059669", boxShadow: "none" },
+            }}
+          >
+            Tham gia
+          </Button>
+        </Box>
+      )}
 
       {pinnedMessages.length > 0 && (
         <PinnedMessageBarComponent
@@ -478,6 +636,7 @@ export default function ChatPanel({
                   onClose={fetchPolls}
                   onEdit={() => setEditingPoll(poll)}
                   onDelete={fetchPolls}
+                  canManage={isGroupAdmin}
                 />
               ))}
             </Box>
@@ -493,6 +652,9 @@ export default function ChatPanel({
           currentUserId={currentUserId}
           conversationId={conversationId}
           pagination={pagination}
+          polls={polls}
+          onRefreshPolls={fetchPolls}
+          onEditPoll={setEditingPoll}
           onLoadMore={loadMoreMessages}
           onDeleteMessage={(conversationId, messageId) => { const msg = messages.find((m) => m.messageId === messageId); return deleteMessage(conversationId, messageId, msg?.createdAt ?? Date.now()); }}
           onScroll={handleScroll}
@@ -545,10 +707,11 @@ export default function ChatPanel({
           onOpenCreateReminder={() => setShowCreateReminderModal(true)}
           onOpenCreateNote={() => setShowCreateNoteModal(true)}
           onOpenCreateTodo={() => setShowCreateTodoModal(true)}
-          onSend={(text, attachments) => {
+          onSend={async (text, attachments) => {
             const replyMsg = messages.find((m) => m.messageId === replyMessageId);
-            sendMessage(conversationId, text, attachments, replyMsg);
-            handleCancelReply();
+            const sent = await sendMessage(conversationId, text, attachments, replyMsg);
+            if (sent) handleCancelReply();
+            return Boolean(sent);
           }}
           replyMessage={replyMessageData}
           onCancelReply={handleCancelReply}

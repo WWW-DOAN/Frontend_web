@@ -1,8 +1,11 @@
 import { useCallStore } from "../store/useCallStore";
 import { callService, IceServer } from "../service/call-service";
-import { sendSocketMessage, subscribeToConversation } from "../socket/socket";
+import { sendSocketMessage as publishSocketMessage, subscribeToConversation } from "../socket/socket";
 import { getcurrentUserId } from "../utilities/utils";
 import { playRingtone, playBusyTone, stopRingtone } from "../service/ringtone";
+import { toast } from "react-toastify";
+import { matchesCall } from "../helpers/callSignal";
+import { requireMediaDevices } from "../helpers/mediaDevices";
 
 let peerConnection: RTCPeerConnection | null = null;
 let localStream: MediaStream | null = null;
@@ -14,7 +17,31 @@ let localIceCandidatesBuffer: RTCIceCandidateInit[] = [];
 let ringingTimeoutId: ReturnType<typeof setTimeout> | null = null;
 
 function getActiveUserId(): string | null {
-  return currentUserId || getcurrentUserId();
+  return getcurrentUserId() || currentUserId;
+}
+
+function sendSocketMessage(destination: string, payload: { conversation_id: string | null; [key: string]: unknown }) {
+  if (!payload.conversation_id) return false;
+  const state = useCallStore.getState();
+  return publishSocketMessage(destination, {
+    ...payload,
+    call_id: payload.call_id ?? (state.conversationId === payload.conversation_id ? state.callId : undefined),
+  });
+}
+
+function resetEndedCall(callId: string) {
+  setTimeout(() => {
+    const state = useCallStore.getState();
+    if (state.callId === callId && state.status === "ended" && !state.isStarting) state.resetCall();
+  }, 1000);
+}
+
+function callErrorMessage(error: unknown): string {
+  const err = error as { name?: string; message?: string };
+  if (err?.name === "NotAllowedError") return "Hãy cho phép trình duyệt sử dụng micro và camera để gọi.";
+  if (err?.name === "NotFoundError") return "Không tìm thấy micro hoặc camera. Hãy kiểm tra thiết bị.";
+  if (err?.name === "NotReadableError") return "Không thể mở micro hoặc camera. Hãy kiểm tra ứng dụng đang sử dụng thiết bị.";
+  return err?.message || "Không thể kết nối cuộc gọi";
 }
 
 export function initCallUser() {
@@ -61,7 +88,7 @@ function getVideoConstraints(video: boolean): MediaStreamConstraints["video"] {
 
 async function getLocalStream(video: boolean): Promise<MediaStream> {
   if (localStream) return localStream;
-  localStream = await navigator.mediaDevices.getUserMedia({
+  localStream = await requireMediaDevices().getUserMedia({
     audio: true,
     video: getVideoConstraints(video),
   });
@@ -70,7 +97,7 @@ async function getLocalStream(video: boolean): Promise<MediaStream> {
 
 export async function enableVideo(): Promise<void> {
   try {
-    const videoStream = await navigator.mediaDevices.getUserMedia({
+    const videoStream = await requireMediaDevices().getUserMedia({
       audio: false,
       video: getVideoConstraints(true),
     });
@@ -170,7 +197,7 @@ export async function toggleScreenShare(): Promise<void> {
     store.setScreenSharing(false);
   } else {
     try {
-      const displayStream = await navigator.mediaDevices.getDisplayMedia({
+      const displayStream = await requireMediaDevices().getDisplayMedia({
         video: true,
         audio: false,
       });
@@ -224,6 +251,9 @@ export function cleanupLocalStream() {
 export function cleanupPeerConnection() {
   localIceCandidatesBuffer = [];
   if (peerConnection) {
+    peerConnection.oniceconnectionstatechange = null;
+    peerConnection.onicecandidate = null;
+    peerConnection.ontrack = null;
     peerConnection.close();
     peerConnection = null;
   }
@@ -257,6 +287,7 @@ function clearRingingTimeout() {
 
 function setupIceStateHandler(pc: RTCPeerConnection) {
   pc.oniceconnectionstatechange = () => {
+    if (pc !== peerConnection) return;
     const state = pc.iceConnectionState;
     const callStore = useCallStore.getState();
     if (state === "connected" || state === "completed") {
@@ -274,15 +305,20 @@ function setupIceStateHandler(pc: RTCPeerConnection) {
   };
 }
 
-export async function startCall(conversationId: string, _type: "AUDIO" | "VIDEO" = "AUDIO") {
+export async function startCall(conversationId: string, type: "AUDIO" | "VIDEO") {
   const store = useCallStore.getState();
-  if (store.active) return;
+  if (store.active || store.isStarting || store.isEnding) return;
 
-  const type = "AUDIO" as const;
   useCallStore.getState().setStarting(true);
+  let startedCallId: string | null = null;
   try {
+    requireMediaDevices();
     localIceCandidatesBuffer = [];
+    // Obtain permission before notifying the recipient about a new call.
+    await loadIceServers();
+    const stream = await getLocalStream(type === "VIDEO");
     const callResult = await callService.startCall(conversationId, type);
+    startedCallId = callResult.id;
     useCallStore.getState().initiateCall({
       callId: callResult.id,
       conversationId,
@@ -291,9 +327,7 @@ export async function startCall(conversationId: string, _type: "AUDIO" | "VIDEO"
     subscribeToConversation(conversationId);
     setupRingingTimeout(conversationId);
 
-    await loadIceServers();
     useCallStore.getState().setConnecting();
-    const stream = await getLocalStream(false);
     useCallStore.getState().setLocalStream(stream);
 
     peerConnection = new RTCPeerConnection(getRTCConfig());
@@ -329,9 +363,15 @@ export async function startCall(conversationId: string, _type: "AUDIO" | "VIDEO"
       conversation_id: conversationId,
       sdp: peerConnection.localDescription,
     });
-  } catch (err: any) {
-    useCallStore.getState().setError(err.message || "Failed to start call");
-    endCall(conversationId);
+  } catch (err: unknown) {
+    const message = callErrorMessage(err);
+    useCallStore.getState().setError(message);
+    toast.error(message);
+    if (startedCallId && useCallStore.getState().callId === startedCallId) {
+      await endCall(conversationId);
+    } else if (!startedCallId) {
+      cleanupLocalStream();
+    }
   } finally {
     useCallStore.getState().setStarting(false);
   }
@@ -342,6 +382,7 @@ export async function answerCall(conversationId: string, callId: string) {
 
   useCallStore.getState().setAnswering(true);
   try {
+    requireMediaDevices();
     subscribeToConversation(conversationId);
     try {
       await callService.joinCall(conversationId, callId);
@@ -421,9 +462,11 @@ export async function answerCall(conversationId: string, callId: string) {
     } else {
       throw new Error("Không nhận được tín hiệu kết nối từ người gọi");
     }
-  } catch (err: any) {
-    useCallStore.getState().setError(err.message || "Failed to answer call");
-    endCall(conversationId);
+  } catch (err: unknown) {
+    const message = callErrorMessage(err);
+    useCallStore.getState().setError(message);
+    toast.error(message);
+    if (useCallStore.getState().callId === callId) await endCall(conversationId);
   } finally {
     useCallStore.getState().setAnswering(false);
   }
@@ -435,6 +478,7 @@ export async function rejectCall(conversationId: string, callId: string) {
     await callService.rejectCall(conversationId, callId);
     sendSocketMessage("/app/call.hangup", {
       conversation_id: conversationId,
+      call_id: callId,
     });
   } catch (err) {
     console.warn('[Call] rejectCall failed:', err);
@@ -444,53 +488,23 @@ export async function rejectCall(conversationId: string, callId: string) {
     clearRingingTimeout();
     stopRingtone();
     useCallStore.getState().setRejecting(false);
-    useCallStore.getState().resetCall();
+    const state = useCallStore.getState();
+    if (state.callId === callId) {
+      cleanupPeerConnection();
+      cleanupLocalStream();
+      state.resetCall();
+    }
   }
-}
-
-function getLastCallInfo(): { callId: string | null; convId: string | null } {
-  try {
-    const callId = localStorage.getItem('lastCallId');
-    const convId = localStorage.getItem('lastConvId');
-    return { callId, convId };
-  } catch {
-    return { callId: null, convId: null };
-  }
-}
-
-function clearLastCallInfo() {
-  try {
-    localStorage.removeItem('lastCallId');
-    localStorage.removeItem('lastConvId');
-  } catch {}
 }
 
 export async function endCall(conversationId?: string) {
   const store = useCallStore.getState();
   const convId = conversationId || store.conversationId;
-  let callId = store.callId;
+  const callId = store.callId;
+  if (!callId || !convId || store.isEnding || !store.active || convId !== store.conversationId) return;
 
-  useCallStore.getState().setEnding(true);
-
-  if (!callId) {
-    const last = getLastCallInfo();
-    callId = last.callId ?? null;
-  }
-
-  if (callId && convId) {
-    try {
-      await callService.endCall(convId, callId);
-    } catch {
-      console.warn('[Call] HTTP endCall failed — call may stay ONGOING in DB');
-    }
-  }
-
-  if (convId) {
-    sendSocketMessage("/app/call.hangup", {
-      conversation_id: convId,
-    });
-  }
-
+  store.setEnding(true);
+  sendSocketMessage("/app/call.hangup", { conversation_id: convId, call_id: callId });
   clearPendingOffer();
   clearPendingIceCandidates();
   clearRingingTimeout();
@@ -502,15 +516,14 @@ export async function endCall(conversationId?: string) {
   if (wasConnected) {
     playBusyTone();
   }
-  if (callId && convId) {
-    localStorage.setItem('lastCallId', callId);
-    localStorage.setItem('lastConvId', convId);
+  resetEndedCall(callId);
+  try {
+    await callService.endCall(convId, callId);
+  } catch (err) {
+    console.warn('[Call] HTTP endCall failed:', err);
+  } finally {
+    if (useCallStore.getState().callId === callId) useCallStore.getState().setEnding(false);
   }
-  useCallStore.getState().setEnding(false);
-  setTimeout(() => {
-    clearLastCallInfo();
-    useCallStore.getState().resetCall();
-  }, 1000);
 }
 
 export function handleCallSignal(data: any) {
@@ -519,6 +532,7 @@ export function handleCallSignal(data: any) {
   const myId = getActiveUserId();
 
   if (myId && data.sender_id === myId) return;
+  if (store.active && !matchesCall(data, store)) return;
 
   if (!store.active) {
     if (data.type === "offer") {
@@ -614,7 +628,7 @@ export function handleCallSignal(data: any) {
       if (wasConnected) {
         playBusyTone();
       }
-      setTimeout(() => useCallStore.getState().resetCall(), 1000);
+      if (store.callId) resetEndedCall(store.callId);
       break;
     }
   }

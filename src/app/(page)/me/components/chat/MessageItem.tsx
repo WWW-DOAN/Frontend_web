@@ -1,4 +1,5 @@
 "use client";
+import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -840,6 +841,8 @@ const MessageItem: React.FC<MessageItemProps> = ({
 
   const handleDeliveryIcon = () => {
     switch (deliveryStatus) {
+      case "failed":
+        return <ErrorOutlineRoundedIcon titleAccess="Gửi thất bại" sx={{ fontSize: 14, color: "#DC2626" }} />;
       case "sending":
         return (
           <ScheduleRoundedIcon
@@ -1806,6 +1809,7 @@ const MessageItem: React.FC<MessageItemProps> = ({
                           onClose={onRefreshPolls}
                           onEdit={onEditPoll ? () => onEditPoll(matchedPoll) : undefined}
                           onDelete={onRefreshPolls}
+                          canManage={members.some((member) => member.userId === currentUserId && (member.role === "OWNER" || member.role === "ADMIN"))}
                         />
                       );
                     }

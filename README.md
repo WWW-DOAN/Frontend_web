@@ -16,6 +16,11 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+For voice/video calls on the computer running this project, use
+[http://localhost:3000/me](http://localhost:3000/me) and allow microphone/camera access.
+An HTTP LAN address such as `http://192.168.0.7:3000` does not expose
+`navigator.mediaDevices` in Chrome. Other devices need a trusted HTTPS address.
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.

@@ -5,9 +5,7 @@ import { handleCallSignal } from "../action/call.action";
 const socketUrl =
   process.env.NEXT_PUBLIC_SOCKET_URL || "https://breezy-oblong-chip.ngrok-free.dev";
 
-// SockJS dùng XHR cho bước /info và các transport fallback. ngrok free chèn
-// trang cảnh báo HTML nếu thiếu header này -> SockJS không handshake được.
-// Patch có điều kiện theo URL nên không ảnh hưởng khi chạy local/nginx.
+// SockJS XHR handshakes need this header when using the ngrok free tunnel.
 const ensureNgrokHeadersOnXhr = () => {
   if (typeof window === "undefined") return;
   const proto = XMLHttpRequest.prototype as any;
@@ -36,14 +34,25 @@ let currentUserId: string | null = null;
 const conversationSubscriptions = new Map<string, Map<string, any>>();
 const pendingConversationSubscriptions = new Set<string>();
 
-const dispatchCallSignalMessage = (rawBody: string) => {
+const dispatchCallSignalMessage = (rawBody: string, conversationId: string) => {
   try {
-    const callData = JSON.parse(rawBody);
-    if (callData.type === "incoming_call") {
+    const callData = { ...JSON.parse(rawBody), conversation_id: conversationId };
+    if (callData.sender_id === currentUserId) return;
+    if (callData.type === "incoming_call" || callData.type === "incoming_group_call") {
+      if (callData.type === "incoming_group_call") {
+        window.dispatchEvent(new CustomEvent("group-call:updated", { detail: callData }));
+      }
       window.dispatchEvent(new CustomEvent("call:incoming", { detail: callData }));
     } else if (callData.type === "hangup") {
       window.dispatchEvent(new CustomEvent("call:hangup", { detail: callData }));
       handleCallSignal(callData);
+    } else if (
+      callData.type === "sfu-peer-joined" ||
+      callData.type === "sfu-peer-left" ||
+      callData.type === "sfu-active-speaker" ||
+      callData.type === "sfu-transport-state"
+    ) {
+      window.dispatchEvent(new CustomEvent("sfu:signal", { detail: callData }));
     } else {
       handleCallSignal(callData);
     }
@@ -63,7 +72,11 @@ const dispatchChatEvent = (eventName: string, body: string) => {
 };
 
 export const connectSocket = (accessToken?: string, userId?: string) => {
-  currentUserId = userId || null;
+  const nextUserId = userId || null;
+  if (stompClient && currentUserId !== nextUserId) {
+    disconnectSocket();
+  }
+  currentUserId = nextUserId;
 
   if (stompClient && (stompClient.connected || stompClient.active)) {
     return stompClient;
@@ -173,21 +186,26 @@ export const connectSocket = (accessToken?: string, userId?: string) => {
                 data.type === "call_cancelled"
               ) {
                 window.dispatchEvent(new CustomEvent("call:hangup", { detail: data }));
+                window.dispatchEvent(new CustomEvent("group-call:updated", { detail: data }));
                 handleCallSignal({
                   type: "hangup",
                   sender_id: data.started_by,
                   conversation_id: data.conversation_id,
+                  call_id: data.call_id,
                 });
                 return;
               }
               const convId = data.conversation_id;
               if (convId) {
                 subscribeIfMissing(convId, "call", `/topic/conv.${convId}/call`, (msg: IMessage) => {
-                  dispatchCallSignalMessage(msg.body);
+                  dispatchCallSignalMessage(msg.body, convId);
                 });
                 if (data.type === "incoming_call") {
-                  sendSocketMessage("/app/call.ready", { conversation_id: convId });
+                  sendSocketMessage("/app/call.ready", { conversation_id: convId, call_id: data.call_id });
                 }
+              }
+              if (data.type === "incoming_group_call") {
+                window.dispatchEvent(new CustomEvent("group-call:updated", { detail: data }));
               }
               const event = new CustomEvent("call:incoming", { detail: data });
               window.dispatchEvent(event);
@@ -235,6 +253,7 @@ export const disconnectSocket = () => {
     subs.forEach((sub) => sub.unsubscribe());
   });
   conversationSubscriptions.clear();
+  pendingConversationSubscriptions.clear();
 
   if (stompClient) {
     stompClient.deactivate();
@@ -350,7 +369,7 @@ export const subscribeToConversation = (conversationId: string) => {
   });
 
   subscribeIfMissing(conversationId, "call", `/topic/conv.${conversationId}/call`, (message) => {
-    dispatchCallSignalMessage(message.body);
+    dispatchCallSignalMessage(message.body, conversationId);
   });
 };
 

@@ -9,6 +9,7 @@ import type {
 // import { patchConversationLastMessage, updateConversationLastMessage } from "../helpers/chat.helpers";
 import { moveConversationToTopWithLastMessage } from "../action/chat.action";
 import { chatService } from "../service/chat-service";
+import { unreadCountAfterRefresh } from "../helpers/readState";
 
 type PaginationState = {
   nextCursor: string | null;
@@ -33,6 +34,8 @@ export interface ChatState {
   initialized: boolean;
   socketConnected: boolean;
   activeConversationId: string | null;
+  viewingConversationId: string | null;
+  readReceiptsByConversation: Record<string, Record<string, number>>;
   currentUserId: string | null;
   error: string | null;
 
@@ -145,6 +148,8 @@ export const initialChatState: ChatState = {
   initialized: false,
   socketConnected: false,
   activeConversationId: null,
+  viewingConversationId: null,
+  readReceiptsByConversation: {},
   currentUserId: null,
   error: null,
 
@@ -202,12 +207,10 @@ export const useChatStore = create<ChatStore>((set, get) => ({
 
   setListConversation: (items) =>
     set((state) => {
-      const activeId = (state.activeConversationId || "").trim().toLowerCase();
-      const sanitized = items.map((item) =>
-        activeId && (item.id || "").trim().toLowerCase() === activeId ? { ...item, unreadCount: 0 } : item
-      );
       return {
-        listConversation: sanitized,
+        listConversation: items.map((item) => ({ ...item, unreadCount: unreadCountAfterRefresh(
+          item, state.readReceiptsByConversation[item.id]?.[state.currentUserId || ""]
+        ) })),
         conversationFetched: true,
       };
     }),
@@ -456,13 +459,8 @@ export const useChatStore = create<ChatStore>((set, get) => ({
       const res = await chatService.fetchListConversations(params);
 
       const rawItems = res?.payload?.data ?? [];
-      const activeId = (get().activeConversationId || "").trim().toLowerCase();
-      const sanitized = rawItems.map((item: any) =>
-        activeId && (item.id || "").trim().toLowerCase() === activeId ? { ...item, unreadCount: 0 } : item
-      );
-
+      get().setListConversation(rawItems);
       set({
-        listConversation: sanitized,
         conversationMeta: res?.payload?.meta ?? null,
         conversationFetched: true,
       });

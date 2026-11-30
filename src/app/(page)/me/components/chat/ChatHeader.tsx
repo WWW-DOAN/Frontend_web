@@ -7,11 +7,13 @@ import { resolveMediaUrl } from "@/src/common/helpers/displayMedia.helpers";
 import { Box, IconButton, Typography, useMediaQuery, Tooltip } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import PhoneIcon from "@mui/icons-material/Phone";
+import VideoCallIcon from "@mui/icons-material/VideoCall";
 import ViewSidebarOutlinedIcon from "@mui/icons-material/ViewSidebarOutlined";
 import SearchIcon from "@mui/icons-material/Search";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import { startCall, startGroupCall } from "@/src/common/action/call.action";
+import { useMemo } from "react";
 
 interface ChatHeaderProps {
   socketConnected: boolean;
@@ -136,11 +138,12 @@ export default function ChatHeader({
   const typingUsers = (conversationId ? typingMap[conversationId] : undefined) || [];
   const isTyping = typingUsers.length > 0;
 
-  const memberAvatars = isDirect
-    ? []
-    : members
+  const memberAvatars = useMemo(() => {
+    if (isDirect) return [];
+    return (members || [])
       .map((m: any) => resolveMediaUrl(m.avatarUrl))
       .filter(Boolean) as string[];
+  }, [isDirect, members]);
 
   const totalMembers = conversation?.members?.length || conversation?.memberCount || 0;
 
@@ -218,6 +221,7 @@ export default function ChatHeader({
         {isDirect ? (
           <>
             <ActionBtn aria-label={t("CHAT.CALL_AUDIO")} onClick={() => conversationId && startCall(conversationId, "AUDIO")}><PhoneIcon fontSize="small" /></ActionBtn>
+            <ActionBtn aria-label={t("CHAT.CALL_VIDEO")} onClick={() => conversationId && startCall(conversationId, "VIDEO")}><VideoCallIcon fontSize="small" /></ActionBtn>
           </>
         ) : (
           <>
@@ -240,6 +244,7 @@ export default function ChatHeader({
               </ActionBtn>
             </Tooltip>
             <ActionBtn aria-label={t("CHAT.CALL_GROUP")} onClick={() => conversationId && startGroupCall(conversationId, "AUDIO")}><PhoneIcon fontSize="small" /></ActionBtn>
+            <ActionBtn aria-label="Gọi video nhóm" onClick={() => conversationId && startGroupCall(conversationId, "VIDEO")}><VideoCallIcon fontSize="small" /></ActionBtn>
           </>
         )}
         <ActionBtn aria-label={t("CHAT.SEARCH")} onClick={onToggleSearch}><SearchIcon fontSize="small" /></ActionBtn>
