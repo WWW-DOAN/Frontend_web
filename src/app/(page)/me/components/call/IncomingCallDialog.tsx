@@ -16,6 +16,7 @@ import { resolveMediaUrl } from "@/src/common/helpers/displayMedia.helpers";
 import AppAvatar from "@/src/shared/component/Avatar";
 import { matchesCall } from "@/src/common/helpers/callSignal";
 import { getcurrentUserId } from "@/src/common/utilities/utils";
+import { callService } from "@/src/common/service/call-service";
 
 const pulseRing = keyframes`
   0% { transform: scale(1); opacity: 0.8; }
@@ -237,6 +238,23 @@ export default function IncomingCallDialog() {
     }, 30000);
     return () => clearTimeout(timeout);
   }, [visible]);
+
+  useEffect(() => {
+    if (!visible || !data || data.type === "incoming_group_call") return;
+    let disposed = false;
+    const timer = setInterval(async () => {
+      try {
+        const call = await callService.getCall(data.conversation_id, data.call_id);
+        if (!disposed && call.status !== "ONGOING") {
+          stopRingtone();
+          setVisible(false);
+          setData(null);
+          dataRef.current = null;
+        }
+      } catch { /* Retry until the incoming call timeout. */ }
+    }, 3000);
+    return () => { disposed = true; clearInterval(timer); };
+  }, [visible, data]);
 
   if (!visible || !data) return null;
 

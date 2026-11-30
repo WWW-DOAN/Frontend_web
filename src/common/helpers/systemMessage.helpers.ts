@@ -9,6 +9,7 @@ import {
     SystemEventType,
     UiMessage,
 } from "@/src/common/interface/chat-interface";
+import { getCallLogView } from "./callLog";
 
 export const buildSystemMessageText = (message: UiMessage) => {
     // console.log("SystemEventType enum:", SystemEventType);
@@ -100,6 +101,7 @@ export const buildSystemMessageText = (message: UiMessage) => {
         }
 
         case SystemEventType.CALL_LOG: {
+            if (message.metadata?.isGroup === false) return getCallLogView(message).title;
             const metadata = message.metadata as Record<string, unknown>;
             const callType = metadata?.callType === "VIDEO" ? "video" : "thoại";
             const duration = (metadata?.duration as number) ?? 0;

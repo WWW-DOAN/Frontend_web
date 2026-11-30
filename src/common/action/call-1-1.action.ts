@@ -15,6 +15,36 @@ let pendingOffer: { sdp: RTCSessionDescriptionInit; senderId: string } | null = 
 let pendingIceCandidates: RTCIceCandidateInit[] = [];
 let localIceCandidatesBuffer: RTCIceCandidateInit[] = [];
 let ringingTimeoutId: ReturnType<typeof setTimeout> | null = null;
+let heartbeatTimeoutId: ReturnType<typeof setTimeout> | null = null;
+
+function isCurrentCall(callId: string) {
+  const state = useCallStore.getState();
+  return state.callId === callId && state.active && !state.isEnding;
+}
+
+function clearCallHeartbeat() {
+  if (heartbeatTimeoutId) clearTimeout(heartbeatTimeoutId);
+  heartbeatTimeoutId = null;
+}
+
+function startCallHeartbeat(conversationId: string, callId: string) {
+  clearCallHeartbeat();
+  const tick = async () => {
+    if (!isCurrentCall(callId)) return;
+    try {
+      const result = await callService.heartbeatCall(conversationId, callId);
+      if (!isCurrentCall(callId)) return;
+      if (result.status !== "ONGOING") {
+        handleCallSignal({ type: "hangup", conversation_id: conversationId, call_id: callId });
+        return;
+      }
+    } catch {
+      // The backend also expires calls when the browser or network disappears.
+    }
+    if (isCurrentCall(callId)) heartbeatTimeoutId = setTimeout(tick, 5000);
+  };
+  heartbeatTimeoutId = setTimeout(tick, 5000);
+}
 
 function getActiveUserId(): string | null {
   return getcurrentUserId() || currentUserId;
@@ -267,12 +297,12 @@ function clearPendingIceCandidates() {
   pendingIceCandidates = [];
 }
 
-function setupRingingTimeout(conversationId: string) {
+function setupRingingTimeout(conversationId: string, callId: string, reason = "no_answer") {
   clearRingingTimeout();
   ringingTimeoutId = setTimeout(() => {
     const store = useCallStore.getState();
-    if (store.status === "ringing" || store.status === "connecting") {
-      endCall(conversationId);
+    if (isCurrentCall(callId) && (store.status === "ringing" || store.status === "connecting")) {
+      void endCall(conversationId, reason);
     }
     ringingTimeoutId = null;
   }, 30000);
@@ -325,7 +355,8 @@ export async function startCall(conversationId: string, type: "AUDIO" | "VIDEO")
       type,
     });
     subscribeToConversation(conversationId);
-    setupRingingTimeout(conversationId);
+    setupRingingTimeout(conversationId, callResult.id);
+    startCallHeartbeat(conversationId, callResult.id);
 
     useCallStore.getState().setConnecting();
     useCallStore.getState().setLocalStream(stream);
@@ -384,15 +415,19 @@ export async function answerCall(conversationId: string, callId: string) {
   try {
     requireMediaDevices();
     subscribeToConversation(conversationId);
-    try {
-      await callService.joinCall(conversationId, callId);
-    } catch (err) {
-      console.warn('[Call] joinCall failed (non-fatal):', err);
-    }
     useCallStore.getState().setConnecting();
 
     await loadIceServers();
+    if (!isCurrentCall(callId)) return;
     const stream = await getLocalStream(store.type === "VIDEO");
+    if (!isCurrentCall(callId)) {
+      stream.getTracks().forEach((track) => track.stop());
+      return;
+    }
+    await callService.joinCall(conversationId, callId);
+    if (!isCurrentCall(callId)) return;
+    setupRingingTimeout(conversationId, callId, "connection_failed");
+    startCallHeartbeat(conversationId, callId);
     useCallStore.getState().setLocalStream(stream);
 
     peerConnection = new RTCPeerConnection(getRTCConfig());
@@ -443,6 +478,7 @@ export async function answerCall(conversationId: string, callId: string) {
           }, 5000);
         });
 
+    if (!isCurrentCall(callId)) return;
     if (answerParams) {
       const offer = new RTCSessionDescription(answerParams.sdp);
       await peerConnection.setRemoteDescription(offer);
@@ -463,6 +499,7 @@ export async function answerCall(conversationId: string, callId: string) {
       throw new Error("Không nhận được tín hiệu kết nối từ người gọi");
     }
   } catch (err: unknown) {
+    if (!isCurrentCall(callId)) return;
     const message = callErrorMessage(err);
     useCallStore.getState().setError(message);
     toast.error(message);
@@ -486,6 +523,7 @@ export async function rejectCall(conversationId: string, callId: string) {
     clearPendingOffer();
     clearPendingIceCandidates();
     clearRingingTimeout();
+    clearCallHeartbeat();
     stopRingtone();
     useCallStore.getState().setRejecting(false);
     const state = useCallStore.getState();
@@ -497,7 +535,7 @@ export async function rejectCall(conversationId: string, callId: string) {
   }
 }
 
-export async function endCall(conversationId?: string) {
+export async function endCall(conversationId?: string, reason?: string) {
   const store = useCallStore.getState();
   const convId = conversationId || store.conversationId;
   const callId = store.callId;
@@ -508,6 +546,7 @@ export async function endCall(conversationId?: string) {
   clearPendingOffer();
   clearPendingIceCandidates();
   clearRingingTimeout();
+  clearCallHeartbeat();
   stopRingtone();
   const wasConnected = useCallStore.getState().status === "connected";
   cleanupPeerConnection();
@@ -518,7 +557,7 @@ export async function endCall(conversationId?: string) {
   }
   resetEndedCall(callId);
   try {
-    await callService.endCall(convId, callId);
+    await callService.endCall(convId, callId, reason);
   } catch (err) {
     console.warn('[Call] HTTP endCall failed:', err);
   } finally {
@@ -600,6 +639,8 @@ export function handleCallSignal(data: any) {
     }
     case "answer": {
       if (!peer) return;
+      clearRingingTimeout();
+      if (store.callId && store.conversationId) setupRingingTimeout(store.conversationId, store.callId, "connection_failed");
       const answer = new RTCSessionDescription(data.sdp);
       peer.setRemoteDescription(answer).catch((err) => {
         console.warn('[Call] Failed to process answer:', err);
@@ -620,6 +661,7 @@ export function handleCallSignal(data: any) {
       clearPendingOffer();
       clearPendingIceCandidates();
       clearRingingTimeout();
+      clearCallHeartbeat();
       stopRingtone();
       const wasConnected = useCallStore.getState().status === "connected";
       cleanupPeerConnection();
