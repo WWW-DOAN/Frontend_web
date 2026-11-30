@@ -107,6 +107,10 @@ export const connectSocket = (accessToken?: string, userId?: string) => {
       window.dispatchEvent(new CustomEvent("socket:connect"));
 
       if (currentUserId) {
+        stompClient?.subscribe("/user/queue/friends", (message: IMessage) => {
+          dispatchChatEvent("friend:updated", message.body);
+        });
+
         stompClient?.subscribe(
           "/user/queue/messages",
           (message: IMessage) => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { Box, Stack, Grid } from "@mui/material";
+import { Badge, Box, Stack, Grid } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import Avatar from "@mui/material/Avatar";
 import ChatIcon from "@mui/icons-material/Chat";
@@ -24,6 +24,7 @@ import BoxIcon from "@/src/shared/component/BoxIcon";
 import MenuPopover, { PopoverMenuItem } from "@/src/shared/component/MenuPopover";
 import { SidebarKey } from "@/src/app/constant";
 import { useAuthStore } from "@/src/common/store/useAuthStore";
+import { useFriendStore } from "@/src/common/store/useFriendStore";
 import { authService } from "@/src/common/service/auth-service";
 import { clearAuthStorage, redirectToLogin } from "@/src/common/utilities/utils";
 import ProfileModals from "./ProfileModals";
@@ -66,6 +67,7 @@ const AppSidebarContent: React.FC<AppSidebarProps> = ({
 }: AppSidebarProps) => {
   const { t } = useTranslation();
   const resetAuth = useAuthStore((s) => s.resetAuth);
+  const pendingRequestCount = useFriendStore((s) => s.pendingRequests.length);
 
   const [menuAnchorEl, setMenuAnchorEl] = useState<HTMLElement | null>(null);
   const [activePopover, setActivePopover] = useState<"settings" | "avatar" | null>(null);
@@ -249,12 +251,15 @@ const AppSidebarContent: React.FC<AppSidebarProps> = ({
                 onClick={() => onSelect("chat")}
               />
 
-              <BoxIcon
-                outlined={ContactsOutlinedIcon}
-                filled={ContactsIcon}
-                selected={selectedIcon === "contact"}
-                onClick={() => onSelect("contact")}
-              />
+              <Badge badgeContent={pendingRequestCount} color="error" max={99} overlap="circular"
+                aria-label={`${t("CONTACT.FRIEND_REQUESTS")}: ${pendingRequestCount}`}>
+                <BoxIcon
+                  outlined={ContactsOutlinedIcon}
+                  filled={ContactsIcon}
+                  selected={selectedIcon === "contact"}
+                  onClick={() => onSelect("contact")}
+                />
+              </Badge>
 
               <BoxIcon
                 outlined={SmartToyOutlinedIcon}

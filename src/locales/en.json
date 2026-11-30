@@ -315,6 +315,8 @@
   "FRIEND.REQUEST_TITLE": "Friend request",
   "FRIEND.REQUEST_SECTION": "Received requests ({{count}})",
   "FRIEND.REQUEST_LOADING": "Loading friend requests...",
+  "FRIEND.NEW_REQUEST_NOTIFICATION": "{{name}} sent you a friend request",
+  "FRIEND.UNKNOWN_USER": "Someone",
   "FRIEND.NO_REQUESTS": "No friend requests at the moment.",
   "FRIEND.ACCEPT": "Accept",
   "FRIEND.REJECT": "Reject",

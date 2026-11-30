@@ -2,7 +2,8 @@
 
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { Box, Typography, List, ListItem, ListItemButton, ListItemIcon, ListItemText } from "@mui/material";
+import { Badge, Box, Typography, List, ListItem, ListItemButton, ListItemIcon, ListItemText } from "@mui/material";
+import { useFriendStore } from "@/src/common/store/useFriendStore";
 import { styled } from "@mui/material/styles";
 import PeopleIcon from "@mui/icons-material/People";
 import GroupsIcon from "@mui/icons-material/Groups";
@@ -49,6 +50,7 @@ interface ContactFunctionListProps {
 
 const ContactFunctionList: React.FC<ContactFunctionListProps> = ({ value, onChange }) => {
   const { t } = useTranslation();
+  const pendingRequestCount = useFriendStore((s) => s.pendingRequests.length);
   const functions = [
     {
       key: "friends" as ContactView,
@@ -104,6 +106,9 @@ const ContactFunctionList: React.FC<ContactFunctionListProps> = ({ value, onChan
           >
             <ListItemIcon>{func.icon}</ListItemIcon>
             <StyledListItemText primary={func.label} />
+            {func.key === "friendRequests" && (
+              <Badge badgeContent={pendingRequestCount} color="error" max={99} sx={{ mr: 2 }} />
+            )}
           </FunctionItem>
         ))}
       </FunctionList>
