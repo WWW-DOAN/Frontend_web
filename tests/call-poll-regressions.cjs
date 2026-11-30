@@ -1,0 +1,177 @@
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const ts = require('typescript');
+
+function load(file, mocks, globals = {}) {
+  const filename = path.resolve(__dirname, '../src/common', file);
+  const code = ts.transpileModule(fs.readFileSync(filename, 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
+  }).outputText;
+  const result = { exports: {} };
+  vm.runInNewContext(code, {
+    exports: result.exports, module: result,
+    require: (name) => {
+      if (name in mocks) return mocks[name];
+      throw new Error(`Unexpected dependency: ${name}`);
+    }, console, ...globals,
+  }, { filename });
+  return result.exports;
+}
+
+function harness(overrides = {}) {
+  const timers = [];
+  const signals = [];
+  const errors = [];
+  let userId = 'old-account';
+  let mediaRequests = 0;
+  let starts = 0;
+  const state = { active: false, status: 'idle', callId: null, conversationId: null };
+  for (const [name, key] of Object.entries({ setStarting: 'isStarting', setEnding: 'isEnding', setError: 'error', setLocalStream: 'localStream', setAnswering: 'isAnswering' })) {
+    state[name] = (value) => { state[key] = value; };
+  }
+  state.initiateCall = (params) => Object.assign(state, params, { active: true, status: 'ringing' });
+  state.setConnecting = () => { state.status = 'connecting'; };
+  state.setEnded = () => Object.assign(state, { active: false, status: 'ended' });
+  state.resetCall = () => Object.assign(state, { active: false, status: 'idle', callId: null, conversationId: null, isEnding: false });
+  const stream = { getTracks: () => [{ stop() {} }] };
+  class Peer {
+    addTrack() {}
+    async createOffer() { return { type: 'offer', sdp: 'fixture' }; }
+    async setLocalDescription(sdp) { this.localDescription = sdp; }
+    close() { this.closed = true; }
+  }
+  const { matchesCall } = load('helpers/callSignal.ts', {});
+  const mediaGlobals = {
+    navigator: overrides.missingMediaDevices ? {} : { mediaDevices: { getUserMedia: async () => { mediaRequests++; if (overrides.mediaError) throw overrides.mediaError; return stream; } } },
+    window: { isSecureContext: !overrides.insecure, location: { href: 'http://192.168.0.7:3000/me' } },
+    URL,
+  };
+  const { requireMediaDevices } = load('helpers/mediaDevices.ts', {}, mediaGlobals);
+  const service = {
+    getIceServers: async () => ({ iceServers: [] }),
+    startCall: async () => { starts++; return { id: 'call-' + starts }; },
+    endCall: async () => ({}), ...overrides,
+  };
+  const actions = load('action/call-1-1.action.ts', {
+    '../store/useCallStore': { useCallStore: { getState: () => state } },
+    '../service/call-service': { callService: service },
+    '../socket/socket': { sendSocketMessage: (destination, body) => signals.push({ destination, body }), subscribeToConversation() {} },
+    '../utilities/utils': { getcurrentUserId: () => userId },
+    '../helpers/callSignal': { matchesCall },
+    '../helpers/mediaDevices': { requireMediaDevices },
+    '../service/ringtone': { playRingtone() {}, playBusyTone() {}, stopRingtone() {} },
+    'react-toastify': { toast: { error: (message) => errors.push(message) } },
+  }, {
+    ...mediaGlobals,
+    RTCPeerConnection: Peer,
+    setTimeout: (fn, ms) => { const timer = { fn, ms }; timers.push(timer); return timer; },
+    clearTimeout: (timer) => { if (timer) timer.cancelled = true; },
+  });
+  return { actions, state, signals, errors, timers, switchUser: (id) => { userId = id; }, starts: () => starts, mediaRequests: () => mediaRequests };
+}
+
+test('switching accounts does not treat the current account own hangup as a remote hangup', () => {
+  const h = harness();
+  h.actions.initCallUser();
+  h.switchUser('nguyenvana');
+  h.state.initiateCall({ callId: 'new-call', conversationId: 'conversation' });
+  h.actions.handleCallSignal({ type: 'hangup', sender_id: 'nguyenvana', conversation_id: 'conversation', call_id: 'new-call' });
+  assert.equal(h.state.active, true);
+});
+
+test('late and unrelated hangups do not end the active call', () => {
+  const h = harness();
+  h.state.initiateCall({ callId: 'new-call', conversationId: 'conversation' });
+  for (const identity of [{ conversation_id: 'other' }, { conversation_id: 'conversation', call_id: 'old-call' }, {}]) {
+    h.actions.handleCallSignal({ type: 'hangup', sender_id: 'other-user', ...identity });
+    assert.equal(h.state.active, true);
+  }
+  h.actions.handleCallSignal({ type: 'hangup', sender_id: 'other-user', conversation_id: 'conversation', call_id: 'new-call' });
+  assert.equal(h.state.status, 'ended');
+});
+
+test('finishing an old HTTP end request and its timer preserve a newly started call', async () => {
+  let finish;
+  const h = harness({ endCall: () => new Promise((resolve) => { finish = resolve; }) });
+  h.state.initiateCall({ callId: 'old-call', conversationId: 'conversation' });
+  const ending = h.actions.endCall();
+  h.state.initiateCall({ callId: 'new-call', conversationId: 'conversation' });
+  finish();
+  await ending;
+  h.timers.filter((t) => t.ms === 1000 && !t.cancelled).forEach((t) => t.fn());
+  assert.equal(h.state.callId, 'new-call');
+  assert.equal(h.state.active, true);
+  assert.equal(h.signals[0].body.call_id, 'old-call');
+});
+
+test('double clicking start makes only one media request and one call', async () => {
+  const h = harness();
+  await Promise.all([h.actions.startCall('conversation', 'AUDIO'), h.actions.startCall('conversation', 'AUDIO')]);
+  assert.equal(h.mediaRequests(), 1);
+  assert.equal(h.starts(), 1);
+  assert.ok(h.signals.every((signal) => signal.body.call_id === 'call-1'));
+});
+
+test('denied media permission displays an error without ringing or hanging up another call', async () => {
+  for (const type of ['AUDIO', 'VIDEO']) {
+    const h = harness({ mediaError: { name: 'NotAllowedError' } });
+    await h.actions.startCall('conversation', type);
+    assert.equal(h.starts(), 0);
+    assert.equal(h.signals.length, 0);
+    assert.match(h.errors[0], /cho phép/);
+    assert.equal(h.state.isStarting, false);
+  }
+});
+
+test('HTTP LAN pages explain the localhost fix before starting voice or video calls', async () => {
+  for (const type of ['AUDIO', 'VIDEO']) {
+    const h = harness({ insecure: true, missingMediaDevices: true });
+    await h.actions.startCall('conversation', type);
+    assert.equal(h.starts(), 0);
+    assert.equal(h.signals.length, 0);
+    assert.equal(h.mediaRequests(), 0);
+    assert.match(h.errors[0], /http:\/\/localhost:3000/);
+    assert.doesNotMatch(h.errors[0], /undefined/);
+  }
+});
+
+test('unavailable media APIs show an actionable error without calling the backend', async () => {
+  const h = harness({ missingMediaDevices: true });
+  await h.actions.startCall('conversation', 'AUDIO');
+  assert.equal(h.starts(), 0);
+  assert.match(h.errors[0], /micro\/camera/);
+});
+
+test('switching accounts replaces the STOMP connection and its authentication headers', () => {
+  const clients = [];
+  class Client {
+    constructor(options) { this.options = options; clients.push(this); }
+    activate() { this.active = true; }
+    deactivate() { this.active = false; this.deactivated = true; }
+  }
+  const socket = load('socket/socket.ts', {
+    '@stomp/stompjs': { Client }, 'sockjs-client': {}, '../action/call.action': {},
+  }, { process: { env: {} } });
+  socket.connectSocket('token-a', 'account-a');
+  socket.connectSocket('token-b', 'account-b');
+  assert.equal(clients.length, 2);
+  assert.equal(clients[0].deactivated, true);
+  assert.equal(clients[1].options.connectHeaders.Authorization, 'Bearer token-b');
+});
+
+test('poll deletion and vote withdrawal surface HTTP failures instead of reporting success', async () => {
+  const { chatService } = load('service/chat-service.ts', {
+    '../api/http': { default: {
+      delete: async () => ({ ok: false, payload: { message: 'Permission denied' } }),
+      post: async () => ({ ok: false, payload: { message: 'Poll is closed' } }),
+    } },
+    '../api/path': { API: { API_CONVERSATIONS_POLLS_DELETE: () => '/poll', API_CONVERSATIONS_POLLS_WITHDRAW: () => '/vote', API_CONVERSATIONS_POLLS_VOTE: () => '/vote' } },
+    uuid: {},
+  });
+  await assert.rejects(chatService.deletePoll('conversation', 'poll'), /Permission denied/);
+  await assert.rejects(chatService.withdrawVote('conversation', 'poll'), /Permission denied/);
+  await assert.rejects(chatService.votePoll('conversation', 'poll', { option_ids: ['option'] }), /Poll is closed/);
+});
