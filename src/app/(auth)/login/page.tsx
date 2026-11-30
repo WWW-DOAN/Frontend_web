@@ -37,10 +37,7 @@ export default function LoginPage() {
         localStorage.setItem('language', newLang);
     };
 
-    const loadingAuth = useAuthStore((s) => s.loadingAuth);
-    const setLoadingAuth = useAuthStore((s) => s.setLoadingAuth);
-    const errorAuth = useAuthStore((s) => s.errorAuth);
-    const setErrorAuth = useAuthStore((s) => s.setErrorAuth);
+    const [errorAuth, setErrorAuth] = useState<string | null>(null);
     const setAuthData = useAuthStore((s) => s.setAuthData);
 
     useEffect(() => {
@@ -53,7 +50,6 @@ export default function LoginPage() {
         enableReinitialize: false,
         onSubmit: async (values) => {
             setErrorAuth(null);
-            setLoadingAuth(true);
 
             try {
                 const result = await authService.authLogin({
@@ -87,8 +83,6 @@ export default function LoginPage() {
                     error?.response?.data?.message ||
                     Trans("COMMON.SYSTEM_ERROR")
                 );
-            } finally {
-                setLoadingAuth(false);
             }
         },
     });
@@ -120,7 +114,7 @@ export default function LoginPage() {
                 <Card>
                     <FormLogin
                         formik={formik}
-                        loading={loadingAuth}
+                        loading={formik.isSubmitting}
                         errorMsg={errorAuth}
                         onGoRegister={() => router.push("/register")}
                     />
