@@ -20,7 +20,7 @@ import CreateReminderModal from "./CreateReminderModal";
 import CreateNoteModal from "./CreateNoteModal";
 import CreateTodoModal from "./CreateTodoModal";
 import { chatService } from "@/src/common/service/chat-service";
-import { callService } from "@/src/common/service/call-service";
+import { watchActiveGroupCall, type ActiveGroupCall } from "@/src/common/helpers/activeGroupCall";
 import { ConversationPoll } from "@/src/common/interface/conversation-interface";
 import { useChatStore } from "@/src/common/store/useChatStore";
 import { useCallStore } from "@/src/common/store/useCallStore";
@@ -129,11 +129,7 @@ export default function ChatPanel({
   const [showCreateReminderModal, setShowCreateReminderModal] = useState(false);
   const [showCreateNoteModal, setShowCreateNoteModal] = useState(false);
   const [showCreateTodoModal, setShowCreateTodoModal] = useState(false);
-  const [activeGroupCall, setActiveGroupCall] = useState<{
-    sessionId: string;
-    sfuRoomId: string;
-    type: "AUDIO" | "VIDEO";
-  } | null>(null);
+  const [activeGroupCall, setActiveGroupCall] = useState<ActiveGroupCall | null>(null);
   const callActive = useCallStore((s) => s.active);
   const callStatus = useCallStore((s) => s.status);
 
@@ -205,49 +201,11 @@ export default function ChatPanel({
     return () => window.removeEventListener("chat:poll-updated", handlePollUpdate);
   }, [conversationId, fetchPolls]);
 
-  const fetchActiveGroupCall = useCallback(async () => {
-    if (!conversationId || !isGroup) {
-      setActiveGroupCall(null);
-      return;
-    }
-    try {
-      const res: any = await callService.getActiveGroupCall(conversationId);
-      const session = res?.session || res?.payload?.session || res?.data?.session;
-      const participants = res?.participants || res?.payload?.participants || [];
-      const activeParticipants = Array.isArray(participants)
-        ? participants.filter((p: any) => !p.leftAt)
-        : [];
-      if (session?.id && session?.sfuRoomId && session?.status === "ACTIVE" && activeParticipants.length > 0) {
-        setActiveGroupCall({
-          sessionId: session.id,
-          sfuRoomId: session.sfuRoomId,
-          type: session.type === "VIDEO" ? "VIDEO" : "AUDIO",
-        });
-      } else {
-        setActiveGroupCall(null);
-      }
-    } catch {
-      setActiveGroupCall(null);
-    }
-  }, [conversationId, isGroup]);
-
   useEffect(() => {
-    if (!isGroup) return;
-    void fetchActiveGroupCall();
-
-    const handleGroupCallEvent = (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      if (!detail?.conversation_id || detail.conversation_id === conversationId) {
-        void fetchActiveGroupCall();
-      }
-    };
-    window.addEventListener("group-call:updated", handleGroupCallEvent);
-    window.addEventListener("sfu:signal", handleGroupCallEvent);
-    return () => {
-      window.removeEventListener("group-call:updated", handleGroupCallEvent);
-      window.removeEventListener("sfu:signal", handleGroupCallEvent);
-    };
-  }, [conversationId, isGroup, callStatus, fetchActiveGroupCall]);
+    setActiveGroupCall(null);
+    if (!isGroup || !conversationId) return;
+    return watchActiveGroupCall(conversationId, setActiveGroupCall);
+  }, [conversationId, isGroup, callStatus]);
 
   useEffect(() => {
     const handleOpenModal = (e: Event) => {

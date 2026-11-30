@@ -198,6 +198,10 @@ export const API = {
         `/api/conversations/${conversationId}/calls/${callId}/end`,
     API_CALLS_REJECT: (conversationId: string, callId: string) =>
         `/api/conversations/${conversationId}/calls/${callId}/reject`,
+    API_CALLS_DETAIL: (conversationId: string, callId: string) =>
+        `/api/conversations/${conversationId}/calls/${callId}`,
+    API_CALLS_HEARTBEAT: (conversationId: string, callId: string) =>
+        `/api/conversations/${conversationId}/calls/${callId}/heartbeat`,
     API_ICE_SERVERS: "/api/conversations/ice-servers",
 
     /* ================= GROUP CALL (SFU) ================= */

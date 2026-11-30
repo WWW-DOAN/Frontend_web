@@ -53,6 +53,7 @@ function harness(overrides = {}) {
   const service = {
     getIceServers: async () => ({ iceServers: [] }),
     startCall: async () => { starts++; return { id: 'call-' + starts }; },
+    heartbeatCall: async () => ({ status: 'ONGOING' }),
     endCall: async () => ({}), ...overrides,
   };
   const actions = load('action/call-1-1.action.ts', {
@@ -113,6 +114,52 @@ test('double clicking start makes only one media request and one call', async ()
   assert.equal(h.mediaRequests(), 1);
   assert.equal(h.starts(), 1);
   assert.ok(h.signals.every((signal) => signal.body.call_id === 'call-1'));
+});
+
+test('an unanswered outgoing call ends at 30 seconds with the no_answer reason', async () => {
+  const endings = [];
+  const h = harness({ endCall: async (...args) => { endings.push(args); } });
+  await h.actions.startCall('conversation', 'AUDIO');
+  h.timers.find((timer) => timer.ms === 30000).fn();
+  assert.equal(h.state.active, false);
+  assert.equal(endings[0][2], 'no_answer');
+});
+
+test('a ringing timer from an old call cannot hang up a new call', async () => {
+  const h = harness();
+  await h.actions.startCall('conversation', 'AUDIO');
+  const timeout = h.timers.find((timer) => timer.ms === 30000);
+  h.state.initiateCall({ callId: 'new-call', conversationId: 'conversation' });
+  timeout.fn();
+  assert.equal(h.state.callId, 'new-call');
+  assert.equal(h.state.active, true);
+});
+
+test('a server-expired call stops the caller when the socket notification was missed', async () => {
+  const h = harness({ heartbeatCall: async () => ({ status: 'MISSED' }) });
+  await h.actions.startCall('conversation', 'AUDIO');
+  await h.timers.find((timer) => timer.ms === 5000).fn();
+  assert.equal(h.state.active, false);
+});
+
+test('answering a call which already ended is fatal and does not create a peer connection', async () => {
+  const h = harness({ joinCall: async () => { throw new Error('Call is no longer active'); } });
+  h.state.initiateCall({ callId: 'expired', conversationId: 'conversation', type: 'AUDIO' });
+  await h.actions.answerCall('conversation', 'expired');
+  assert.equal(h.state.active, false);
+  assert.match(h.errors[0], /no longer active/);
+});
+
+test('call metadata survives realtime normalization and distinguishes a zero-second accepted call from a missed call', () => {
+  const { normalizeMessage } = load('helpers/chat.helpers.ts', {});
+  const { getCallLogView } = load('helpers/callLog.ts', {});
+  const message = normalizeMessage({ message_id: 'log', conversation_id: 'conversation', sender_id: 'caller',
+    content_type: 'CALL', metadata: { isGroup: false, status: 'MISSED', callType: 'VIDEO', duration: 0 } });
+  assert.equal(message.type, 'system');
+  assert.equal(message.system_event_type, 'CALL_LOG');
+  assert.equal(getCallLogView(message).title, 'Cuộc gọi nhỡ');
+  assert.equal(getCallLogView(message).type, 'VIDEO');
+  assert.equal(getCallLogView({ ...message, metadata: { ...message.metadata, status: 'ENDED' } }).missed, false);
 });
 
 test('denied media permission displays an error without ringing or hanging up another call', async () => {

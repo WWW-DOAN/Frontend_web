@@ -4,6 +4,7 @@ import { Box, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import { UiMessage } from "@/src/common/interface/chat-interface";
 import { buildSystemMessageText } from "@/src/common/helpers/systemMessage.helpers";
+import CallLogCard from "./CallLogCard";
 
 interface Props {
   message: UiMessage;
@@ -35,6 +36,9 @@ const Text = styled(Typography)({
 });
 
 export default function SystemMessageBanner({ message }: Props) {
+  if (message.system_event_type === "CALL_LOG" && message.metadata?.isGroup === false) {
+    return <CallLogCard message={message} />;
+  }
   return (
     <Wrap data-message-id={message.messageId}>
       <Banner>

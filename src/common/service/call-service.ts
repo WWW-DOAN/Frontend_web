@@ -18,7 +18,7 @@ export interface StartCallResponse {
   conversationId: string;
   startedBy: string;
   type: "AUDIO" | "VIDEO";
-  status: "ONGOING" | "ENDED";
+  status: "ONGOING" | "ENDED" | "MISSED" | "REJECTED" | "CANCELLED" | "FAILED";
   startedAt: string;
   participants: { userId: string; joinedAt: string }[];
 }
@@ -97,6 +97,14 @@ export const callService = {
   async joinCall(conversationId: string, callId: string) {
     const res = await http.post(API.API_CALLS_JOIN(conversationId, callId), {});
     return checked(res);
+  },
+
+  async getCall(conversationId: string, callId: string): Promise<StartCallResponse> {
+    return checked(await http.get<StartCallResponse>(API.API_CALLS_DETAIL(conversationId, callId)));
+  },
+
+  async heartbeatCall(conversationId: string, callId: string): Promise<{ callId: string; status: string }> {
+    return checked(await http.post<{ callId: string; status: string }>(API.API_CALLS_HEARTBEAT(conversationId, callId), {}));
   },
 
   async endCall(conversationId: string, callId: string, reason?: string) {
