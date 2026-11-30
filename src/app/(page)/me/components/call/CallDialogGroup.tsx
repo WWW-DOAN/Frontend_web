@@ -499,14 +499,6 @@ export default function CallDialogGroup() {
       <EndCallBtn onClick={handleEndCall} disabled={isEnding}>
         {isEnding ? <CircularProgress size={26} sx={{ color: "#fff" }} /> : <CallEndIcon />}
       </EndCallBtn>
-      <ControlBtn onClick={handleToggleVideo} aria-label="Bật/tắt camera">
-        {videoMuted ? <VideocamOffIcon /> : <VideocamIcon />}
-      </ControlBtn>
-      {hasLocalVideo && (
-        <ControlBtn onClick={handleSwitchCamera} aria-label="Đổi camera">
-          <FlipCameraIosIcon />
-        </ControlBtn>
-      )}
       <ControlBtn onClick={handleMinimize} aria-label="Thu nhỏ">
         <MinimizeIcon />
       </ControlBtn>

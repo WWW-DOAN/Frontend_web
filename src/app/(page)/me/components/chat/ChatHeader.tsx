@@ -7,7 +7,6 @@ import { resolveMediaUrl } from "@/src/common/helpers/displayMedia.helpers";
 import { Box, IconButton, Typography, useMediaQuery, Tooltip } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import PhoneIcon from "@mui/icons-material/Phone";
-import VideoCallIcon from "@mui/icons-material/VideoCall";
 import ViewSidebarOutlinedIcon from "@mui/icons-material/ViewSidebarOutlined";
 import SearchIcon from "@mui/icons-material/Search";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
@@ -219,7 +218,6 @@ export default function ChatHeader({
         {isDirect ? (
           <>
             <ActionBtn aria-label={t("CHAT.CALL_AUDIO")} onClick={() => conversationId && startCall(conversationId, "AUDIO")}><PhoneIcon fontSize="small" /></ActionBtn>
-            <ActionBtn aria-label={t("CHAT.CALL_VIDEO")} onClick={() => conversationId && startCall(conversationId, "VIDEO")}><VideoCallIcon fontSize="small" /></ActionBtn>
           </>
         ) : (
           <>
@@ -242,7 +240,6 @@ export default function ChatHeader({
               </ActionBtn>
             </Tooltip>
             <ActionBtn aria-label={t("CHAT.CALL_GROUP")} onClick={() => conversationId && startGroupCall(conversationId, "AUDIO")}><PhoneIcon fontSize="small" /></ActionBtn>
-            <ActionBtn aria-label="Gọi video nhóm" onClick={() => conversationId && startGroupCall(conversationId, "VIDEO")}><VideoCallIcon fontSize="small" /></ActionBtn>
           </>
         )}
         <ActionBtn aria-label={t("CHAT.SEARCH")} onClick={onToggleSearch}><SearchIcon fontSize="small" /></ActionBtn>
