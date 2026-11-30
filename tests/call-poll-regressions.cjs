@@ -271,3 +271,16 @@ test('existing poll attachments produce one timeline card and preserve accompany
   assert.equal(timeline[1].attachments[0].key, 'report');
   assert.equal(mixed.attachments.length, 2, 'source messages must remain intact');
 });
+
+test('poll activities count as unread until acknowledged and never count the current user own vote', () => {
+  const { isUnreadMessage } = load('helpers/readState.ts', {});
+  const message = { senderId: 'other', createdAt: 2000, type: 'system', message_type: 'system' };
+  for (const event of ['POLL_VOTED', 'POLL_VOTE_CHANGED', 'POLL_VOTE_WITHDRAWN']) {
+    const activity = { ...message, system_event_type: event };
+    assert.equal(isUnreadMessage(activity, 'me', 1000), true);
+    assert.equal(isUnreadMessage(activity, 'me', 2000), false);
+    assert.equal(isUnreadMessage({ ...activity, senderId: 'me' }, 'me', 1000), false);
+  }
+  assert.equal(isUnreadMessage({ ...message, system_event_type: 'MEMBER_ADDED' }, 'me'), false);
+  assert.equal(isUnreadMessage({ ...message, system_event_type: 'CALL_LOG', metadata: { isGroup: false } }, 'me'), true);
+});
