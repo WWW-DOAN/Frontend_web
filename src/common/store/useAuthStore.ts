@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
-import { IApiResponse, IAuthResponse } from "../interface/auth-interface";
+import type { IApiResponse, IAuthResponse } from "../interface/auth-interface";
 
 export interface UseAuthStoreProps {
   authData: IApiResponse<IAuthResponse> | null;
@@ -41,13 +41,27 @@ export const useAuthStore = create<UseAuthStoreProps>()(
     }),
     {
       name: "auth-storage",
+      version: 1,
       storage: createJSONStorage(() => localStorage),
       partialize: (state: UseAuthStoreProps) => ({
         authData: state.authData,
         tokenData: state.tokenData,
-        loadingAuth: state.loadingAuth,
-        errorAuth: state.errorAuth,
       }),
+      migrate: (persistedState) => {
+        const saved = (persistedState ?? {}) as Partial<Pick<UseAuthStoreProps, "authData" | "tokenData">>;
+        return { authData: saved.authData ?? null, tokenData: saved.tokenData ?? null };
+      },
+      // Older caches also contain request flags; only restore session data.
+      merge: (persistedState, currentState) => {
+        const saved = (persistedState ?? {}) as Partial<Pick<UseAuthStoreProps, "authData" | "tokenData">>;
+        return {
+          ...currentState,
+          authData: saved.authData ?? null,
+          tokenData: saved.tokenData ?? null,
+          loadingAuth: false,
+          errorAuth: null,
+        };
+      },
     }
   )
 );
