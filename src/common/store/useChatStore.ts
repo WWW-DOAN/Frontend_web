@@ -209,7 +209,9 @@ export const useChatStore = create<ChatStore>((set, get) => ({
     set((state) => {
       return {
         listConversation: items.map((item) => ({ ...item, unreadCount: unreadCountAfterRefresh(
-          item, state.readReceiptsByConversation[item.id]?.[state.currentUserId || ""]
+          item,
+          state.readReceiptsByConversation[item.id]?.[state.currentUserId || ""],
+          state.messagesByConversation[item.id]?.find(message => message.messageId === item.lastMessage?.id)?.createdAt,
         ) })),
         conversationFetched: true,
       };

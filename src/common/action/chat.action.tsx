@@ -12,7 +12,7 @@ import { useChatStore } from "../store/useChatStore";
 import { usePresenceStore } from "../store/usePresenceStore";
 import http from "../api/http";
 import { toast } from "react-toastify";
-import { canReadConversation } from "../helpers/readState";
+import { canReadConversation, isUnreadMessage } from "../helpers/readState";
 import { buildSystemMessageText } from "../helpers/systemMessage.helpers";
 import { v4 as uuidv4 } from "uuid";
 
@@ -39,7 +39,7 @@ export const markVisibleConversationRead = async (conversationId: string) => {
       } },
       listConversation: current.listConversation.map((conversation) => conversation.id === conversationId
         ? { ...conversation, unreadCount: (current.messagesByConversation[conversationId] || []).filter((message) =>
-            message.createdAt > Math.max(readAt, current.readReceiptsByConversation[conversationId]?.[readerId] || 0) && message.senderId !== readerId && !message.pending
+            isUnreadMessage(message, readerId, Math.max(readAt, current.readReceiptsByConversation[conversationId]?.[readerId] || 0))
           ).length }
         : conversation),
     }));
@@ -62,7 +62,7 @@ const handleReadReceipt = (event: CustomEvent) => {
   useChatStore.setState((current) => ({
     listConversation: userId === current.currentUserId ? current.listConversation.map((conversation) => conversation.id === conversationId
       ? { ...conversation, unreadCount: (current.messagesByConversation[conversationId] || []).filter((item) =>
-          item.createdAt > readAt && item.senderId !== userId && !item.pending).length }
+          isUnreadMessage(item, userId, readAt)).length }
       : conversation) : current.listConversation,
     readReceiptsByConversation: {
     ...current.readReceiptsByConversation,
@@ -407,7 +407,7 @@ export const initChat = (accessToken: string, currentUserId: string) => {
         "[systemMessage after upsert]",
         nextMessages.find((m) => m.messageId === systemMessage.messageId)
       );
-      const nextConversations = state.listConversation.some(
+      let nextConversations = state.listConversation.some(
         (cvs) => cvs.id === conversationId
       )
         ? moveConversationToTopWithLastMessage(
@@ -416,6 +416,16 @@ export const initChat = (accessToken: string, currentUserId: string) => {
           systemMessage
         )
         : state.listConversation;
+
+      if (isPollActivity) {
+        const alreadyReceived = currentMessages.some(message => message.messageId === messageId)
+          || state.listConversation.some(conversation => conversation.id === conversationId && conversation.lastMessage?.id === messageId);
+        const readAt = state.readReceiptsByConversation[conversationId]?.[state.currentUserId || ""] || 0;
+        if (!alreadyReceived && isUnreadMessage(systemMessage, state.currentUserId || "", readAt)) {
+          nextConversations = nextConversations.map(conversation => conversation.id === conversationId
+            ? { ...conversation, unreadCount: (conversation.unreadCount || 0) + 1 } : conversation);
+        }
+      }
 
       return {
         messagesByConversation: {
@@ -1434,8 +1444,8 @@ const handleWindowIncomingMessage = (event: any) => {
   if ((raw?.content_type ?? raw?.contentType) === "SYSTEM"
     && ["POLL_VOTED", "POLL_VOTE_CHANGED", "POLL_VOTE_WITHDRAWN"].includes(systemEventType)) {
     // Personal notifications also reach members who have not opened this chat.
-    // Route them through the system handler so duplicates share one ID and do
-    // not become ordinary messages or add an unread message badge.
+    // Route them through the system handler so duplicate deliveries share one
+    // ID and update the unread count only once.
     window.dispatchEvent(new CustomEvent("chat:system-message", { detail: { ...raw, system_event_type: systemEventType } }));
     return;
   }

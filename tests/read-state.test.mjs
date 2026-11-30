@@ -28,6 +28,13 @@ test('a delayed list refresh must not restore a badge for an acknowledged messag
   assert.equal(unreadCountAfterRefresh({ unreadCount: 2, lastMessageAt: 200 }), 2);
 });
 
+test('a newer poll activity in the same second remains unread after refreshing the list', () => {
+  const conversation = { unreadCount: 1, lastMessage: { createdAt: new Date(2000).toISOString() } };
+  assert.equal(unreadCountAfterRefresh(conversation, 2300), 1);
+  assert.equal(unreadCountAfterRefresh(conversation, 2300, 2600), 1);
+  assert.equal(unreadCountAfterRefresh(conversation, 2300, 2200), 0);
+});
+
 test('seen text and avatars only include members with a receipt covering this message', () => {
   const members = [{ userId: 'sender' }, { userId: 'C' }, { userId: 'E' }];
   const message = { createdAt: 200 };
