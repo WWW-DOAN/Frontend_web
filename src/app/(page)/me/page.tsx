@@ -4,7 +4,7 @@
 // TODO: Re-enable after fixing dynamic values causing hydration mismatch
 
 import React, { useState, useEffect } from "react";
-import { Box, Button, Grid, Tab, Typography, useMediaQuery, Drawer, BottomNavigation, BottomNavigationAction, Paper } from "@mui/material";
+import { Badge, Box, Button, Grid, Tab, Typography, useMediaQuery, Drawer, BottomNavigation, BottomNavigationAction, Paper } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 import ClickAwayListener from "@mui/material/ClickAwayListener";
@@ -54,6 +54,8 @@ import CallDialog from "./components/call/CallDialog";
 import { cleanupChat, initChat } from "@/src/common/action/chat.action";
 import { handleSfuSignal } from "@/src/common/action/call.action";
 import { usePresenceHeartbeat } from "@/src/common/hooks/usePresenceHeartbeat";
+import { useFriendNotifications } from "@/src/common/hooks/useFriendNotifications";
+import { useFriendStore } from "@/src/common/store/useFriendStore";
 import { fetchAuthData } from "@/src/common/helpers/fetchDataHelpers";
 import { useTrans } from "@/src/common/utilities/hook/trans";
 /* ===================== styled ===================== */
@@ -246,6 +248,7 @@ export type FilterCategoryKey =
 
 const Me = () => {
   const t = useTrans();
+  const pendingRequestCount = useFriendStore((s) => s.pendingRequests.length);
   const isMobile = useMediaQuery('(max-width:767px)');
   // type ContactView = "friends" | "groups" | "friendRequests" | "sentRequests";
   const [selectedIcon, setSelectedIcon] = useState<SidebarKey>("chat");
@@ -351,6 +354,19 @@ const Me = () => {
     authData?.data?.user?.id ||
     getcurrentUserId() ||
     "";
+
+  useFriendNotifications(accessToken ? currentUserId : "");
+
+  useEffect(() => {
+    const openFriendRequests = () => {
+      setSelectedIcon("contact");
+      setContactView("friendRequests");
+      setActiveConversationId(null);
+      setMobileView("list");
+    };
+    window.addEventListener("app:open_friend_requests", openFriendRequests);
+    return () => window.removeEventListener("app:open_friend_requests", openFriendRequests);
+  }, [setActiveConversationId]);
 
   useEffect(() => {
     fetchAuthData();
@@ -715,7 +731,7 @@ const Me = () => {
               key={item.key}
               value={item.key}
               label={item.label}
-              icon={item.icon}
+              icon={item.key === "contact" ? <Badge badgeContent={pendingRequestCount} color="error" max={99}>{item.icon}</Badge> : item.icon}
               sx={{
                 minWidth: 0,
                 py: 0.5,

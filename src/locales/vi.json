@@ -311,6 +311,8 @@
   "FRIEND.REQUEST_TITLE": "Lời mời kết bạn",
   "FRIEND.REQUEST_SECTION": "Lời mời đã nhận ({{count}})",
   "FRIEND.REQUEST_LOADING": "Đang tải lời mời kết bạn...",
+  "FRIEND.NEW_REQUEST_NOTIFICATION": "{{name}} vừa gửi cho bạn lời mời kết bạn",
+  "FRIEND.UNKNOWN_USER": "Người dùng",
   "FRIEND.NO_REQUESTS": "Hiện không có lời mời kết bạn nào.",
   "FRIEND.ACCEPT": "Chấp nhận",
   "FRIEND.REJECT": "Từ chối",

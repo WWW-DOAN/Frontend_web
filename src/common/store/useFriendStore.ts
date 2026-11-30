@@ -19,6 +19,7 @@ interface FriendState {
     fetchFriends: () => Promise<void>;
     fetchPendingRequests: () => Promise<void>;
     fetchSentRequests: () => Promise<void>;
+    resetFriends: () => void;
 
     sendFriendRequest: (userId: string, message?: string) => Promise<boolean>;
     acceptFriendRequest: (requestId: string) => Promise<boolean>;
@@ -63,6 +64,8 @@ const normalizeFriendRequest = (raw: any): IFriendRequest => {
     };
 };
 
+let friendStateGeneration = 0;
+
 export const useFriendStore = create<FriendState>((set, get) => ({
     friends: [],
     pendingRequests: [],
@@ -75,7 +78,14 @@ export const useFriendStore = create<FriendState>((set, get) => ({
 
     error: null,
 
+    resetFriends: () => {
+        friendStateGeneration++;
+        set({ friends: [], pendingRequests: [], sentRequests: [], error: null,
+            loadingFriends: false, loadingPending: false, loadingSent: false, sendingRequest: false });
+    },
+
     fetchFriends: async () => {
+        const generation = friendStateGeneration;
         try {
             set({ loadingFriends: true, error: null });
             const res = await friendService.getFriends();
@@ -85,15 +95,16 @@ export const useFriendStore = create<FriendState>((set, get) => ({
                 .map(normalizeFriendUser)
                 .filter(Boolean) as IFriendUser[];
 
-            set({ friends: normalizedFriends });
+            if (generation === friendStateGeneration) set({ friends: normalizedFriends });
         } catch (error: any) {
-            set({ error: error?.message || "Không tải được danh sách bạn bè" });
+            if (generation === friendStateGeneration) set({ error: error?.message || "Không tải được danh sách bạn bè" });
         } finally {
-            set({ loadingFriends: false });
+            if (generation === friendStateGeneration) set({ loadingFriends: false });
         }
     },
 
     fetchPendingRequests: async () => {
+        const generation = friendStateGeneration;
         try {
             set({ loadingPending: true, error: null });
             const res = await friendService.getPendingRequests();
@@ -101,15 +112,16 @@ export const useFriendStore = create<FriendState>((set, get) => ({
             const items = Array.isArray(res?.payload?.data) ? res.payload.data : [];
             const normalizedRequests = items.map(normalizeFriendRequest);
 
-            set({ pendingRequests: normalizedRequests });
+            if (generation === friendStateGeneration) set({ pendingRequests: normalizedRequests });
         } catch (error: any) {
-            set({ error: error?.message || "Không tải được lời mời đã nhận" });
+            if (generation === friendStateGeneration) set({ error: error?.message || "Không tải được lời mời đã nhận" });
         } finally {
-            set({ loadingPending: false });
+            if (generation === friendStateGeneration) set({ loadingPending: false });
         }
     },
 
     fetchSentRequests: async () => {
+        const generation = friendStateGeneration;
         try {
             set({ loadingSent: true, error: null });
             const res = await friendService.getSentRequests();
@@ -117,11 +129,11 @@ export const useFriendStore = create<FriendState>((set, get) => ({
             const items = Array.isArray(res?.payload?.data) ? res.payload.data : [];
             const normalizedRequests = items.map(normalizeFriendRequest);
 
-            set({ sentRequests: normalizedRequests });
+            if (generation === friendStateGeneration) set({ sentRequests: normalizedRequests });
         } catch (error: any) {
-            set({ error: error?.message || "Không tải được lời mời đã gửi" });
+            if (generation === friendStateGeneration) set({ error: error?.message || "Không tải được lời mời đã gửi" });
         } finally {
-            set({ loadingSent: false });
+            if (generation === friendStateGeneration) set({ loadingSent: false });
         }
     },
 
@@ -153,7 +165,7 @@ export const useFriendStore = create<FriendState>((set, get) => ({
         try {
             set({ error: null });
 
-            await friendService.respondRequest(requestId, { action: "accept" });
+            await friendService.respondRequest(requestId, { action: "accepted" });
 
             await Promise.all([
                 get().fetchPendingRequests(),
@@ -176,7 +188,7 @@ export const useFriendStore = create<FriendState>((set, get) => ({
     rejectFriendRequest: async (requestId) => {
         try {
             set({ error: null });
-            await friendService.respondRequest(requestId, { action: "reject" });
+            await friendService.respondRequest(requestId, { action: "rejected" });
             await get().fetchPendingRequests();
             return true;
         } catch (error: any) {

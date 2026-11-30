@@ -31,13 +31,13 @@ import GroupList from "./GroupList";
 
 import {
   friendService,
-  FriendRequestItem,
   FriendUser,
 } from "@/src/common/service/friend-service";
 
 import { useChatStore } from "@/src/common/store/useChatStore";
 import { openConversation } from "@/src/common/action/chat.action";
 import { chatService } from "@/src/common/service/chat-service";
+import { useFriendStore } from "@/src/common/store/useFriendStore";
 
 const PanelContainer = styled(Box)({
   flex: 1,
@@ -225,11 +225,13 @@ const ContactContentPanel: React.FC<
     FriendUser[]
   >([]);
 
-  const [pendingRequests, setPendingRequests] =
-    useState<FriendRequestItem[]>([]);
-
-  const [sentRequests, setSentRequests] =
-    useState<FriendRequestItem[]>([]);
+  const pendingRequests = useFriendStore((s) => s.pendingRequests);
+  const sentRequests = useFriendStore((s) => s.sentRequests);
+  const fetchPendingRequests = useFriendStore((s) => s.fetchPendingRequests);
+  const fetchSentRequests = useFriendStore((s) => s.fetchSentRequests);
+  const acceptFriendRequest = useFriendStore((s) => s.acceptFriendRequest);
+  const rejectFriendRequest = useFriendStore((s) => s.rejectFriendRequest);
+  const cancelFriendRequest = useFriendStore((s) => s.cancelFriendRequest);
 
   const [loading, setLoading] =
     useState(true);
@@ -274,21 +276,11 @@ const ContactContentPanel: React.FC<
       }
 
       if (view === "friendRequests") {
-        const res =
-          await friendService.getPendingRequests();
-
-        setPendingRequests(
-          res?.payload?.data ?? []
-        );
+        await fetchPendingRequests();
       }
 
       if (view === "sentRequests") {
-        const res =
-          await friendService.getSentRequests();
-
-        setSentRequests(
-          res?.payload?.data ?? []
-        );
+        await fetchSentRequests();
       }
 
       if (view === "groups") {
@@ -306,7 +298,7 @@ const ContactContentPanel: React.FC<
     } finally {
       setLoading(false);
     }
-  }, [view]);
+  }, [view, fetchPendingRequests, fetchSentRequests, fetchListConversation]);
 
   useEffect(() => {
     fetchData();
@@ -370,17 +362,7 @@ const ContactContentPanel: React.FC<
     requestId: string
   ) => {
     try {
-      await friendService.respondToRequest(
-        requestId,
-        "accepted"
-      );
-
-      setPendingRequests((prev) =>
-        prev.filter(
-          (item) =>
-            item.id !== requestId
-        )
-      );
+      await acceptFriendRequest(requestId);
     } catch (error) {
       console.error(error);
     }
@@ -390,17 +372,7 @@ const ContactContentPanel: React.FC<
     requestId: string
   ) => {
     try {
-      await friendService.respondToRequest(
-        requestId,
-        "rejected"
-      );
-
-      setPendingRequests((prev) =>
-        prev.filter(
-          (item) =>
-            item.id !== requestId
-        )
-      );
+      await rejectFriendRequest(requestId);
     } catch (error) {
       console.error(error);
     }
@@ -410,16 +382,7 @@ const ContactContentPanel: React.FC<
     requestId: string
   ) => {
     try {
-      await friendService.cancelRequest(
-        requestId
-      );
-
-      setSentRequests((prev) =>
-        prev.filter(
-          (item) =>
-            item.id !== requestId
-        )
-      );
+      await cancelFriendRequest(requestId);
     } catch (error) {
       console.error(error);
     }
@@ -543,7 +506,7 @@ const ContactContentPanel: React.FC<
                                 ?.avatarUrl ?? undefined
                             }
                           >
-                            {req.sender?.displayName?.charAt(
+                            {req.sender?.fullName?.charAt(
                               0
                             )}
                           </UserAvatar>
@@ -552,7 +515,7 @@ const ContactContentPanel: React.FC<
                             <UserName>
                               {
                                 req.sender
-                                  ?.displayName
+                                  ?.fullName
                               }
                             </UserName>
 
@@ -642,7 +605,7 @@ const ContactContentPanel: React.FC<
                               ?.avatarUrl ?? undefined
                           }
                         >
-                          {req.receiver?.displayName?.charAt(
+                          {req.receiver?.fullName?.charAt(
                             0
                           )}
                         </UserAvatar>
@@ -651,7 +614,7 @@ const ContactContentPanel: React.FC<
                           <UserName>
                             {
                               req.receiver
-                                ?.displayName
+                                ?.fullName
                             }
                           </UserName>
 
