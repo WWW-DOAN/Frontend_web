@@ -20,6 +20,7 @@ import { toast } from "react-toastify";
 import { useTrans } from "@/src/common/utilities/hook/trans";
 import { useAuthStore } from "@/src/common/store/useAuthStore";
 import { authService } from "@/src/common/service/auth-service";
+import { getGenderLabel } from "@/src/common/helpers/gender";
 
 const Root = styled(Box)({
   height: "100%",
@@ -139,15 +140,9 @@ export default function SettingsPanel() {
             </Box>
             <Box sx={{ display: "flex", gap: 2 }}>
               <Typography variant="body2" color="text.secondary" sx={{ minWidth: 100 }}>
-                {t("SETTINGS.PHONE")}
-              </Typography>
-              <Typography variant="body2">{user?.phone || t("SETTINGS.NOT_UPDATED")}</Typography>
-            </Box>
-            <Box sx={{ display: "flex", gap: 2 }}>
-              <Typography variant="body2" color="text.secondary" sx={{ minWidth: 100 }}>
                 {t("SETTINGS.GENDER")}
               </Typography>
-              <Typography variant="body2">{user?.gender || t("SETTINGS.NOT_UPDATED")}</Typography>
+              <Typography variant="body2">{getGenderLabel(user?.gender, t, t("SETTINGS.NOT_UPDATED"))}</Typography>
             </Box>
           </Box>
         </Section>
