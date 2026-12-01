@@ -47,7 +47,6 @@ import EditIcon from "@mui/icons-material/Edit";
 import MoreHorizIcon from "@mui/icons-material/MoreHoriz";
 import axios from "axios";
 import { cloudService } from "@/src/common/service/cloud-service";
-import { getSessionToken } from "@/src/common/utilities/utils";
 import { Trans } from "react-i18next";
 import { useTrans } from "@/src/common/utilities/hook/trans";
 
@@ -300,21 +299,17 @@ export default function CloudPanel({ defaultView = "all" }: CloudPanelProps) {
     }
 
     try {
-      const token = getSessionToken() || "";
-      
-      // 1. Request signed signature from backend gateway
-      const signRes = await axios.post(
-        `${process.env.NEXT_PUBLIC_API_BASE_URL || "https://breezy-oblong-chip.ngrok-free.dev"}/api/media/cloudinary-sign`,
-        { resourceType: file.type.startsWith("image/") ? "image" : "auto" },
-        { headers: { Authorization: `Bearer ${token}`, "ngrok-skip-browser-warning": "true" } }
+      // 1. Request signed signature from backend (đi qua http wrapper: timeout/retry/refresh)
+      const signResult = await cloudService.signUpload(
+        file.type.startsWith("image/") ? "image" : "auto"
       );
 
-      if (!signRes.data.success) {
+      if (!signResult.ok) {
         throw new Error("Failed to sign Cloudinary request");
       }
 
       setUploadProgress(30);
-      const { apiKey, timestamp, signature, folder, cloudName } = signRes.data.data;
+      const { apiKey, timestamp, signature, folder, cloudName } = signResult.data;
 
       // 2. Upload file directly to Cloudinary using FormData
       const formData = new FormData();

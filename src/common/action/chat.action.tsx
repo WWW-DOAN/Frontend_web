@@ -892,9 +892,6 @@ export const sendMessageHttp = async (
         });
       }
 
-      // Refresh conversation list to ensure UI updates when using HTTP API fallback
-      await state.fetchListConversation({ page: 1, limit: 20 });
-
       return serverMessage;
     } else {
       const errorMessage =

@@ -81,7 +81,7 @@ export default function AppModal({
           <StyledDialogTitle>
             <Box component="span">{title}</Box>
             {!hideCloseButton && (
-              <IconButton onClick={onClose} size="small">
+              <IconButton onClick={onClose} size="small" aria-label="Đóng">
                 <CloseIcon fontSize="small" />
               </IconButton>
             )}

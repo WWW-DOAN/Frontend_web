@@ -37,7 +37,7 @@ import { DEFAULT_AVATAR_URL } from "@/src/shared/component/Avatar";
 const Sidebar = styled(Box)({
   width: 64,
   minWidth: 64,
-  height: "100vh",
+  height: "100dvh",
   backgroundColor: "#0068ff",
   display: "flex",
   flexDirection: "column",
@@ -223,6 +223,15 @@ const AppSidebarContent: React.FC<AppSidebarProps> = ({
           <Box mt="24px" sx={{ width: "100%", display: "flex", justifyContent: "center" }}>
             <AvatarStyled
               src={avatarSrc || undefined}
+              role="button"
+              tabIndex={0}
+              aria-label="Mở hồ sơ"
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  handleOpenPopover("avatar")(e as any);
+                }
+              }}
               onClick={(e) => {
                 e.stopPropagation();
                 handleOpenPopover("avatar")(e);

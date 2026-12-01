@@ -9,16 +9,36 @@ import { ThemeProvider, createTheme } from '@mui/material/styles';
 const theme = createTheme({
   palette: {
     primary: {
-      main: '#005ae0',
+      main: '#0068ff',
+      dark: '#005ae0',
+      light: '#e5f1ff',
     },
+    secondary: {
+      main: '#0068ff',
+    },
+    background: {
+      default: '#f4f6f8',
+      paper: '#ffffff',
+    },
+    text: {
+      primary: '#1f1f1f',
+      secondary: '#66717f',
+    },
+    divider: '#e4e8ed',
+  },
+  shape: {
+    borderRadius: 10,
   },
   typography: {
-    fontFamily: 'Roboto, sans-serif',
+    fontFamily: '"Segoe UI", "Inter", system-ui, -apple-system, sans-serif',
+    button: {
+      textTransform: 'none',
+    },
   },
 });
 
 export default function EmotionRegistry({ children }: { children: React.ReactNode }) {
-  const cache = React.useMemo(() => createCache({ key: 'mui' }), []);
+  const cache = React.useMemo(() => createCache({ key: 'mui', prepend: true }), []);
   const isServerInsertedHTML = React.useRef(false);
 
   useServerInsertedHTML(() => {

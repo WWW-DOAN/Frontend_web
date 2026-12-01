@@ -108,6 +108,66 @@ const canRetryRequest = (method: HttpMethod, headers: Record<string, string>, op
 const shouldRetryError = (err: any) =>
   err?.name === "AbortError" || err instanceof TypeError;
 
+let refreshInFlight: Promise<string | null> | null = null;
+
+/**
+ * Refresh access token (single-flight). Trả về access token mới hoặc null.
+ * Server xoay vòng refresh token nên phải lưu lại refreshToken mới.
+ */
+export const refreshAccessToken = async (): Promise<string | null> => {
+  if (refreshInFlight) return refreshInFlight;
+
+  refreshInFlight = (async () => {
+    try {
+      if (typeof window === "undefined") return null;
+      const refreshToken = localStorage.getItem("refreshToken");
+      const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
+      if (!refreshToken || !baseUrl) return null;
+
+      const res = await fetch(joinUrl(baseUrl, normalizeApiPath(baseUrl, "/auth/refresh")), {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "ngrok-skip-browser-warning": "true",
+        },
+        body: JSON.stringify({ refreshToken }),
+      });
+      if (!res.ok) return null;
+
+      const json: any = await res.json();
+      const data = json?.data ?? json;
+      const accessToken: string | undefined = data?.accessToken;
+      if (!accessToken) return null;
+
+      localStorage.setItem("accessToken", accessToken);
+      if (data?.refreshToken) localStorage.setItem("refreshToken", data.refreshToken);
+
+      window.dispatchEvent(new CustomEvent("auth:token-refreshed", {
+        detail: { accessToken, refreshToken: data?.refreshToken },
+      }));
+      return accessToken;
+    } catch {
+      return null;
+    } finally {
+      refreshInFlight = null;
+    }
+  })();
+
+  return refreshInFlight;
+};
+
+const clearSessionAndRedirect = () => {
+  if (typeof window === "undefined") return;
+  localStorage.removeItem("auth-storage");
+  localStorage.removeItem("accessToken");
+  localStorage.removeItem("refreshToken");
+  localStorage.removeItem("currentUserId");
+  window.dispatchEvent(new CustomEvent("auth:session-expired"));
+  if (!window.location.pathname.startsWith("/login")) {
+    window.location.href = "/login";
+  }
+};
+
 export const request = async <T = any>(
   method: HttpMethod,
   url: string,
@@ -151,6 +211,8 @@ export const request = async <T = any>(
     const isOtpEmailRequest = url.includes("/auth/") && url.endsWith("/send-otp");
     const timeoutMs = isChatbotRequest ? 90000 : isOtpEmailRequest ? 30000 : 10000;
 
+    let didRefresh = false;
+
     for (let attempt = 1; attempt <= retryAttempts; attempt += 1) {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => {
@@ -175,6 +237,17 @@ export const request = async <T = any>(
 
         clearTimeout(timeoutId);
         externalSignal?.removeEventListener("abort", abortFromCaller);
+
+        if (res.status === 401 && !didRefresh && !options?.skipAuth) {
+          didRefresh = true;
+          const newToken = await refreshAccessToken();
+          if (newToken) {
+            requestHeaders.Authorization = `Bearer ${newToken}`;
+            attempt -= 1;
+            continue;
+          }
+          clearSessionAndRedirect();
+        }
 
         if (
           retryableRequest &&

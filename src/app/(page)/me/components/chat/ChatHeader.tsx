@@ -138,12 +138,11 @@ export default function ChatHeader({
   const typingUsers = (conversationId ? typingMap[conversationId] : undefined) || [];
   const isTyping = typingUsers.length > 0;
 
-  const memberAvatars = useMemo(() => {
-    if (isDirect) return [];
-    return (members || [])
-      .map((m: any) => resolveMediaUrl(m.avatarUrl))
-      .filter(Boolean) as string[];
-  }, [isDirect, members]);
+  const memberAvatars = isDirect
+    ? []
+    : ((members || [])
+        .map((m: any) => resolveMediaUrl(m.avatarUrl))
+        .filter(Boolean) as string[]);
 
   const totalMembers = conversation?.members?.length || conversation?.memberCount || 0;
 

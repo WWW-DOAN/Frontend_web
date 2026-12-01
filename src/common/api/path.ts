@@ -170,6 +170,7 @@ export const API = {
     API_CLOUD_FOLDER: (folderId: string) =>
         `/api/cloud/folders/${folderId}`,
     API_CLOUD_FILES: "/api/cloud/files",
+    API_MEDIA_CLOUDINARY_SIGN: "/api/media/cloudinary-sign",
     API_CLOUD_FILE: (fileId: string) =>
         `/api/cloud/files/${fileId}`,
 

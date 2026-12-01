@@ -3,7 +3,7 @@
 // Disable SSR to avoid hydration errors
 // TODO: Re-enable after fixing dynamic values causing hydration mismatch
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { Badge, Box, Button, Grid, Tab, Typography, useMediaQuery, Drawer, BottomNavigation, BottomNavigationAction, Paper } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
@@ -69,10 +69,10 @@ const Root = styled(Box)(() => ({
 }));
 
 const ConversationColumn = styled(Box)(() => ({
-  width: 345,
-  minWidth: 345,
-  maxWidth: 345,
-  height: "100vh",
+  width: "clamp(280px, 26vw, 360px)",
+  minWidth: "clamp(280px, 26vw, 360px)",
+  maxWidth: 360,
+  height: "100dvh",
   display: "flex",
   flexDirection: "column",
   borderRight: "1px solid #E5E7EB",
@@ -250,6 +250,7 @@ const Me = () => {
   const t = useTrans();
   const pendingRequestCount = useFriendStore((s) => s.pendingRequests.length);
   const isMobile = useMediaQuery('(max-width:767px)');
+  const isCompactInfo = useMediaQuery('(max-width:1199px)');
   // type ContactView = "friends" | "groups" | "friendRequests" | "sentRequests";
   const [selectedIcon, setSelectedIcon] = useState<SidebarKey>("chat");
   const [mobileView, setMobileView] = useState<"list" | "chat">("list");
@@ -421,11 +422,14 @@ const Me = () => {
     return () => window.removeEventListener("sfu:signal", handler);
   }, []);
 
+  const handlePresenceUpdate = useCallback(() => {}, []);
+  const handlePresenceUnauthorized = useCallback(() => {
+    window.location.href = "/login";
+  }, []);
+
   usePresenceHeartbeat({
-    onPresenceUpdate: () => {},
-    onUnauthorized: () => {
-      window.location.href = "/login";
-    },
+    onPresenceUpdate: handlePresenceUpdate,
+    onUnauthorized: handlePresenceUnauthorized,
   });
 
   // Chặn render giao diện bảo mật khi chưa đăng nhập (chuyển hướng ở useEffect)
@@ -546,6 +550,10 @@ const Me = () => {
                         }
                       }}
                       onToggleInfo={() => {
+                        if (isCompactInfo) {
+                          setMobileInfoOpen(true);
+                          return;
+                        }
                         if (showRightPanel && rightPanelMode === "info") {
                           setShowRightPanel(false);
                         } else {
@@ -556,7 +564,7 @@ const Me = () => {
                     />
                   </Box>
 
-                  {showRightPanel && (
+                  {showRightPanel && !isCompactInfo && (
                     rightPanelMode === "search" ? (
                       <SearchSidebar
                         conversationId={activeConversationId}
@@ -622,6 +630,22 @@ const Me = () => {
             setSelectedFriendRequest(null);
           }}
         />
+
+        {isCompactInfo && (
+          <Drawer
+            anchor="right"
+            open={mobileInfoOpen}
+            onClose={() => setMobileInfoOpen(false)}
+            PaperProps={{ sx: { width: "85vw", maxWidth: 380 } }}
+          >
+            {activeConversationId && (
+              <InfConvColumn
+                conversationId={activeConversationId}
+                onClose={() => setMobileInfoOpen(false)}
+              />
+            )}
+          </Drawer>
+        )}
 
         <IncomingCallDialog />
         <CallDialog />

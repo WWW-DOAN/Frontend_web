@@ -46,8 +46,9 @@ const EMPTY_LINKS: string[] = [];
 const EMPTY_MESSAGES: any[] = [];
 
 const Root = styled(Box)({
-  width: 380,
-  minWidth: 380,
+  width: "100%",
+  maxWidth: 380,
+  minWidth: 0,
   height: "100%",
   background: "#F3F5F7",
   borderLeft: "1px solid #E5E7EB",

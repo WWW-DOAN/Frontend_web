@@ -32,6 +32,8 @@ const ensureNgrokHeadersOnXhr = () => {
 let stompClient: Client | null = null;
 let currentUserId: string | null = null;
 const conversationSubscriptions = new Map<string, Map<string, any>>();
+const OUTBOX_LIMIT = 50;
+const pendingOutbox: Array<{ destination: string; body: any }> = [];
 const pendingConversationSubscriptions = new Set<string>();
 
 const dispatchCallSignalMessage = (rawBody: string, conversationId: string) => {
@@ -104,6 +106,14 @@ export const connectSocket = (accessToken?: string, userId?: string) => {
     onConnect: () => {
       console.log("[STOMP] CONNECTED successfully!");
       console.log("[STOMP] currentUserId:", currentUserId);
+      while (pendingOutbox.length > 0) {
+        const queued = pendingOutbox.shift()!;
+        try {
+          stompClient?.publish({ destination: queued.destination, body: JSON.stringify(queued.body) });
+        } catch (err) {
+          console.error("[STOMP] Failed to flush queued message:", err);
+        }
+      }
       window.dispatchEvent(new CustomEvent("socket:connect"));
 
       if (currentUserId) {
@@ -268,7 +278,9 @@ export const disconnectSocket = () => {
 
 export const sendSocketMessage = (destination: string, body: any): boolean => {
   if (!stompClient || !stompClient.connected) {
-    console.warn("STOMP not connected, cannot send message");
+    if (pendingOutbox.length >= OUTBOX_LIMIT) pendingOutbox.shift();
+    pendingOutbox.push({ destination, body });
+    console.warn("[STOMP] Not connected - queued message for", destination);
     return false;
   }
 

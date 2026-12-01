@@ -1,9 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { Box, Grid, Stack, Typography } from "@mui/material";
+import { Box, Grid, IconButton, InputAdornment, Stack, Typography } from "@mui/material";
 import EmailRoundedIcon from "@mui/icons-material/EmailRounded";
 import HttpsRoundedIcon from "@mui/icons-material/HttpsRounded";
+import VisibilityRoundedIcon from "@mui/icons-material/VisibilityRounded";
+import VisibilityOffRoundedIcon from "@mui/icons-material/VisibilityOffRounded";
 import {
     AuthTextField,
     GridIcon,
@@ -19,6 +21,9 @@ import { useTrans } from "@/src/common/utilities/hook/trans";
 const PasswordFormStyled = styled(Stack)({
     gap: 16,
     padding: "16px 72px",
+    "@media (max-width: 480px)": {
+        padding: "16px 20px",
+    },
 });
 
 export interface LoginFormValues {
@@ -37,6 +42,7 @@ export interface LoginPasswordTabProps {
 export default function LoginPasswordTab(props: LoginPasswordTabProps) {
     const { formik, loading, errorMsg, onGoRegister, onForgotPassword } = props;
     const Trans = useTrans();
+    const [showPassword, setShowPassword] = React.useState(false);
 
     return (
         <form autoComplete="off" onSubmit={formik.handleSubmit}>
@@ -58,6 +64,7 @@ export default function LoginPasswordTab(props: LoginPasswordTabProps) {
                                     type="email"
                                     fullWidth
                                     autoComplete="email"
+                                    autoFocus
                                     error={Boolean(formik.touched.email && formik.errors.email)}
                                 />
                             </Grid>
@@ -84,9 +91,28 @@ export default function LoginPasswordTab(props: LoginPasswordTabProps) {
                                     onChange={formik.handleChange}
                                     onBlur={formik.handleBlur}
                                     placeholder={Trans("LOGIN.PASSWORD_PLACEHOLDER")}
-                                    type="password"
+                                    type={showPassword ? "text" : "password"}
                                     fullWidth
-                                    autoComplete="new-password"
+                                    autoComplete="current-password"
+                                    InputProps={{
+                                        endAdornment: (
+                                            <InputAdornment position="end">
+                                                <IconButton
+                                                    aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                                                    onClick={() => setShowPassword((prev) => !prev)}
+                                                    edge="end"
+                                                    size="small"
+                                                    tabIndex={-1}
+                                                >
+                                                    {showPassword ? (
+                                                        <VisibilityOffRoundedIcon sx={{ fontSize: 18 }} />
+                                                    ) : (
+                                                        <VisibilityRoundedIcon sx={{ fontSize: 18 }} />
+                                                    )}
+                                                </IconButton>
+                                            </InputAdornment>
+                                        ),
+                                    }}
                                     error={Boolean(formik.touched.password && formik.errors.password)}
                                 />
                             </Grid>

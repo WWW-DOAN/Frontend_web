@@ -63,6 +63,11 @@ export const Tabs = styled(TabList)({
         justifyContent: "center",
         gap: 12,
     },
+    "@media (max-width: 480px)": {
+        "& .MuiTabs-flexContainer": {
+            gap: 0,
+        },
+    },
     "& .MuiTabs-indicator": {
         backgroundColor: "#0573ff",
         height: 3,
@@ -79,6 +84,14 @@ export const TabItem = styled(Tab)({
     color: "#111827",
     "&.Mui-selected": {
         color: "#0573ff",
+    },
+    "@media (max-width: 480px)": {
+        flex: 1,
+        minWidth: 0,
+        fontSize: 13,
+        padding: "0 6px",
+        lineHeight: 1.25,
+        whiteSpace: "normal",
     },
 });
 

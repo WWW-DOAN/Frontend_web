@@ -35,6 +35,12 @@ export const cloudService = {
     return { ok: false, status: res.statusCode };
   },
 
+  async signUpload(resourceType: "image" | "auto") {
+    const res = await http.post<IApiResponse<any>>(API.API_MEDIA_CLOUDINARY_SIGN, { resourceType });
+    if (res.ok && res.payload?.data) return { ok: true, data: res.payload.data };
+    return { ok: false, data: null as any };
+  },
+
   async deleteFile(id: string) {
     const res = await http.delete(API.API_CLOUD_FILE(id));
     return { ok: res.ok, status: res.statusCode };

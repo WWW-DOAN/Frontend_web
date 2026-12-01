@@ -392,7 +392,16 @@ export default function ConversationList({ filterUnread = false }: ConversationL
               key={item.id}
               active={isActive}
               data-testid="conversation"
+              role="button"
+              tabIndex={0}
+              aria-label={item.name || t("CHAT.CONVERSATION")}
               onClick={() => openConversation(item.id)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  openConversation(item.id);
+                }
+              }}
             >
               <ItemRow>
                 <AppAvatar 
@@ -406,6 +415,9 @@ export default function ConversationList({ filterUnread = false }: ConversationL
                     <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, minWidth: 0 }}>
                       {isPinned && (
                         <PushPin
+                          role="button"
+                          tabIndex={0}
+                          aria-label={isPinned ? "Bỏ ghim hội thoại" : "Ghim hội thoại"}
                           sx={{ fontSize: 13, color: "#2563EB", cursor: "pointer", "&:hover": { opacity: 0.7 } }}
                           onClick={(e) => {
                             e.stopPropagation();
@@ -426,6 +438,9 @@ export default function ConversationList({ filterUnread = false }: ConversationL
                       )}
                       {isMuted && (
                         <VolumeOff
+                          role="button"
+                          tabIndex={0}
+                          aria-label={isMuted ? "Bật thông báo hội thoại" : "Tắt thông báo hội thoại"}
                           sx={{ fontSize: 13, color: "#94A3B8", cursor: "pointer", "&:hover": { opacity: 0.7 } }}
                           onClick={(e) => {
                             e.stopPropagation();

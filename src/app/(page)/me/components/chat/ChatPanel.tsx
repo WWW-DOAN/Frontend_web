@@ -23,6 +23,7 @@ import { chatService } from "@/src/common/service/chat-service";
 import { watchActiveGroupCall, type ActiveGroupCall } from "@/src/common/helpers/activeGroupCall";
 import { ConversationPoll } from "@/src/common/interface/conversation-interface";
 import { useChatStore } from "@/src/common/store/useChatStore";
+import { useShallow } from "zustand/react/shallow";
 import { useCallStore } from "@/src/common/store/useCallStore";
 import { markVisibleConversationRead } from "@/src/common/action/chat.action";
 import { handleIncomingGroupCall } from "@/src/common/action/call.action";
@@ -145,7 +146,15 @@ export default function ChatPanel({
     typingUsersByConversation,
     listConversation,
     error,
-  } = useChatStore();
+  } = useChatStore(useShallow((s) => ({
+    socketConnected: s.socketConnected,
+    messagesByConversation: s.messagesByConversation,
+    paginationByConversation: s.paginationByConversation,
+    pinnedMessagesByConversation: s.pinnedMessagesByConversation,
+    typingUsersByConversation: s.typingUsersByConversation,
+    listConversation: s.listConversation,
+    error: s.error,
+  })));
 
   const conversation = useMemo(
     () => listConversation.find((c) => c.id === conversationId),

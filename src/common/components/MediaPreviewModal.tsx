@@ -359,7 +359,7 @@ export default function MediaPreviewModal({
                 {t("COMMON.DOWNLOAD")}
               </Button>
             )}
-            <IconButton onClick={onClose} sx={{ color: "#fff" }}>
+            <IconButton onClick={onClose} sx={{ color: "#fff" }} aria-label="Đóng">
               <CloseRoundedIcon />
             </IconButton>
           </HeaderActions>
@@ -367,7 +367,7 @@ export default function MediaPreviewModal({
 
         <ViewerBody onClick={onClose}>
           {hasNavigation && (
-            <NavButton className="prev" onClick={handlePrev}>
+            <NavButton className="prev" onClick={handlePrev} aria-label="Ảnh trước">
               <NavigateBeforeIcon fontSize="large" />
             </NavButton>
           )}
@@ -442,7 +442,7 @@ export default function MediaPreviewModal({
           )}
 
           {hasNavigation && (
-            <NavButton className="next" onClick={handleNext}>
+            <NavButton className="next" onClick={handleNext} aria-label="Ảnh tiếp theo">
               <NavigateNextIcon fontSize="large" />
             </NavButton>
           )}
