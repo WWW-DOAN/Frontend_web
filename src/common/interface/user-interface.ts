@@ -1,5 +1,15 @@
 import { Gender } from "./auth-interface";
 
+export interface IPublicUserProfile {
+    id: string;
+    username: string;
+    displayName: string;
+    avatarUrl?: string | null;
+    bio?: string | null;
+    gender?: string | null;
+    dateOfBirth?: string | null;
+}
+
 export interface IEditProfileForm {
     fullName: string;
     displayName: string;

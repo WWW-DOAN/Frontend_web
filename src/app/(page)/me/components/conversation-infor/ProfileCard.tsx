@@ -11,6 +11,7 @@ import {
   DialogActions,
   TextField,
   Button,
+  ButtonBase,
   CircularProgress,
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
@@ -33,6 +34,7 @@ import AppAvatar from "@/src/shared/component/Avatar";
 import CropDialog from "@/src/shared/component/CropDialog";
 import { getCroppedImgFile } from "@/src/common/helpers/cropImage";
 import type { Area } from "react-easy-crop";
+import UserProfileDialog from "@/src/shared/component/UserProfileDialog";
 
 const Card = styled(Box)({
   background: "#fff",
@@ -46,7 +48,7 @@ const TopInfo = styled(Box)({
   alignItems: "center",
 });
 
-const AvatarWrapper = styled(Box)({
+const AvatarWrapper = styled(ButtonBase)({
   position: "relative",
   cursor: "pointer",
   width: 72,
@@ -213,23 +215,23 @@ export default function ProfileCard({ onAddMember }: ProfileCardProps) {
   );
   const isMuted = Boolean(currentConversation?.isMuted);
   const isPinned = Boolean((currentConversation as any)?.isPinned);
-  const isGroup =
-    currentConversation?.type === "group" ||
-    currentConversation?.type === "GROUP";
+  const isGroup = (conversationDetail?.type ?? currentConversation?.type)?.toUpperCase() === "GROUP";
+  const [profileUserId, setProfileUserId] = useState<string | null>(null);
 
   const members = (conversationDetail?.members?.length
     ? conversationDetail.members
     : currentConversation?.members) ?? [];
-  const otherMember = !isGroup
-    ? members.find((m: any) => m.userId !== currentUserId)
+  const otherMember = !isGroup && currentUserId
+    ? members.find((m: any) => (m.userId || m.id || m.user_id) !== currentUserId)
     : null;
+  const otherUserId = otherMember?.userId || (otherMember as any)?.id || (otherMember as any)?.user_id;
   const currentUserMember = members.find(
     (m: any) => m.userId === currentUserId
   );
   const currentUserRole = (currentUserMember as any)?.role;
   const activeSettings = conversationDetail?.settings ?? currentConversation?.settings;
   const canUpdateGroupInfo = isGroup && activeSettings?.permissions?.canUpdateGroupInfo === true;
-  const canEdit = currentUserRole === "OWNER" || currentUserRole === "ADMIN" || canUpdateGroupInfo;
+  const canEdit = isGroup && (currentUserRole === "OWNER" || currentUserRole === "ADMIN" || canUpdateGroupInfo);
 
   const refresh = () => fetchListConversation({ page: 1, limit: 20 });
 
@@ -318,6 +320,10 @@ export default function ProfileCard({ onAddMember }: ProfileCardProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const handleAvatarClick = () => {
+    if (!isGroup && otherUserId) {
+      setProfileUserId(otherUserId);
+      return;
+    }
     if (!canEdit) return;
     fileInputRef.current?.click();
   };
@@ -378,7 +384,12 @@ export default function ProfileCard({ onAddMember }: ProfileCardProps) {
   return (
     <Card>
       <TopInfo>
-        <AvatarWrapper onClick={handleAvatarClick}>
+        <AvatarWrapper
+          onClick={handleAvatarClick}
+          disabled={isGroup ? !canEdit : !otherUserId}
+          aria-label={t(isGroup ? "PROFILE.CHANGE_AVATAR_HINT" : "PROFILE.VIEW_USER")}
+          title={t(isGroup ? "PROFILE.CHANGE_AVATAR_HINT" : "PROFILE.VIEW_USER")}
+        >
           <AppAvatar
             src={resolveMediaUrl(isGroup ? currentConversation?.avatarUrl : (otherMember?.avatarUrl || currentConversation?.avatarUrl)) || undefined}
             name={currentConversation?.name ?? ""}
@@ -719,6 +730,9 @@ export default function ProfileCard({ onAddMember }: ProfileCardProps) {
           <Typography>{t("CONVO.UPLOADING_IMAGE")}</Typography>
         </DialogContent>
       </Dialog>
+      {profileUserId && (
+        <UserProfileDialog key={profileUserId} userId={profileUserId} onClose={() => setProfileUserId(null)} />
+      )}
     </Card>
   );
 }
