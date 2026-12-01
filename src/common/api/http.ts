@@ -117,9 +117,15 @@ let refreshInFlight: Promise<string | null> | null = null;
 export const refreshAccessToken = async (): Promise<string | null> => {
   if (refreshInFlight) return refreshInFlight;
 
-  refreshInFlight = (async () => {
+  const originalAccessToken = typeof window !== "undefined" ? localStorage.getItem("accessToken") : null;
+  const originalRefreshToken = typeof window !== "undefined" ? localStorage.getItem("refreshToken") : null;
+  const performRefresh = async (): Promise<string | null> => {
     try {
       if (typeof window === "undefined") return null;
+      const currentAccessToken = localStorage.getItem("accessToken");
+      if (currentAccessToken && (currentAccessToken !== originalAccessToken || localStorage.getItem("refreshToken") !== originalRefreshToken)) {
+        return currentAccessToken;
+      }
       const refreshToken = localStorage.getItem("refreshToken");
       const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
       if (!refreshToken || !baseUrl) return null;
@@ -139,6 +145,8 @@ export const refreshAccessToken = async (): Promise<string | null> => {
       const accessToken: string | undefined = data?.accessToken;
       if (!accessToken) return null;
 
+      // A delayed response must not restore a session that was logged out or replaced.
+      if (localStorage.getItem("refreshToken") !== refreshToken) return null;
       localStorage.setItem("accessToken", accessToken);
       if (data?.refreshToken) localStorage.setItem("refreshToken", data.refreshToken);
 
@@ -148,20 +156,27 @@ export const refreshAccessToken = async (): Promise<string | null> => {
       return accessToken;
     } catch {
       return null;
-    } finally {
-      refreshInFlight = null;
     }
-  })();
+  };
 
+  // Tabs share localStorage and rotating tokens, so serialize refreshes across tabs too.
+  const operation = (async () => {
+    if (typeof navigator !== "undefined" && navigator.locks) {
+      return await navigator.locks.request("auth:refresh", performRefresh);
+    }
+    return await performRefresh();
+  })();
+  refreshInFlight = operation.finally(() => { refreshInFlight = null; });
   return refreshInFlight;
 };
 
-const clearSessionAndRedirect = () => {
+export const clearSessionAndRedirect = () => {
   if (typeof window === "undefined") return;
   localStorage.removeItem("auth-storage");
   localStorage.removeItem("accessToken");
   localStorage.removeItem("refreshToken");
   localStorage.removeItem("currentUserId");
+  localStorage.removeItem("expiresIn");
   window.dispatchEvent(new CustomEvent("auth:session-expired"));
   if (!window.location.pathname.startsWith("/login")) {
     window.location.href = "/login";
@@ -238,7 +253,20 @@ export const request = async <T = any>(
         clearTimeout(timeoutId);
         externalSignal?.removeEventListener("abort", abortFromCaller);
 
-        if (res.status === 401 && !didRefresh && !options?.skipAuth) {
+        const payload = await getResponsePayload(res);
+
+        if (res.status === 401 && !options?.skipAuth && typeof window !== "undefined") {
+          const currentToken = localStorage.getItem("accessToken");
+          if (currentToken && requestHeaders.Authorization !== `Bearer ${currentToken}`) {
+            // An old request must not clear a newer login in this browser.
+            return { statusCode: res.status, ok: false, payload: payload as T, data: payload as T };
+          }
+        }
+
+        if (res.status === 401 && !options?.skipAuth && payload?.code === "SESSION_REVOKED") {
+          window.sessionStorage.setItem("auth:notice", "Tài khoản đã đăng nhập ở nơi khác hoặc phiên đăng nhập đã kết thúc. Vui lòng đăng nhập lại.");
+          clearSessionAndRedirect();
+        } else if (res.status === 401 && !didRefresh && !options?.skipAuth) {
           didRefresh = true;
           const newToken = await refreshAccessToken();
           if (newToken) {
@@ -246,6 +274,12 @@ export const request = async <T = any>(
             attempt -= 1;
             continue;
           }
+          const currentToken = localStorage.getItem("accessToken");
+          if (currentToken && requestHeaders.Authorization !== `Bearer ${currentToken}`) {
+            return { statusCode: res.status, ok: false, payload: payload as T, data: payload as T };
+          }
+          clearSessionAndRedirect();
+        } else if (res.status === 401 && !options?.skipAuth) {
           clearSessionAndRedirect();
         }
 
@@ -258,8 +292,6 @@ export const request = async <T = any>(
           await sleep(retryDelayMs);
           continue;
         }
-
-        const payload = await getResponsePayload(res);
 
         if (res.ok) {
           return { statusCode: res.status, ok: true, payload: payload as T, data: payload as T };

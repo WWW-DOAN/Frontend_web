@@ -262,6 +262,15 @@ export const connectSocket = (accessToken?: string, userId?: string) => {
 
 export const getSocket = () => stompClient;
 
+export const updateSocketToken = (accessToken: string) => {
+  if (!stompClient) return;
+  const authorization = `Bearer ${accessToken}`;
+  if (stompClient.connectHeaders.Authorization === authorization) return;
+  stompClient.connectHeaders.Authorization = authorization;
+  // Reconnect with the new JWT; onConnect restores conversation subscriptions.
+  if (stompClient.active) stompClient.forceDisconnect();
+};
+
 export const disconnectSocket = () => {
   conversationSubscriptions.forEach((subs) => {
     subs.forEach((sub) => sub.unsubscribe());

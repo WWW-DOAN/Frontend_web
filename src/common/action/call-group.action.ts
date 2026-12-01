@@ -18,6 +18,12 @@ let sfuWs: WebSocket | null = null;
 let activeRoomId: string | null = null;
 let callAttempt = 0;
 
+export function updateGroupCallToken(accessToken: string) {
+  if (sfuWs?.readyState === WebSocket.OPEN) {
+    sfuWs.send(JSON.stringify({ type: "auth", token: accessToken }));
+  }
+}
+
 function ensureAttempt(attempt: number) {
   if (attempt !== callAttempt) throw new Error("Cuộc gọi đã kết thúc");
 }

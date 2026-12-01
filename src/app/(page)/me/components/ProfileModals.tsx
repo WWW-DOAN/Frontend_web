@@ -33,6 +33,8 @@ import { IUpdateMyProfilePayload } from "@/src/common/interface/user-interface";
 import { IUser } from "@/src/common/interface/auth-interface";
 import { useUserStore } from "@/src/common/store/useUserStore";
 import { DEFAULT_AVATAR_URL } from "@/src/shared/component/Avatar";
+import { getGenderLabel } from "@/src/common/helpers/gender";
+import { useTrans } from "@/src/common/utilities/hook/trans";
 
 const ProfileDialog = styled(Dialog)(({ theme }) => ({
   "& .MuiPaper-root": {
@@ -122,6 +124,7 @@ const ProfileModals = ({
   const [avatarPreview, setAvatarPreview] = useState("");
 
   const currentUser = authData?.data?.user ?? null;
+  const t = useTrans();
 
   const currentAvatar = avatarPreview
     ? avatarPreview.startsWith("blob:")
@@ -252,7 +255,10 @@ const ProfileModals = ({
       };
       console.log("update profile payload:", payload);
       const response = await userService.userUpdateProfile(payload);
-      const returnedUser = response?.payload?.data ?? null;
+      if (!response.ok) {
+        throw new Error(response.payload?.message || "Cập nhật hồ sơ thất bại");
+      }
+      const returnedUser = (response.payload?.data ?? response.payload) as IUser;
 
       const mergedUser: IUser = {
         ...user,
@@ -325,7 +331,6 @@ const ProfileModals = ({
     setEditProfileField("bio", currentUser?.bio ?? "");
     setEditProfileField("gender", currentUser?.gender ?? "other");
     setEditProfileField("dateOfBirth", normalizedDateOfBirth);
-    setEditProfileField("phone", currentUser?.phone ?? "");
     setEditProfileField("isActive", String(currentUser?.isActive ?? false));
     setEditProfileField("createdAt", currentUser?.createdAt ? new Date(currentUser.createdAt).toLocaleDateString('vi-VN') : "");
     setEditProfileField("updatedAt", currentUser?.updatedAt ? new Date(currentUser.updatedAt).toLocaleDateString('vi-VN') : "");
@@ -375,7 +380,7 @@ const ProfileModals = ({
           <InfoRow label="Username" value={currentUser?.username ?? ""} />
           <InfoRow label="Email" value={currentUser?.email ?? ""} />
           {currentUser?.bio ? <InfoRow label="Bio" value={currentUser.bio} /> : null}
-          <InfoRow label="Giới tính" value={currentUser?.gender ?? ""} />
+          <InfoRow label="Giới tính" value={getGenderLabel(currentUser?.gender, t)} />
           <InfoRow
             label="Ngày sinh"
             value={
@@ -384,7 +389,6 @@ const ProfileModals = ({
                 : ""
             }
           />
-          <InfoRow label="Điện thoại" value={currentUser?.phone ?? ""} />
           <InfoRow label="Trạng thái" value={currentUser?.isActive ? "Hoạt động" : "Không hoạt động"} />
           <InfoRow 
             label="Ngày tạo" 
