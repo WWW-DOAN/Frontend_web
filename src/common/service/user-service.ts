@@ -1,7 +1,7 @@
 import http from "../api/http";
 import { API } from "../api/path";
 import { IApiResponse, IUser } from "../interface/auth-interface";
-import type { IUpdateMyProfilePayload } from "../interface/user-interface";
+import type { IPublicUserProfile, IUpdateMyProfilePayload } from "../interface/user-interface";
 
 export const userService = {
     userGetMe() {
@@ -18,7 +18,7 @@ export const userService = {
         });
         return http.get<IApiResponse<any[]>>(`${API.API_USERS_SEARCH}?${params}`);
     },
-    getUserById(userId: string) {
-        return http.get<IApiResponse<IUser>>(API.API_USERS_PUBLIC_PROFILE(userId));
+    getUserById(userId: string, options?: { signal?: AbortSignal }) {
+        return http.get<IPublicUserProfile | IApiResponse<IPublicUserProfile>>(API.API_USERS_PUBLIC_PROFILE(userId), options);
     },
 }

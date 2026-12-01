@@ -452,6 +452,10 @@
 
   "// ============================== PROFILE ==============================": "",
   "PROFILE.TITLE": "Personal Information",
+  "PROFILE.VIEW_USER": "View profile",
+  "PROFILE.LOADING": "Loading profile...",
+  "PROFILE.LOAD_FAILED": "Unable to load profile. Please try again.",
+  "PROFILE.RETRY": "Retry",
   "PROFILE.UPDATE_FAILED": "Profile update failed",
   "PROFILE.UPDATE": "Update",
   "PROFILE.CHANGE_AVATAR_HINT": "Click on image to change avatar",

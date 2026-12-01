@@ -13,7 +13,8 @@ import SearchIcon from "@mui/icons-material/Search";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import { startCall, startGroupCall } from "@/src/common/action/call.action";
-import { useMemo } from "react";
+import { useState } from "react";
+import UserProfileDialog from "@/src/shared/component/UserProfileDialog";
 
 interface ChatHeaderProps {
   socketConnected: boolean;
@@ -122,12 +123,14 @@ export default function ChatHeader({
   const onlineUserIds = useChatStore((s) => s.onlineUserIds);
   const currentUserId = useChatStore((s) => s.currentUserId);
   const convDetail = conversationId ? conversationDetailById[conversationId] : null;
-  const conversation = convDetail || listConversation.find((item) => item.id === conversationId);
+  const listedConversation = listConversation.find((item) => item.id === conversationId);
+  const conversation = convDetail || listedConversation;
   const t = useTrans();
+  const [profileUserId, setProfileUserId] = useState<string | null>(null);
 
   const isDirect = conversation?.type !== "group" && conversation?.type !== "GROUP" && conversation?.type !== undefined;
-  const members = conversation?.members || [];
-  const otherMember = isDirect
+  const members = (convDetail?.members?.length ? convDetail.members : listedConversation?.members) || [];
+  const otherMember = isDirect && currentUserId
     ? members.find((m: any) => (m.userId || m.id || m.user_id) !== currentUserId)
     : null;
   const otherUserId = otherMember?.userId || (otherMember as any)?.id || (otherMember as any)?.user_id;
@@ -167,12 +170,20 @@ export default function ChatHeader({
             memberAvatars={memberAvatars}
           />
         ) : (
-          <AppAvatar
-            src={resolveMediaUrl(otherMember?.avatarUrl || conversation?.avatarUrl) || undefined}
-            name={otherMember?.nickname || otherMember?.displayName || conversation?.name || "C"}
-            size={40}
-            isGroup={false}
-          />
+          <IconButton
+            onClick={() => otherUserId && setProfileUserId(otherUserId)}
+            disabled={!otherUserId}
+            aria-label={t("PROFILE.VIEW_USER")}
+            title={t("PROFILE.VIEW_USER")}
+            sx={{ p: 0, flexShrink: 0 }}
+          >
+            <AppAvatar
+              src={resolveMediaUrl(otherMember?.avatarUrl || conversation?.avatarUrl) || undefined}
+              name={otherMember?.nickname || otherMember?.displayName || conversation?.name || "C"}
+              size={40}
+              isGroup={false}
+            />
+          </IconButton>
         )}
         <ConvInfo>
           <ConvName>
@@ -249,6 +260,9 @@ export default function ChatHeader({
         <ActionBtn aria-label={t("CHAT.SEARCH")} onClick={onToggleSearch}><SearchIcon fontSize="small" /></ActionBtn>
         <ActionBtn aria-label={t("CHAT.INFO")} onClick={onToggleInfo}><ViewSidebarOutlinedIcon fontSize="small" /></ActionBtn>
       </Actions>
+      {profileUserId && (
+        <UserProfileDialog key={profileUserId} userId={profileUserId} onClose={() => setProfileUserId(null)} />
+      )}
     </HeaderRoot>
   );
 }

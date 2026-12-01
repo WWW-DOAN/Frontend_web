@@ -448,6 +448,10 @@
 
   "// ============================== PROFILE ==============================": "",
   "PROFILE.TITLE": "Thông tin cá nhân",
+  "PROFILE.VIEW_USER": "Xem hồ sơ",
+  "PROFILE.LOADING": "Đang tải hồ sơ...",
+  "PROFILE.LOAD_FAILED": "Không thể tải hồ sơ. Vui lòng thử lại.",
+  "PROFILE.RETRY": "Thử lại",
   "PROFILE.UPDATE_FAILED": "Cập nhật hồ sơ thất bại",
   "PROFILE.UPDATE": "Cập nhật",
   "PROFILE.CHANGE_AVATAR_HINT": "Nhấn vào ảnh để đổi avatar",
