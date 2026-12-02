@@ -1,5 +1,8 @@
 "use client";
 
+import { useMemo, useState } from "react";
+
+import { filterFriendsByName } from "@/src/common/helpers/friendSearch.helpers";
 import { useTrans } from "@/src/common/utilities/hook/trans";
 import {
   Avatar,
@@ -217,6 +220,17 @@ const FriendList: React.FC<FriendListProps> = ({
   onlineIds = [],
 }) => {
   const t = useTrans();
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const handleSearch = (value: string) => {
+    setSearchQuery(value);
+    onSearch(value);
+  };
+
+  const filteredFriends = useMemo(
+    () => filterFriendsByName(friends, searchQuery),
+    [friends, searchQuery]
+  );
 
   return (
     <Root>
@@ -229,7 +243,8 @@ const FriendList: React.FC<FriendListProps> = ({
           <SearchIcon sx={{ fontSize: 20, color: "#86909C" }} />
           <StyledSearch
             placeholder={t("FRIEND.SEARCH_PLACEHOLDER")}
-            onChange={(e) => onSearch(e.target.value)}
+            value={searchQuery}
+            onChange={(e) => handleSearch(e.target.value)}
           />
         </SearchWrapper>
 
@@ -245,9 +260,17 @@ const FriendList: React.FC<FriendListProps> = ({
             <EmptyText>{t("FRIEND.NO_FRIENDS_YET")}</EmptyText>
             <EmptySubtext>{t("FRIEND.ADD_FRIEND_HINT")}</EmptySubtext>
           </EmptyState>
+        ) : filteredFriends.length === 0 ? (
+          <EmptyState>
+            <EmptyIcon>
+              <SearchIcon sx={{ fontSize: 36, color: "#767A7F" }} />
+            </EmptyIcon>
+            <EmptyText>{t("FRIEND.NO_RESULTS")}</EmptyText>
+            <EmptySubtext>{t("FRIEND.TRY_DIFFERENT_INFO")}</EmptySubtext>
+          </EmptyState>
         ) : (
           <Stack spacing={1.5}>
-            {friends.map((friend) => (
+            {filteredFriends.map((friend) => (
               <FriendCard key={friend.id} onClick={() => onFriendClick?.(friend.id)} sx={{ cursor: onFriendClick ? "pointer" : "default" }}>
                 <CardContent sx={{ p: 2 }}>
                   <Stack direction="row" alignItems="center" spacing={2}>
