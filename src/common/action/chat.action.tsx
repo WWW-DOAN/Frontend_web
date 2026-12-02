@@ -998,17 +998,33 @@ export const deleteMessage = async (
   }
 };
 
-export const deleteMessageForMe = (conversationId: string, messageId: string) => {
-  useChatStore.setState((prev) => {
-    const msgs = prev.messagesByConversation[conversationId] || [];
-    const updatedMessages = msgs.filter((msg) => msg.messageId !== messageId);
-    return {
+export const deleteMessagesForMe = async (conversationId: string, messageIds: string[]) => {
+  const hidden = new Set<string>();
+  for (let offset = 0; offset < messageIds.length; offset += 100) {
+    try {
+      const batch = messageIds.slice(offset, offset + 100);
+      const response = await chatService.hideMessages(conversationId, batch);
+      if (!response.ok) continue;
+      for (const id of response.data?.data?.messageIds ?? []) hidden.add(id);
+    } catch {
+      // IDs outside successful batches remain selected for retry.
+    }
+  }
+  if (hidden.size) {
+    useChatStore.setState((prev) => ({
       messagesByConversation: {
         ...prev.messagesByConversation,
-        [conversationId]: updatedMessages,
+        [conversationId]: (prev.messagesByConversation[conversationId] ?? [])
+          .filter((message) => !hidden.has(message.messageId)),
       },
-    };
-  });
+      pinnedMessagesByConversation: {
+        ...prev.pinnedMessagesByConversation,
+        [conversationId]: (prev.pinnedMessagesByConversation[conversationId] ?? [])
+          .filter((message) => !hidden.has(message.messageId)),
+      },
+    }));
+  }
+  return hidden;
 };
 
 export const pinMessage = async (conversationId: string, messageId: string, createdAt: number) => {

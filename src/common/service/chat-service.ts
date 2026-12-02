@@ -359,6 +359,18 @@ export const chatService = {
     return http.post<IApiResponse<any>>(API.API_MESSAGES_FORWARD, data);
   },
 
+  forwardMessages(requests: Array<{
+    forward_id: string;
+    source_message_id: string;
+    targets: Array<{ message_id: string; conversation_id: string }>;
+  }>) {
+    return http.post<IApiResponse<{ completed: string[] }>>(API.API_MESSAGES_FORWARD_BATCH, { requests });
+  },
+
+  hideMessages(conversationId: string, messageIds: string[]) {
+    return http.post<IApiResponse<{ messageIds: string[] }>>(API.API_MESSAGES_HIDE(conversationId), { messageIds });
+  },
+
   pinMessage(conversationId: string, createdAt: number, messageId: string) {
     return http.post<IApiResponse<any>>(
       API.API_MESSAGE_PIN(conversationId, createdAt, messageId)

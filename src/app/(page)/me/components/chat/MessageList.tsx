@@ -7,7 +7,7 @@ import { PaginationState, UiMessage, AttachmentDto } from "@/src/common/interfac
 import type { ConversationPoll } from "@/src/common/interface/conversation-interface";
 import { useChatStore } from "@/src/common/store/useChatStore";
 import type { TypingUser } from "@/src/common/store/useChatStore";
-import { pinMessage, toggleReaction, unpinMessage, deleteMessageForMe } from "@/src/common/action/chat.action";
+import { pinMessage, toggleReaction, unpinMessage } from "@/src/common/action/chat.action";
 import { resolveMediaUrl } from "@/src/common/helpers/displayMedia.helpers";
 import MessageItem from "./MessageItem";
 import SystemMessageBanner from "./message-system/SystemMessageBanner";
@@ -27,6 +27,7 @@ interface MessageListProps {
   pagination?: PaginationState;
   onLoadMore: (conversationId: string) => void;
   onDeleteMessage: (conversationId: string, messageId: string) => void;
+  onDeleteForMe: (messageId: string) => void;
   onScroll: () => void;
   showScrollbar: boolean;
   onForwardMessage?: (messageId: string, conversationId: string) => void;
@@ -148,6 +149,7 @@ export default function MessageList({
   onReplyMessage,
   pagination,
   onDeleteMessage,
+  onDeleteForMe,
   onScroll,
   showScrollbar,
   onForwardMessage,
@@ -438,7 +440,7 @@ export default function MessageList({
                       onReact={(emoji) => toggleReaction(conversationId, msg.messageId, msg.createdAt, emoji)}
                       onImageClick={(url, mediaList, index) => onImageClick?.(url, (mediaList || msg.attachments) as AttachmentDto[], index || 0)}
                       onDelete={() => onDeleteMessage(conversationId, msg.messageId)}
-                      onDeleteForMe={() => deleteMessageForMe(conversationId, msg.messageId)}
+                      onDeleteForMe={() => onDeleteForMe(msg.messageId)}
                       conversationId={conversationId}
                       polls={polls}
                       onRefreshPolls={onRefreshPolls}

@@ -67,9 +67,7 @@ export default function ForwardMessageDialog({
   const listConversation = useChatStore((s) => s.listConversation);
 
   const filtered = listConversation.filter(
-    (c) =>
-      c.id !== conversationId &&
-      c.name.toLowerCase().includes(search.toLowerCase())
+    (c) => c.name.toLowerCase().includes(search.trim().toLowerCase())
   );
 
   const handleToggle = (id: string) => {
@@ -93,14 +91,19 @@ export default function ForwardMessageDialog({
     const completed = new Set<string>();
     setSending(true);
     try {
-      for (const request of requests) {
+      for (let offset = 0; offset < requests.length; offset += 10) {
+        const batch = requests.slice(offset, offset + 10);
         try {
-          const response = await chatService.forwardMessage(request);
+          const response = await chatService.forwardMessages(batch);
           if (!response.ok) throw new Error("Forward failed");
-          completed.add(request.source_message_id);
+          const completedIds = new Set(response.data?.data?.completed ?? []);
+          for (const request of batch) {
+            if (completedIds.has(request.forward_id)) completed.add(request.source_message_id);
+            else failed.push(request);
+          }
         } catch {
           // Reuse the same request IDs when retrying, including after a lost response.
-          failed.push(request);
+          failed.push(...batch);
         }
       }
       setPending(failed.length ? failed : null);
@@ -168,7 +171,9 @@ export default function ForwardMessageDialog({
                 <ListItemText
                   primary={c.name}
                   secondary={
-                    c.type === "group"
+                    c.id === conversationId
+                      ? "Cuộc trò chuyện hiện tại"
+                      : c.type === "group"
                       ? t("CHAT.MEMBER_COUNT", { count: c.memberCount ?? 0 })
                       : t("FORWARD.DIRECT_MESSAGE")
                   }

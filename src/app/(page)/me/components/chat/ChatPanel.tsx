@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback } from "react";
-import { Box, Typography, Button, ButtonBase, IconButton, Menu, MenuItem, Snackbar, Alert } from "@mui/material";
+import { Box, Typography, Button, ButtonBase, IconButton, Menu, MenuItem, Snackbar, Alert, Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import PollOutlinedIcon from "@mui/icons-material/PollOutlined";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
@@ -29,6 +29,7 @@ import { markVisibleConversationRead } from "@/src/common/action/chat.action";
 import { handleIncomingGroupCall } from "@/src/common/action/call.action";
 import {
   deleteMessage,
+  deleteMessagesForMe,
   editMessage,
   loadMoreMessages,
   openConversation,
@@ -126,6 +127,8 @@ export default function ChatPanel({
   } | null>(null);
   const [selection, setSelection] = useState<{ conversationId: string; ids: Set<string> } | null>(null);
   const [savingSelection, setSavingSelection] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<{ conversationId: string; ids: string[] } | null>(null);
+  const [deletingMessages, setDeletingMessages] = useState(false);
   const [mediaPreview, setMediaPreview] = useState<{ open: boolean; mediaList: MediaPreviewItem[]; initialIndex: number }>({
     open: false,
     mediaList: [],
@@ -308,6 +311,7 @@ export default function ChatPanel({
   useEffect(() => {
     setSelection(null);
     setForwardTarget(null);
+    setDeleteTarget(null);
   }, [conversationId]);
 
   const toggleMessageSelection = (messageId: string) => {
@@ -501,6 +505,34 @@ export default function ChatPanel({
       }
     } finally {
       setSavingSelection(false);
+    }
+  };
+
+  const confirmDeleteMessages = async () => {
+    if (!deleteTarget || deleteTarget.conversationId !== conversationId || deletingMessages) return;
+    setDeletingMessages(true);
+    try {
+      const hidden = await deleteMessagesForMe(conversationId, deleteTarget.ids);
+      const complete = hidden.size === deleteTarget.ids.length;
+      if (complete && activeSelection) {
+        setSelection((previous) => previous === activeSelection ? null : previous);
+      } else if (hidden.size) {
+        removeCompletedSelection(hidden);
+      }
+      if (replyMessageId && hidden.has(replyMessageId)) {
+        setReplyMessageId((previous) => previous === replyMessageId ? null : previous);
+        setReplyMessageData((previous) => previous?.messageId === replyMessageId ? null : previous);
+      }
+      setSaveToast({
+        open: true,
+        severity: complete ? "success" : "error",
+        message: complete
+          ? `Đã xóa ${hidden.size} tin nhắn ở phía bạn.`
+          : `Đã xóa ${hidden.size}/${deleteTarget.ids.length} tin nhắn. Vui lòng thử lại các tin chưa xóa.`,
+      });
+    } finally {
+      setDeleteTarget((previous) => previous === deleteTarget ? null : previous);
+      setDeletingMessages(false);
     }
   };
 
@@ -808,6 +840,7 @@ export default function ChatPanel({
           onOpenPoll={showPollInChat}
           onLoadMore={loadMoreMessages}
           onDeleteMessage={(conversationId, messageId) => { const msg = messages.find((m) => m.messageId === messageId); return deleteMessage(conversationId, messageId, msg?.createdAt ?? Date.now()); }}
+          onDeleteForMe={(id) => setDeleteTarget({ conversationId, ids: [id] })}
           onScroll={handleScroll}
           showScrollbar={showScrollbar}
           onForwardMessage={(msgId, convId) => setForwardTarget({ messageIds: [msgId], conversationId: convId })}
@@ -868,6 +901,14 @@ export default function ChatPanel({
           </Button>
           <Button
             size="small"
+            color="error"
+            disabled={selectedIds.size === 0 || savingSelection}
+            onClick={() => setDeleteTarget({ conversationId, ids: [...selectedIds] })}
+          >
+            Xóa ở phía tôi
+          </Button>
+          <Button
+            size="small"
             variant="contained"
             disabled={selectedIds.size === 0 || savingSelection}
             onClick={() => setForwardTarget({ messageIds: [...selectedIds], conversationId, fromSelection: true })}
@@ -898,6 +939,24 @@ export default function ChatPanel({
           onCancelReply={handleCancelReply}
         />
       </InputWrap>
+
+      <Dialog
+        open={deleteTarget?.conversationId === conversationId}
+        onClose={deletingMessages ? undefined : () => setDeleteTarget(null)}
+      >
+        <DialogTitle>Xóa {deleteTarget?.ids.length} tin nhắn ở phía tôi?</DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            Các tin nhắn sẽ bị xóa khỏi cuộc trò chuyện của bạn. Người khác trong cuộc trò chuyện vẫn xem được các tin này.
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button autoFocus disabled={deletingMessages} onClick={() => setDeleteTarget(null)}>Hủy</Button>
+          <Button color="error" variant="contained" disabled={deletingMessages} onClick={confirmDeleteMessages}>
+            {deletingMessages ? "Đang xóa…" : "Xóa"}
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       {forwardTarget?.conversationId === conversationId && (
         <ForwardMessageDialog

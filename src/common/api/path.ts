@@ -158,6 +158,8 @@ export const API = {
     API_MESSAGES_SEARCH: (conversationId: string) =>
       `/api/messages/${conversationId}/search`,
     API_MESSAGES_FORWARD: "/api/messages/forward",
+    API_MESSAGES_FORWARD_BATCH: "/api/messages/forward/batch",
+    API_MESSAGES_HIDE: (conversationId: string) => `/api/messages/${conversationId}/hide`,
     API_MESSAGE_PIN: (conversationId: string, createdAt: number | string, messageId: string) =>
       `/api/messages/${conversationId}/${createdAt}/${messageId}/pin`,
     API_MESSAGE_PINS: (conversationId: string) =>
