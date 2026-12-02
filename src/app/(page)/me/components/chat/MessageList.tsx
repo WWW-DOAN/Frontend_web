@@ -32,6 +32,10 @@ interface MessageListProps {
   onForwardMessage?: (messageId: string, conversationId: string) => void;
   onEditMessage?: (conversationId: string, messageId: string, newBody: string, createdAt: number) => void;
   onImageClick?: (url: string, mediaList: AttachmentDto[], index: number) => void;
+  savedMessageIds?: Set<string>;
+  onSaveMessage?: (messageId: string) => void;
+  onUnsaveMessage?: (messageId: string) => void;
+  focusedMessageId?: string | null;
   polls?: ConversationPoll[];
   onRefreshPolls?: () => void;
   onEditPoll?: (poll: ConversationPoll) => void;
@@ -140,6 +144,10 @@ export default function MessageList({
   onForwardMessage,
   onEditMessage,
   onImageClick,
+  savedMessageIds,
+  onSaveMessage,
+  onUnsaveMessage,
+  focusedMessageId,
   polls,
   onRefreshPolls,
   onEditPoll,
@@ -325,7 +333,20 @@ export default function MessageList({
             const readers = messageReaders(msg, currentUserId, otherMembers, readReceipts);
 
             return (
-              <Box key={msg.messageId} id={`msg-${msg.messageId}`}>
+              <Box
+                key={msg.messageId}
+                id={`msg-${msg.messageId}`}
+                sx={
+                  focusedMessageId === msg.messageId
+                    ? {
+                        backgroundColor: "#FFF3CD",
+                        outline: "2px solid #FCD34D",
+                        borderRadius: "8px",
+                        transition: "background-color 0.25s ease, outline 0.25s ease",
+                      }
+                    : undefined
+                }
+              >
                 {shouldShowDateSeparator(msg, index) && (
                   <DateSeparator>
                     <DateLabel>{formatDateLabel(msg.createdAt)}</DateLabel>
@@ -366,6 +387,9 @@ export default function MessageList({
                   reactions={reactionsForConv[msg.messageId] || []}
                   onReply={() => onReplyMessage(msg)}
                   onForward={() => onForwardMessage?.(msg.messageId, conversationId)}
+                  isSaved={savedMessageIds?.has(msg.messageId)}
+                  onSave={onSaveMessage ? () => onSaveMessage(msg.messageId) : undefined}
+                  onUnsave={onUnsaveMessage ? () => onUnsaveMessage(msg.messageId) : undefined}
                   onPin={canPinMessage ? () => pinMessage(conversationId, msg.messageId, msg.createdAt) : undefined}
                   onUnpin={canPinMessage ? () => unpinMessage(conversationId, msg.messageId, msg.createdAt) : undefined}
                   onEdit={(newContent) => onEditMessage?.(conversationId, msg.messageId, newContent, msg.createdAt)}

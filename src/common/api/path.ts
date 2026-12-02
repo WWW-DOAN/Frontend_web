@@ -165,6 +165,13 @@ export const API = {
     API_MESSAGE_LOOKUP: (messageId: string) =>
       `/api/v1/messages/lookup/${messageId}`,
 
+    /* ================= SAVED MESSAGES ================= */
+    API_SAVED_MESSAGES: "/api/saved-messages",
+    API_SAVED_MESSAGE_STATUS: (messageId: string) =>
+      `/api/saved-messages/status/${messageId}`,
+    API_SAVED_MESSAGE: (messageId: string) =>
+      `/api/saved-messages/${messageId}`,
+
     /* ================= CLOUD ================= */
     API_CLOUD_FOLDERS: "/api/cloud/folders",
     API_CLOUD_FOLDER: (folderId: string) =>

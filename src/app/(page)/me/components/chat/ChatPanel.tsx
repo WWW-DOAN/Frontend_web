@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback } from "react";
-import { Box, Typography, Button, ButtonBase, IconButton, Menu, MenuItem } from "@mui/material";
+import { Box, Typography, Button, ButtonBase, IconButton, Menu, MenuItem, Snackbar, Alert } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import PollOutlinedIcon from "@mui/icons-material/PollOutlined";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
@@ -54,6 +54,7 @@ interface ChatPanelProps {
   onToggleSearch?: () => void;
   onToggleInfo?: () => void;
   onBackClick?: () => void;
+  focusRequest?: { conversationId: string; messageId: string; nonce?: number } | null;
 }
 
 const Root = styled(Box)({
@@ -96,6 +97,7 @@ export default function ChatPanel({
   onToggleSearch,
   onToggleInfo,
   onBackClick,
+  focusRequest,
 }: ChatPanelProps) {
   const t = useTrans();
   const listRef = useRef<HTMLDivElement | null>(null);
@@ -112,6 +114,7 @@ export default function ChatPanel({
   const prevScrollHeightRef = useRef(0);
 
   const scrollIntentRef = useRef<"none" | "open" | "load-more">("none");
+  const consumedFocusRef = useRef<string | null>(null);
 
   const [showScrollbar, setShowScrollbar] = useState(false);
   const [replyMessageId, setReplyMessageId] = useState<string | null>(null);
@@ -135,6 +138,13 @@ export default function ChatPanel({
   const [showCreateNoteModal, setShowCreateNoteModal] = useState(false);
   const [showCreateTodoModal, setShowCreateTodoModal] = useState(false);
   const [activeGroupCall, setActiveGroupCall] = useState<ActiveGroupCall | null>(null);
+  const [savedMessageIds, setSavedMessageIds] = useState<Set<string>>(() => new Set());
+  const [saveToast, setSaveToast] = useState<{ open: boolean; message: string; severity: "success" | "error" }>({
+    open: false,
+    message: "",
+    severity: "success",
+  });
+  const [focusedMessageId, setFocusedMessageId] = useState<string | null>(null);
   const callActive = useCallStore((s) => s.active);
   const callStatus = useCallStore((s) => s.status);
 
@@ -408,6 +418,84 @@ export default function ChatPanel({
     setReplyMessageData(null);
   };
 
+  const refreshSavedMessageIds = useCallback(async () => {
+    try {
+      const response = await chatService.fetchSavedMessages({ limit: 100 });
+      const page = (response.data as any)?.data ?? response.data;
+      const items = Array.isArray(page?.items) ? page.items : [];
+      setSavedMessageIds(new Set(items.map((item: any) => item.messageId)));
+    } catch (err) {
+      console.warn("[ChatPanel] Cannot load saved message ids:", err);
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshSavedMessageIds();
+  }, [refreshSavedMessageIds]);
+
+  const handleSaveMessage = useCallback(async (messageId: string) => {
+    try {
+      const response = await chatService.saveMessage(messageId);
+      if (!response.ok) throw new Error("save failed");
+      setSavedMessageIds((prev) => new Set(prev).add(messageId));
+      setSaveToast({ open: true, message: "Đã lưu tin nhắn", severity: "success" });
+    } catch (err) {
+      console.error("[ChatPanel] save message failed:", err);
+      setSaveToast({ open: true, message: "Không thể lưu tin nhắn. Vui lòng thử lại.", severity: "error" });
+    }
+  }, []);
+
+  const handleUnsaveMessage = useCallback(async (messageId: string) => {
+    try {
+      const response = await chatService.unsaveMessage(messageId);
+      if (!response.ok) throw new Error("unsave failed");
+      setSavedMessageIds((prev) => {
+        const next = new Set(prev);
+        next.delete(messageId);
+        return next;
+      });
+      setSaveToast({ open: true, message: "Đã bỏ lưu tin nhắn", severity: "success" });
+    } catch (err) {
+      console.error("[ChatPanel] unsave message failed:", err);
+      setSaveToast({ open: true, message: "Không thể bỏ lưu tin nhắn. Vui lòng thử lại.", severity: "error" });
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!focusedMessageId) return;
+    const timer = setTimeout(() => setFocusedMessageId(null), 2400);
+    return () => clearTimeout(timer);
+  }, [focusedMessageId]);
+
+  useEffect(() => {
+    if (!focusRequest || focusRequest.conversationId !== conversationId) return;
+    const key = `${focusRequest.conversationId}:${focusRequest.messageId}:${focusRequest.nonce ?? ""}`;
+    if (consumedFocusRef.current === key) return;
+
+    let cancelled = false;
+    const attempt = () => {
+      const element = document.getElementById(`msg-${focusRequest.messageId}`);
+      if (!element) return false;
+      consumedFocusRef.current = key;
+      setFocusedMessageId(focusRequest.messageId);
+      element.scrollIntoView({ behavior: "smooth", block: "center" });
+      return true;
+    };
+
+    if (attempt()) return;
+
+    const timers = [250, 600, 1200, 2000].map((delay) =>
+      setTimeout(() => {
+        if (!cancelled) attempt();
+      }, delay)
+    );
+
+    return () => {
+      cancelled = true;
+      timers.forEach(clearTimeout);
+    };
+  }, [focusRequest, conversationId, messages]);
+
   useEffect(() => {
     if (!conversationId) return;
     prevConversationIdRef.current = conversationId;
@@ -660,6 +748,10 @@ export default function ChatPanel({
           onScroll={handleScroll}
           showScrollbar={showScrollbar}
           onForwardMessage={(msgId, convId) => setForwardTarget({ messageId: msgId, conversationId: convId })}
+          savedMessageIds={savedMessageIds}
+          onSaveMessage={handleSaveMessage}
+          onUnsaveMessage={handleUnsaveMessage}
+          focusedMessageId={focusedMessageId}
           onEditMessage={editMessage}
           onImageClick={(url, mediaList, index) => {
             const items: MediaPreviewItem[] = (mediaList || []).map((att) => {
@@ -798,6 +890,22 @@ export default function ChatPanel({
         initialIndex={mediaPreview.initialIndex}
         onClose={() => setMediaPreview({ open: false, mediaList: [], initialIndex: 0 })}
       />
+
+      <Snackbar
+        open={saveToast.open}
+        autoHideDuration={2200}
+        onClose={() => setSaveToast((prev) => ({ ...prev, open: false }))}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      >
+        <Alert
+          severity={saveToast.severity}
+          variant="filled"
+          onClose={() => setSaveToast((prev) => ({ ...prev, open: false }))}
+          sx={{ borderRadius: 2 }}
+        >
+          {saveToast.message}
+        </Alert>
+      </Snackbar>
 
     </Root>
   );

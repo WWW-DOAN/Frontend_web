@@ -23,6 +23,8 @@ import ContactsIcon from "@mui/icons-material/Contacts";
 import ContactsOutlinedIcon from "@mui/icons-material/ContactsOutlined";
 import SmartToyIcon from "@mui/icons-material/SmartToy";
 import SmartToyOutlinedIcon from "@mui/icons-material/SmartToyOutlined";
+import BookmarkIcon from "@mui/icons-material/Bookmark";
+import BookmarkBorderIcon from "@mui/icons-material/BookmarkBorder";
 import CloudOutlinedIcon from "@mui/icons-material/CloudOutlined";
 import BusinessCenterOutlinedIcon from "@mui/icons-material/BusinessCenterOutlined";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
@@ -48,6 +50,7 @@ import CreateGroupModal from "./components/chat/CreateGroupModal";
 import SettingsPanel from "./components/settings/SettingsPanel";
 import ChatbotPanel from "./components/chatbot/ChatbotPanel";
 import CloudPanel from "./components/cloud/CloudPanel";
+import SavedMessagesPanel from "./components/saved/SavedMessagesPanel";
 import IncomingCallDialog from "./components/call/IncomingCallDialog";
 import CallDialog from "./components/call/CallDialog";
 
@@ -233,7 +236,7 @@ const MobileBottomNav = styled(Paper)({
 
 /* ===================== types ===================== */
 
-type SidebarKey = "chat" | "contact" | "cloud" | "folder" | "chatbot" | "business" | "settings";
+type SidebarKey = "chat" | "contact" | "saved" | "cloud" | "folder" | "chatbot" | "business" | "settings";
 
 export type FilterCategoryKey =
   | "Customer"
@@ -266,6 +269,7 @@ const Me = () => {
   const [showCreateGroupModal, setShowCreateGroupModal] = useState(false);
   const [showFriendRequestModal, setShowFriendRequestModal] = useState(false);
   const [selectedFriendRequest, setSelectedFriendRequest] = useState<any>(null);
+  const [focusRequest, setFocusRequest] = useState<{ conversationId: string; messageId: string; nonce: number } | null>(null);
 
   const authData = useAuthStore((s) => s.authData);
   // console.log("SenderId", authData?.data?.user?.id)
@@ -323,6 +327,15 @@ const Me = () => {
     setMobileView("list");
   };
 
+  const handleOpenSavedConversation = (conversationId: string, messageId: string) => {
+    setFocusRequest({ conversationId, messageId, nonce: Date.now() });
+    setSelectedIcon("chat");
+    setActiveConversationId(conversationId);
+    if (isMobile) {
+      setMobileView("chat");
+    }
+  };
+
   const handleMobileInfoToggle = () => {
     setMobileInfoOpen((prev) => !prev);
   };
@@ -331,6 +344,7 @@ const Me = () => {
     { key: "chat", label: "Chat", icon: selectedIcon === "chat" ? <ChatIcon /> : <ChatOutlinedIcon /> },
     { key: "contact", label: "Contacts", icon: selectedIcon === "contact" ? <ContactsIcon /> : <ContactsOutlinedIcon /> },
     { key: "chatbot", label: "AI", icon: <SmartToyOutlinedIcon /> },
+    { key: "saved", label: "Đã lưu", icon: selectedIcon === "saved" ? <BookmarkIcon /> : <BookmarkBorderIcon /> },
     { key: "cloud", label: "Cloud", icon: <CloudOutlinedIcon /> },
     { key: "business", label: "Business", icon: <BusinessCenterOutlinedIcon /> },
     { key: "settings", label: "Settings", icon: <SettingsOutlinedIcon /> },
@@ -541,6 +555,7 @@ const Me = () => {
                       currentUserId={currentUserId}
                       conversationId={activeConversationId}
                       title={t("ME.MESSAGES")}
+                      focusRequest={focusRequest}
                       onToggleSearch={() => {
                         if (showRightPanel && rightPanelMode === "search") {
                           setShowRightPanel(false);
@@ -602,6 +617,8 @@ const Me = () => {
               <ChatbotPanel />
             ) : selectedIcon === "cloud" ? (
               <CloudPanel />
+            ) : selectedIcon === "saved" ? (
+              <SavedMessagesPanel onOpenConversation={handleOpenSavedConversation} />
             ) : selectedIcon === "business" ? (
               <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", color: "#6B7280", fontSize: 16 }}>
                 {t("ME.BUSINESS_DEVELOPING")}
@@ -726,6 +743,7 @@ const Me = () => {
               currentUserId={currentUserId}
               conversationId={activeConversationId!}
               title={t("ME.MESSAGES")}
+              focusRequest={focusRequest}
               onToggleSearch={() => setRightPanelMode((prev) => (prev === "search" ? "info" : "search"))}
               onToggleInfo={handleMobileInfoToggle}
               onBackClick={handleMobileBack}
@@ -736,6 +754,9 @@ const Me = () => {
         {!isChatSelected && selectedIcon === "settings" && <SettingsPanel />}
         {!isChatSelected && selectedIcon === "chatbot" && <ChatbotPanel />}
         {!isChatSelected && selectedIcon === "cloud" && <CloudPanel />}
+        {!isChatSelected && selectedIcon === "saved" && (
+          <SavedMessagesPanel onOpenConversation={handleOpenSavedConversation} />
+        )}
         {!isChatSelected && selectedIcon === "business" && (
           <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", color: "#6B7280", fontSize: 16 }}>
             {t("ME.BUSINESS_DEVELOPING")}

@@ -125,6 +125,38 @@ const normalizeMessage = (item: RawMessage, conversationId: string): UiMessage =
   isDeleted: Boolean(item.isDeleted),
 });
 
+export interface SavedConversationDto {
+  id: string;
+  type: string;
+  title: string | null;
+  avatarUrl: string | null;
+}
+
+export interface SavedMessageDto {
+  id: string;
+  messageId: string;
+  conversationId: string;
+  savedAt: number;
+  conversation: SavedConversationDto | null;
+  message: (UiMessage & { senderName?: string; contentType?: string }) | null;
+  available: boolean;
+}
+
+export interface SavedMessagePageDto {
+  items: SavedMessageDto[];
+  nextCursor: string | null;
+  hasMore: boolean;
+  total: number;
+}
+
+export interface SavedMessageMutationDto {
+  id: string;
+  messageId: string;
+  conversationId: string;
+  savedAt: number;
+  duplicated: boolean;
+}
+
 // Types for new conversation features
 export interface CreateGroupRequest {
   name: string;
@@ -238,6 +270,35 @@ export const chatService = {
     
     return http.get<IApiResponse<any>>(
       `${API.API_MESSAGES_LIST(conversationId)}?${urlParams.toString()}`
+    );
+  },
+
+  fetchSavedMessages(params: { cursor?: string | null; limit?: number } = {}) {
+    const urlParams = new URLSearchParams();
+    if (params.cursor) urlParams.set("cursor", params.cursor);
+    if (params.limit) urlParams.set("limit", String(params.limit));
+    const query = urlParams.toString();
+    return http.get<IApiResponse<SavedMessagePageDto>>(
+      `${API.API_SAVED_MESSAGES}${query ? `?${query}` : ""}`
+    );
+  },
+
+  saveMessage(messageId: string) {
+    return http.post<IApiResponse<SavedMessageMutationDto>>(
+      API.API_SAVED_MESSAGES,
+      { messageId }
+    );
+  },
+
+  unsaveMessage(messageId: string) {
+    return http.delete<IApiResponse<{ messageId: string; removed: boolean }>>(
+      API.API_SAVED_MESSAGE(messageId)
+    );
+  },
+
+  fetchSavedMessageStatus(messageId: string) {
+    return http.get<IApiResponse<{ messageId: string; saved: boolean; savedAt: number | null }>>(
+      API.API_SAVED_MESSAGE_STATUS(messageId)
     );
   },
 

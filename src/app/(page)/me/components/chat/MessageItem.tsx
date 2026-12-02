@@ -42,6 +42,8 @@ import InsertDriveFileOutlinedIcon from "@mui/icons-material/InsertDriveFileOutl
 import ReplyOutlinedIcon from "@mui/icons-material/ReplyOutlined";
 import ForwardOutlinedIcon from "@mui/icons-material/ForwardOutlined";
 import PushPinOutlinedIcon from "@mui/icons-material/PushPinOutlined";
+import BookmarkBorderIcon from "@mui/icons-material/BookmarkBorder";
+import BookmarkIcon from "@mui/icons-material/Bookmark";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import SmartToyOutlinedIcon from "@mui/icons-material/SmartToyOutlined";
 import ReactMarkdown from "react-markdown";
@@ -115,6 +117,9 @@ interface MessageItemProps {
   onForward?: () => void;
   onPin?: () => void;
   onUnpin?: () => void;
+  isSaved?: boolean;
+  onSave?: () => void;
+  onUnsave?: () => void;
   onDelete?: () => void;
   onDeleteForMe?: () => void;
   onEdit?: (newContent: string) => void;
@@ -738,6 +743,9 @@ const MessageItem: React.FC<MessageItemProps> = ({
   onForward,
   onPin,
   onUnpin,
+  isSaved = false,
+  onSave,
+  onUnsave,
   onDelete,
   onDeleteForMe,
   onEdit,
@@ -1973,6 +1981,30 @@ const MessageItem: React.FC<MessageItemProps> = ({
                   sx={{ mr: 1.2, fontSize: 18 }}
                 />
                 {t("CHAT.ACTION_FORWARD")}
+              </MenuItem>
+            ) : null,
+            onSave && !isSaved ? (
+              <MenuItem
+                key="save"
+                onClick={() => {
+                  setAnchorEl(null);
+                  onSave();
+                }}
+              >
+                <BookmarkBorderIcon sx={{ mr: 1.2, fontSize: 18, color: "#005AE0" }} />
+                Lưu tin nhắn
+              </MenuItem>
+            ) : null,
+            onUnsave && isSaved ? (
+              <MenuItem
+                key="unsave"
+                onClick={() => {
+                  setAnchorEl(null);
+                  onUnsave();
+                }}
+              >
+                <BookmarkIcon sx={{ mr: 1.2, fontSize: 18, color: "#005AE0" }} />
+                Bỏ lưu tin nhắn
               </MenuItem>
             ) : null,
             onPin && !isPinned ? (

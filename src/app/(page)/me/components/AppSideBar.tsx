@@ -9,6 +9,8 @@ import ContactsIcon from "@mui/icons-material/Contacts";
 import ContactsOutlinedIcon from "@mui/icons-material/ContactsOutlined";
 import CloudOutlinedIcon from "@mui/icons-material/CloudOutlined";
 import CloudIcon from "@mui/icons-material/Cloud";
+import BookmarkBorderIcon from "@mui/icons-material/BookmarkBorder";
+import BookmarkIcon from "@mui/icons-material/Bookmark";
 import FolderCopyOutlinedIcon from "@mui/icons-material/FolderCopyOutlined";
 import FolderCopyIcon from "@mui/icons-material/FolderCopy";
 import BusinessCenterIcon from "@mui/icons-material/BusinessCenter";
@@ -282,6 +284,13 @@ const AppSidebarContent: React.FC<AppSidebarProps> = ({
                 filled={CloudIcon}
                 selected={selectedIcon === "cloud"}
                 onClick={() => onSelect("cloud")}
+              />
+
+              <BoxIcon
+                outlined={BookmarkBorderIcon}
+                filled={BookmarkIcon}
+                selected={selectedIcon === "saved"}
+                onClick={() => onSelect("saved")}
               />
             </Stack>
 

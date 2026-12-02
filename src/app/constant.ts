@@ -63,6 +63,7 @@ export const categoryColors: Record<FilterCategoryKey, string> = {
 export const SIDEBAR_KEYS = [
     "chat",
     "contact",
+    "saved",
     "cloud",
     "folder",
     "chatbot",
