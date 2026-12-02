@@ -7,7 +7,7 @@ import PersonOutlinedIcon from "@mui/icons-material/PersonOutlined";
 import { useChatStore } from "@/src/common/store/useChatStore";
 
 const Card = styled(Box)({
-  background: "#fff",
+  background: "var(--app-surface)",
   marginBottom: 8,
   borderRadius: 8,
 });
@@ -67,7 +67,7 @@ export default function OverviewCard() {
           background: isGroup ? "linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%)" : "#F7F7F8" 
         }}>
           {isGroup ? (
-            <Groups2OutlinedIcon sx={{ fontSize: 22, color: "#0068FF" }} />
+            <Groups2OutlinedIcon sx={{ fontSize: 22, color: "var(--app-accent)" }} />
           ) : (
             <PersonOutlinedIcon sx={{ fontSize: 22, color: "#767A7F" }} />
           )}

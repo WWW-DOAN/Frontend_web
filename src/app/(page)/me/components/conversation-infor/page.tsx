@@ -50,8 +50,8 @@ const Root = styled(Box)({
   maxWidth: 380,
   minWidth: 0,
   height: "100%",
-  background: "#F3F5F7",
-  borderLeft: "1px solid #E5E7EB",
+  background: "var(--app-surface-3)",
+  borderLeft: "1px solid var(--app-border)",
   overflowY: "auto",
 });
 
@@ -61,8 +61,8 @@ const Header = styled(Box)({
   alignItems: "center",
   justifyContent: "space-between",
   padding: "0 16px 0 20px",
-  background: "#fff",
-  borderBottom: "1px solid #E5E7EB",
+  background: "var(--app-surface)",
+  borderBottom: "1px solid var(--app-border)",
   position: "sticky",
   top: 0,
   zIndex: 5,
@@ -71,7 +71,7 @@ const Header = styled(Box)({
 const HeaderTitle = styled(Typography)({
   fontSize: 18,
   fontWeight: 700,
-  color: "#0F172A",
+  color: "var(--app-text)",
 });
 
 export default function InfConvColumn({
@@ -455,7 +455,7 @@ export default function InfConvColumn({
                 Trợ lý ZAi trong nhóm
               </Typography>
             </Box>
-            <Typography variant="caption" sx={{ color: "#64748B", display: "block", mb: 1 }}>
+            <Typography variant="caption" sx={{ color: "var(--app-text-secondary)", display: "block", mb: 1 }}>
               Gõ @ZAi trong ô chat hoặc chọn nhanh tác vụ bên dưới:
             </Typography>
             <Box sx={{ display: "flex", flexDirection: "column", gap: 0.8 }}>
@@ -477,8 +477,8 @@ export default function InfConvColumn({
                   px: 1.2,
                   borderColor: "#DDD6FE",
                   color: "#6D28D9",
-                  bgcolor: "#fff",
-                  "&:hover": { bgcolor: "#F5F3FF", borderColor: "#C4B5FD" },
+                  bgcolor: "var(--app-surface)",
+                  "&:hover": { bgcolor: "var(--app-item-active)", borderColor: "#C4B5FD" },
                 }}
               >
                 📋 Tóm tắt cuộc trò chuyện
@@ -501,8 +501,8 @@ export default function InfConvColumn({
                   px: 1.2,
                   borderColor: "#DDD6FE",
                   color: "#6D28D9",
-                  bgcolor: "#fff",
-                  "&:hover": { bgcolor: "#F5F3FF", borderColor: "#C4B5FD" },
+                  bgcolor: "var(--app-surface)",
+                  "&:hover": { bgcolor: "var(--app-item-active)", borderColor: "#C4B5FD" },
                 }}
               >
                 📌 Tổng hợp việc cần làm (To-Do)
@@ -525,8 +525,8 @@ export default function InfConvColumn({
                   px: 1.2,
                   borderColor: "#DDD6FE",
                   color: "#6D28D9",
-                  bgcolor: "#fff",
-                  "&:hover": { bgcolor: "#F5F3FF", borderColor: "#C4B5FD" },
+                  bgcolor: "var(--app-surface)",
+                  "&:hover": { bgcolor: "var(--app-item-active)", borderColor: "#C4B5FD" },
                 }}
               >
                 ❓ Hỏi đáp cùng ZAi
@@ -538,9 +538,9 @@ export default function InfConvColumn({
 
       {isGroup && (
         activeSettings?.policies?.hideMemberList && !isAdmin ? (
-          <Box sx={{ p: 2, textAlign: "center", bgcolor: "#fff", m: 1, borderRadius: 2, border: "1px solid #E5E7EB" }}>
+          <Box sx={{ p: 2, textAlign: "center", bgcolor: "var(--app-surface)", m: 1, borderRadius: 2, border: "1px solid var(--app-border)" }}>
             <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 0.8 }}>
-              <LockOutlinedIcon sx={{ fontSize: 16, color: "#64748B" }} />
+              <LockOutlinedIcon sx={{ fontSize: 16, color: "var(--app-text-secondary)" }} />
               <Typography variant="body2" color="text.secondary">
                 Danh sách thành viên đã bị ẩn bởi Quản trị viên
               </Typography>
@@ -583,14 +583,14 @@ export default function InfConvColumn({
               py: 1,
               px: 2,
               borderRadius: "8px",
-              bgcolor: "#fff",
-              border: "1px solid #E5E7EB",
-              color: "#374151",
+              bgcolor: "var(--app-surface)",
+              border: "1px solid var(--app-border)",
+              color: "var(--app-text-secondary)",
               fontSize: 14,
               fontWeight: 600,
               cursor: "pointer",
               transition: "all 0.2s",
-              "&:hover": { bgcolor: "#F9FAFB", borderColor: "#D1D5DB" },
+              "&:hover": { bgcolor: "var(--app-surface-2)", borderColor: "var(--app-border-strong)" },
             }}
           >
             <SettingsOutlinedIcon sx={{ fontSize: 18 }} />

@@ -60,14 +60,14 @@ export default function PollVotersDialog({ open, poll, onClose, initialOptionId 
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          borderBottom: "1px solid #E5E7EB",
+          borderBottom: "1px solid var(--app-border)",
           py: 1.5,
           px: 2.5,
         }}
       >
         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-          <PollOutlinedIcon sx={{ color: "#0068FF", fontSize: 22 }} />
-          <Typography id={`poll-details-${poll.id}`} sx={{ fontSize: 16, fontWeight: 700, color: "#111827" }}>
+          <PollOutlinedIcon sx={{ color: "var(--app-accent)", fontSize: 22 }} />
+          <Typography id={`poll-details-${poll.id}`} sx={{ fontSize: 16, fontWeight: 700, color: "var(--app-text)" }}>
             Chi tiết bình chọn
           </Typography>
         </Box>
@@ -76,9 +76,9 @@ export default function PollVotersDialog({ open, poll, onClose, initialOptionId 
         </IconButton>
       </DialogTitle>
 
-      <DialogContent sx={{ p: 0, bgcolor: "#F8FAFC" }}>
-        <Box sx={{ p: 2, bgcolor: "#FFFFFF", borderBottom: "1px solid #E5E7EB" }}>
-          <Typography sx={{ fontSize: 15, fontWeight: 700, color: "#111827", mb: 0.75, overflowWrap: "anywhere" }}>
+      <DialogContent sx={{ p: 0, bgcolor: "var(--app-surface-2)" }}>
+        <Box sx={{ p: 2, bgcolor: "var(--app-surface)", borderBottom: "1px solid var(--app-border)" }}>
+          <Typography sx={{ fontSize: 15, fontWeight: 700, color: "var(--app-text)", mb: 0.75, overflowWrap: "anywhere" }}>
             {poll.question}
           </Typography>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
@@ -86,14 +86,14 @@ export default function PollVotersDialog({ open, poll, onClose, initialOptionId 
               icon={<HowToVoteOutlinedIcon sx={{ fontSize: "14px !important" }} />}
               label={`${totalVoters} người tham gia • ${totalVotes} lượt chọn`}
               size="small"
-              sx={{ fontSize: 11.5, bgcolor: "#EFF6FF", color: "#1D4ED8", fontWeight: 600 }}
+              sx={{ fontSize: 11.5, bgcolor: "var(--app-item-active)", color: "#1D4ED8", fontWeight: 600 }}
             />
             {poll.isAnonymous && (
               <Chip
                 icon={<VisibilityOffOutlinedIcon sx={{ fontSize: "14px !important" }} />}
                 label="Bình chọn ẩn danh"
                 size="small"
-                sx={{ fontSize: 11.5, bgcolor: "#F3F4F6", color: "#4B5563" }}
+                sx={{ fontSize: 11.5, bgcolor: "var(--app-surface-3)", color: "var(--app-text-secondary)" }}
               />
             )}
           </Box>
@@ -105,8 +105,8 @@ export default function PollVotersDialog({ open, poll, onClose, initialOptionId 
           variant="scrollable"
           scrollButtons="auto"
           sx={{
-            bgcolor: "#FFFFFF",
-            borderBottom: "1px solid #E5E7EB",
+            bgcolor: "var(--app-surface)",
+            borderBottom: "1px solid var(--app-border)",
             minHeight: 40,
             px: 1,
             "& .MuiTab-root": {
@@ -137,12 +137,12 @@ export default function PollVotersDialog({ open, poll, onClose, initialOptionId 
                 gap: 1.25,
                 p: 1.5,
                 borderRadius: 2,
-                bgcolor: "#F3F4F6",
-                border: "1px solid #E5E7EB",
+                bgcolor: "var(--app-surface-3)",
+                border: "1px solid var(--app-border)",
               }}
             >
-              <VisibilityOffOutlinedIcon sx={{ color: "#6B7280", fontSize: 20 }} />
-              <Typography sx={{ fontSize: 12.5, color: "#4B5563" }}>
+              <VisibilityOffOutlinedIcon sx={{ color: "var(--app-text-secondary)", fontSize: 20 }} />
+              <Typography sx={{ fontSize: 12.5, color: "var(--app-text-secondary)" }}>
                 Đây là cuộc bình chọn ẩn danh. Danh tính người tham gia được giữ kín.
               </Typography>
             </Box>
@@ -157,9 +157,9 @@ export default function PollVotersDialog({ open, poll, onClose, initialOptionId 
               <Box
                 key={option.id}
                 sx={{
-                  bgcolor: "#FFFFFF",
+                  bgcolor: "var(--app-surface)",
                   borderRadius: 2.5,
-                  border: votedByMe ? "1px solid #93C5FD" : "1px solid #E5E7EB",
+                  border: votedByMe ? "1px solid #93C5FD" : "1px solid var(--app-border)",
                   overflow: "hidden",
                 }}
               >
@@ -176,13 +176,13 @@ export default function PollVotersDialog({ open, poll, onClose, initialOptionId 
                 >
                   <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, minWidth: 0 }}>
                     {votedByMe && (
-                      <CheckCircleRoundedIcon sx={{ fontSize: 16, color: "#0068FF", flexShrink: 0 }} />
+                      <CheckCircleRoundedIcon sx={{ fontSize: 16, color: "var(--app-accent)", flexShrink: 0 }} />
                     )}
-                    <Typography sx={{ fontSize: 13.5, fontWeight: 700, color: "#111827", overflowWrap: "anywhere", minWidth: 0 }}>
+                    <Typography sx={{ fontSize: 13.5, fontWeight: 700, color: "var(--app-text)", overflowWrap: "anywhere", minWidth: 0 }}>
                       {option.label}
                     </Typography>
                   </Box>
-                  <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: "#0068FF", flexShrink: 0 }}>
+                  <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: "var(--app-accent)", flexShrink: 0 }}>
                     {option.votes} phiếu · {pct}%
                   </Typography>
                 </Box>
@@ -192,7 +192,7 @@ export default function PollVotersDialog({ open, poll, onClose, initialOptionId 
                     <Divider />
                     <Box sx={{ px: 1.75, py: 1 }}>
                       {voters.length === 0 ? (
-                        <Typography sx={{ fontSize: 12, color: "#9CA3AF", py: 0.5 }}>
+                        <Typography sx={{ fontSize: 12, color: "var(--app-text-muted)", py: 0.5 }}>
                           {option.votes > 0 ? "Chưa tải được danh sách người bình chọn" : "Chưa có thành viên nào chọn phương án này"}
                         </Typography>
                       ) : (
@@ -205,11 +205,11 @@ export default function PollVotersDialog({ open, poll, onClose, initialOptionId 
                               <Avatar
                                 src={resolveMediaUrl(voter.avatarUrl) || undefined}
                                 alt={voter.displayName}
-                                sx={{ width: 32, height: 32, fontSize: 13, bgcolor: "#0068FF" }}
+                                sx={{ width: 32, height: 32, fontSize: 13, bgcolor: "var(--app-accent)" }}
                               >
                                 {voter.displayName.charAt(0).toUpperCase()}
                               </Avatar>
-                              <Typography sx={{ fontSize: 13, fontWeight: 500, color: "#374151", overflowWrap: "anywhere", minWidth: 0 }}>
+                              <Typography sx={{ fontSize: 13, fontWeight: 500, color: "var(--app-text-secondary)", overflowWrap: "anywhere", minWidth: 0 }}>
                                 {voter.displayName}{poll.userVote?.userId === voter.userId && " (Bạn)"}
                               </Typography>
                             </Box>

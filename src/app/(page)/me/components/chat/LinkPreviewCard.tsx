@@ -86,7 +86,7 @@ export default function LinkPreviewCard({ url, isOwn }: LinkPreviewCardProps) {
 
   if (loading) {
     return (
-      <Box sx={{ mt: 1, p: 1.2, maxWidth: 360, bgcolor: "#F8FAFC", borderRadius: 2, border: "1px solid #E2E8F0" }}>
+      <Box sx={{ mt: 1, p: 1.2, maxWidth: 360, bgcolor: "var(--app-surface-2)", borderRadius: 2, border: "1px solid var(--app-border)" }}>
         <Skeleton variant="text" width="60%" height={18} />
         <Skeleton variant="text" width="90%" height={14} />
       </Box>
@@ -109,7 +109,7 @@ export default function LinkPreviewCard({ url, isOwn }: LinkPreviewCardProps) {
           color: "inherit",
           borderRadius: 2,
           overflow: "hidden",
-          border: "1px solid #E2E8F0",
+          border: "1px solid var(--app-border)",
           bgcolor: isOwn ? "rgba(255, 255, 255, 0.95)" : "#FFFFFF",
           transition: "all 0.2s ease-in-out",
           maxWidth: 380,
@@ -126,7 +126,7 @@ export default function LinkPreviewCard({ url, isOwn }: LinkPreviewCardProps) {
             sx={{
               width: "100%",
               height: 130,
-              bgcolor: "#F1F5F9",
+              bgcolor: "var(--app-surface-hover)",
               backgroundImage: `url(${data.image})`,
               backgroundSize: "cover",
               backgroundPosition: "center",
@@ -135,26 +135,26 @@ export default function LinkPreviewCard({ url, isOwn }: LinkPreviewCardProps) {
         )}
         <Box sx={{ p: 1.25 }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, mb: 0.4 }}>
-            <LanguageIcon sx={{ fontSize: 13, color: "#64748B" }} />
+            <LanguageIcon sx={{ fontSize: 13, color: "var(--app-text-secondary)" }} />
             <Typography
               sx={{
                 fontSize: 11,
                 fontWeight: 600,
-                color: "#64748B",
+                color: "var(--app-text-secondary)",
                 textTransform: "uppercase",
                 letterSpacing: 0.5,
               }}
             >
               {data.siteName || domain}
             </Typography>
-            <OpenInNewIcon sx={{ fontSize: 11, color: "#94A3B8", ml: "auto" }} />
+            <OpenInNewIcon sx={{ fontSize: 11, color: "var(--app-text-muted)", ml: "auto" }} />
           </Box>
 
           <Typography
             sx={{
               fontSize: 13,
               fontWeight: 600,
-              color: "#1E293B",
+              color: "var(--app-text)",
               lineHeight: 1.35,
               mb: 0.4,
               display: "-webkit-box",
@@ -170,7 +170,7 @@ export default function LinkPreviewCard({ url, isOwn }: LinkPreviewCardProps) {
             <Typography
               sx={{
                 fontSize: 11.5,
-                color: "#475569",
+                color: "var(--app-text-secondary)",
                 lineHeight: 1.4,
                 display: "-webkit-box",
                 WebkitLineClamp: 2,
@@ -216,7 +216,7 @@ export default function LinkPreviewCard({ url, isOwn }: LinkPreviewCardProps) {
         >
           {url}
         </Typography>
-        <Typography sx={{ fontSize: 10, color: "#94A3B8", mt: 0.3 }}>
+        <Typography sx={{ fontSize: 10, color: "var(--app-text-muted)", mt: 0.3 }}>
           {domain}
         </Typography>
       </Box>

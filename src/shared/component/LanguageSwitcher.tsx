@@ -25,10 +25,10 @@ const LanguageItem = styled(Button)(({ theme }) => ({
   justifyContent: "flex-start",
   textTransform: "none",
   backgroundColor: "transparent",
-  border: "1px solid #E5E7EB",
+  border: "1px solid var(--app-border)",
   "&:hover": {
-    backgroundColor: "#F8FAFC",
-    borderColor: "#D1D5DB",
+    backgroundColor: "var(--app-surface-2)",
+    borderColor: "var(--app-border-strong)",
   },
 }));
 

@@ -58,8 +58,8 @@ const ActionLinkButton = ({ metadata }: { metadata: string }) => {
         size="small"
         onClick={handleClick}
         sx={{
-          backgroundColor: "#ffffff",
-          color: "#005AE0",
+          backgroundColor: "var(--app-surface)",
+          color: "var(--app-accent)",
           fontWeight: 600,
           textTransform: "none",
           borderRadius: "18px",
@@ -68,7 +68,7 @@ const ActionLinkButton = ({ metadata }: { metadata: string }) => {
           py: 0.5,
           boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
           "&:hover": {
-            backgroundColor: "#E3F2FD",
+            backgroundColor: "var(--app-item-active)",
             borderColor: "#0048CC",
             boxShadow: "0 4px 12px rgba(0,0,0,0.12)",
           },
@@ -89,10 +89,10 @@ const Root = styled(Box)({
 const ConversationSidebar = styled(Box)({
   width: 280,
   minWidth: 280,
-  borderRight: "1px solid #E5E7EB",
+  borderRight: "1px solid var(--app-border)",
   display: "flex",
   flexDirection: "column",
-  backgroundColor: "#FAFAFA",
+  backgroundColor: "var(--app-surface-2)",
   "@media (max-width: 767px)": {
     width: "100%",
     minWidth: "unset",
@@ -103,7 +103,7 @@ const ConversationSidebar = styled(Box)({
 
 const ConversationHeader = styled(Box)({
   padding: "16px",
-  borderBottom: "1px solid #E5E7EB",
+  borderBottom: "1px solid var(--app-border)",
   display: "flex",
   alignItems: "center",
   justifyContent: "space-between",
@@ -145,7 +145,7 @@ const ChatArea = styled(Box)({
 
 const ChatHeader = styled(Box)({
   padding: "16px 20px",
-  borderBottom: "1px solid #E5E7EB",
+  borderBottom: "1px solid var(--app-border)",
   display: "flex",
   alignItems: "center",
   gap: "12px",
@@ -172,7 +172,7 @@ const BubbleContent = styled(Paper)<{ isuser?: string }>(({ isuser }) => ({
   padding: "12px 16px",
   borderRadius: "16px",
   backgroundColor: isuser === "true" ? "#005AE0" : "#F0F0F0",
-  color: isuser === "true" ? "#fff" : "#333",
+  color: isuser === "true" ? "#fff" : "var(--app-text)",
   maxWidth: "100%",
   wordBreak: "break-word",
   "& pre": {
@@ -207,7 +207,7 @@ const AvatarCircle = styled(Box)<{ isuser?: string }>(({ isuser }) => ({
 
 const InputContainer = styled(Box)({
   padding: "16px 20px",
-  borderTop: "1px solid #E5E7EB",
+  borderTop: "1px solid var(--app-border)",
   display: "flex",
   gap: "12px",
   alignItems: "flex-end",
@@ -219,7 +219,7 @@ const WelcomeContainer = styled(Box)({
   flexDirection: "column",
   alignItems: "center",
   justifyContent: "center",
-  color: "#6B7280",
+  color: "var(--app-text-secondary)",
   gap: "16px",
 });
 
@@ -353,7 +353,7 @@ export default function ChatbotPanel() {
           <Typography variant="subtitle1" fontWeight={600}>
             {t("AI.TITLE")}
           </Typography>
-          <IconButton size="small" onClick={handleNewConversation} sx={{ color: "#005AE0" }}>
+          <IconButton size="small" onClick={handleNewConversation} sx={{ color: "var(--app-accent)" }}>
             <AddIcon />
           </IconButton>
         </ConversationHeader>
@@ -398,7 +398,7 @@ export default function ChatbotPanel() {
       <ChatArea>
         {!activeConvId ? (
           <WelcomeContainer>
-            <SmartToyIcon sx={{ fontSize: 64, color: "#005AE0" }} />
+            <SmartToyIcon sx={{ fontSize: 64, color: "var(--app-accent)" }} />
             <Typography variant="h6">{t("AI.WELCOME_TITLE")}</Typography>
             <Typography variant="body2" textAlign="center" maxWidth={400}>
               {t("AI.WELCOME_DESC")}
@@ -413,7 +413,7 @@ export default function ChatbotPanel() {
                     <ArrowBackIcon />
                   </IconButton>
                 )}
-                <SmartToyIcon sx={{ color: "#005AE0" }} />
+                <SmartToyIcon sx={{ color: "var(--app-accent)" }} />
                 <Typography variant="subtitle1" fontWeight={600}>
                   {activeConversation?.title || t("AI.TITLE")}
                 </Typography>
@@ -421,7 +421,7 @@ export default function ChatbotPanel() {
               <Typography
                 variant="caption"
                 sx={{
-                  color: messages.length >= 20 ? "#D32F2F" : "#555555",
+                  color: messages.length >= 20 ? "error.main" : "var(--app-text-secondary)",
                   backgroundColor: messages.length >= 20 ? "#FFEBEE" : "#F5F5F5",
                   fontWeight: 600,
                   px: 1.5,
@@ -459,9 +459,9 @@ export default function ChatbotPanel() {
                             sx={{
                               fontSize: "0.875rem",
                               lineHeight: 1.6,
-                              color: "#333",
+                              color: "var(--app-text)",
                               "& p": { margin: 0, marginBottom: "6px", "&:last-child": { marginBottom: 0 } },
-                              "& strong": { fontWeight: 700, color: "#111" },
+                              "& strong": { fontWeight: 700, color: "var(--app-text)" },
                               "& em": { fontStyle: "italic" },
                               "& ul": { paddingLeft: "18px", margin: "4px 0" },
                               "& ol": { paddingLeft: "18px", margin: "4px 0" },
@@ -489,7 +489,7 @@ export default function ChatbotPanel() {
                                 borderLeft: "3px solid #005AE0",
                                 paddingLeft: "10px",
                                 margin: "6px 0",
-                                color: "#555",
+                                color: "var(--app-text-secondary)",
                               },
                               "& hr": { border: "none", borderTop: "1px solid #ddd", margin: "8px 0" },
                             }}
@@ -554,7 +554,7 @@ export default function ChatbotPanel() {
                   width: 40,
                   height: 40,
                   "&:hover": { backgroundColor: "#0048CC" },
-                  "&.Mui-disabled": { backgroundColor: "#ccc", color: "#fff" },
+                  "&.Mui-disabled": { backgroundColor: "var(--app-surface-3)", color: "#fff" },
                 }}
               >
                 <SendIcon fontSize="small" />

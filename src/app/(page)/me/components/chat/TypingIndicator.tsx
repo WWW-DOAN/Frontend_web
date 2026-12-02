@@ -47,7 +47,7 @@ export default function TypingIndicator({ names, count, isBot }: TypingIndicator
         : t("CHAT.TYPING_MULTIPLE", { name: names[0], count: count - 1 });
 
   return (
-    <Root sx={{ bgcolor: isBot ? "#FAF5FF" : "#F8FAFC", borderTop: "1px solid #E2E8F0" }}>
+    <Root sx={{ bgcolor: isBot ? "#FAF5FF" : "#F8FAFC", borderTop: "1px solid var(--app-border)" }}>
       <Box sx={{ display: "flex", gap: 0.5 }}>
         <Dot sx={{ bgcolor: isBot ? "#8B5CF6" : "#94A3B8" }} />
         <Dot sx={{ bgcolor: isBot ? "#8B5CF6" : "#94A3B8" }} />

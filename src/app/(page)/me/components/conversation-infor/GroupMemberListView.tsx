@@ -27,7 +27,7 @@ import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
 import { useTrans } from "@/src/common/utilities/hook/trans";
 
 const Root = styled(Box)({
-  background: "#fff",
+  background: "var(--app-surface)",
   marginBottom: 8,
   borderRadius: 8,
 });
@@ -78,7 +78,7 @@ const StyledSearch = styled(InputBase)({
   height: 36,
   padding: "0 12px",
   borderRadius: 8,
-  background: "#F7F7F8",
+  background: "var(--app-surface-2)",
   fontSize: 14,
   "& input::placeholder": {
     color: "#767A7F",
@@ -99,7 +99,7 @@ const MemberRow = styled(Box)({
   padding: "8px 10px",
   borderRadius: 8,
   "&:hover": {
-    background: "#F7F7F8",
+    background: "var(--app-surface-2)",
   },
 });
 
@@ -157,7 +157,7 @@ const ActionButton = styled(IconButton)({
   height: 32,
   color: "#767A7F",
   "&:hover": {
-    backgroundColor: "#F7F7F8",
+    backgroundColor: "var(--app-surface-2)",
   },
 });
 
@@ -192,7 +192,7 @@ const TransferButton = styled(ActionButton)({
 const ViewAllBtn = styled(Button)({
   height: 40,
   borderRadius: 8,
-  background: "#F7F7F8",
+  background: "var(--app-surface-2)",
   color: "#000000",
   fontSize: 14,
   fontWeight: 500,
@@ -200,7 +200,7 @@ const ViewAllBtn = styled(Button)({
   boxShadow: "none",
   margin: "0 16px 16px",
   "&:hover": {
-    background: "#F1F2F4",
+    background: "var(--app-surface-3)",
     boxShadow: "none",
   },
 });
@@ -213,8 +213,8 @@ const AddMemberLine = styled(Box)({
   margin: "0 8px 8px",
   borderRadius: 8,
   cursor: "pointer",
-  color: "#0068FF",
-  background: "#E3F2FD",
+  color: "var(--app-accent)",
+  background: "var(--app-item-active)",
   "&:hover": {
     background: "#BBDEFB",
   },
@@ -251,7 +251,7 @@ const DialogActionsStyled = styled(DialogActions)({
 const CancelButton = styled(Button)({
   height: 40,
   borderRadius: 8,
-  background: "#F7F7F8",
+  background: "var(--app-surface-2)",
   color: "#000000",
   fontSize: 14,
   fontWeight: 500,
@@ -259,7 +259,7 @@ const CancelButton = styled(Button)({
   boxShadow: "none",
   padding: "0 16px",
   "&:hover": {
-    background: "#F1F2F4",
+    background: "var(--app-surface-3)",
     boxShadow: "none",
   },
 });

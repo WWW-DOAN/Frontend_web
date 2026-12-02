@@ -52,15 +52,15 @@ const SearchBarWrapper = styled(Box)({
   display: "flex",
   alignItems: "center",
   minHeight: 54,
-  border: "1px solid #E2E8F0",
+  border: "1px solid var(--app-border)",
   borderRadius: 16,
   padding: "0 14px",
-  background: "#F8FAFC",
+  background: "var(--app-surface-2)",
   transition: "all .2s ease",
 
   "&:focus-within": {
     borderColor: "#0068FF",
-    background: "#FFFFFF",
+    background: "var(--app-surface)",
     boxShadow: "0 0 0 3px rgba(0,104,255,0.12)",
   },
 });
@@ -97,7 +97,7 @@ const CloseBtn = styled(IconButton)({
   borderRadius: 10,
 
   "&:hover": {
-    background: "#EEF2FF",
+    background: "var(--app-item-active)",
   },
 });
 
@@ -105,8 +105,8 @@ const SearchResultsContainer = styled(Box)({
   marginTop: 14,
   borderRadius: 18,
   overflow: "hidden",
-  border: "1px solid #E2E8F0",
-  background: "#FFFFFF",
+  border: "1px solid var(--app-border)",
+  background: "var(--app-surface)",
   maxHeight: 420,
   overflowY: "auto",
 });
@@ -114,10 +114,10 @@ const SearchResultsContainer = styled(Box)({
 const SearchResultItem = styled(ListItem)({
   padding: "14px 16px",
   transition: "all .15s ease",
-  borderBottom: "1px solid #F1F5F9",
+  borderBottom: "1px solid var(--app-border)",
 
   "&:hover": {
-    background: "#F8FAFC",
+    background: "var(--app-surface-2)",
   },
 });
 
@@ -127,15 +127,15 @@ const EmptyState = styled(Box)({
   alignItems: "center",
   justifyContent: "center",
   padding: "56px 24px",
-  color: "#64748B",
+  color: "var(--app-text-secondary)",
 });
 
 const SectionTitle = styled(Typography)({
   fontSize: 13,
   fontWeight: 700,
-  color: "#64748B",
+  color: "var(--app-text-secondary)",
   padding: "14px 16px 10px",
-  background: "#FFFFFF",
+  background: "var(--app-surface)",
   position: "sticky",
   top: 0,
   zIndex: 2,
@@ -410,7 +410,7 @@ const ModalAddFriend: React.FC<ModalAddFriendProps> = ({
           <SearchIcon
             sx={{
               fontSize: 52,
-              color: "#94A3B8",
+              color: "var(--app-text-muted)",
               mb: 2,
             }}
           />
@@ -464,7 +464,7 @@ const ModalAddFriend: React.FC<ModalAddFriendProps> = ({
           <PersonAddAltOutlinedIcon
             sx={{
               fontSize: 52,
-              color: "#94A3B8",
+              color: "var(--app-text-muted)",
               mb: 2,
             }}
           />
@@ -620,7 +620,7 @@ const ModalAddFriend: React.FC<ModalAddFriendProps> = ({
             <SearchIcon
               sx={{
                 fontSize: 20,
-                color: "#64748B",
+                color: "var(--app-text-secondary)",
                 mr: 1,
               }}
             />

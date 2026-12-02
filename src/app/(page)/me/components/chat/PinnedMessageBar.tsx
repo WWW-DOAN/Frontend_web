@@ -73,16 +73,16 @@ const DropdownContainer = styled(Paper)({
   overflow: "auto",
   zIndex: 1000,
   boxShadow: "0 4px 12px rgba(25, 118, 210, 0.2)",
-  background: "#fff",
+  background: "var(--app-surface)",
   borderRadius: "0 0 8px 8px",
 });
 
 const DropdownItem = styled(ListItem)({
   padding: "8px 12px",
-  borderBottom: "1px solid #E3F2FD",
+  borderBottom: "1px solid var(--app-border)",
   cursor: "pointer",
   "&:hover": {
-    background: "#F5F9FF",
+    background: "var(--app-surface-2)",
   },
 });
 
@@ -316,7 +316,7 @@ export default function PinnedMessageBar({
 
       {isOpen && messages.length > 1 && (
         <DropdownContainer>
-          <Box sx={{ padding: "6px 12px", borderBottom: "1px solid #E3F2FD", background: "#F5F9FF" }}>
+          <Box sx={{ padding: "6px 12px", borderBottom: "1px solid var(--app-border)", background: "var(--app-surface-2)" }}>
             <Typography sx={{ fontSize: 12, fontWeight: 600, color: "#1565C0" }}>
               {t("CHAT.PINNED_HEADER", { count: messages.length })}
             </Typography>
@@ -344,7 +344,7 @@ export default function PinnedMessageBar({
                   primary={
                     <Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
                       {renderAttachmentPreview(getAttachments(msg), t) || (
-                        <Typography sx={{ fontSize: 13, color: "#212121", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                        <Typography sx={{ fontSize: 13, color: "var(--app-text)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                           {msg.content || msg.body || msg.message?.body || t("CHAT.PINNED_MESSAGE")}
                         </Typography>
                       )}

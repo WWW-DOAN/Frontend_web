@@ -23,14 +23,14 @@ export const DropdownMenu = styled(Paper)(() => ({
     minWidth: 220,
     borderRadius: 8,
     padding: "0px 8px",
-    border: "1px solid #E5E7EB",
+    border: "1px solid var(--app-border)",
     boxShadow: "0 8px 24px rgba(0,0,0,0.08)",
     zIndex: 1000,
 }));
 
 const FilterCategogyTitle = styled(Typography)(() => ({
     fontSize: 14,
-    color: "#212121",
+    color: "var(--app-text)",
 }));
 
 const StyledCheckbox = styled(Checkbox)(() => ({

@@ -60,7 +60,7 @@ interface ChatPanelProps {
 const Root = styled(Box)({
   width: "100%",
   height: "100%",
-  background: "#f7f9fb",
+  background: "var(--app-chat-bg)",
   display: "flex",
   flexDirection: "column",
   overflow: "hidden",
@@ -72,8 +72,8 @@ const HeaderWrap = styled(Box)({
   minHeight: 70,
   maxHeight: 70,
   flexShrink: 0,
-  borderBottom: "1px solid #e6e9ee",
-  background: "#fff",
+  borderBottom: "1px solid var(--app-border)",
+  background: "var(--app-surface)",
 });
 
 const MessageListWrap = styled(Box)({
@@ -693,7 +693,7 @@ export default function ChatPanel({
         <Box
           component="section"
           aria-label="Bình chọn đã ghim"
-          sx={{ display: "flex", alignItems: "center", gap: 1, flexShrink: 0, minWidth: 0, mx: 1, my: 0.75, px: 1.5, height: 62, boxSizing: "border-box", bgcolor: "#FFFFFF", border: "1px solid #E5E7EB", borderRadius: 1 }}
+          sx={{ display: "flex", alignItems: "center", gap: 1, flexShrink: 0, minWidth: 0, mx: 1, my: 0.75, px: 1.5, height: 62, boxSizing: "border-box", bgcolor: "var(--app-surface)", border: "1px solid var(--app-border)", borderRadius: 1 }}
         >
           <ButtonBase
             onClick={() => showPollInChat(pinnedPoll.id)}
@@ -702,8 +702,8 @@ export default function ChatPanel({
           >
             <PollOutlinedIcon sx={{ fontSize: 23, color: "#22C55E", flexShrink: 0 }} />
             <Box sx={{ minWidth: 0 }}>
-              <Typography sx={{ fontSize: 14, fontWeight: 600, color: "#1E293B" }}>Bình chọn</Typography>
-              <Typography noWrap sx={{ fontSize: 13, color: "#475569", mt: 0.25 }}>{pinnedPoll.question}</Typography>
+              <Typography sx={{ fontSize: 14, fontWeight: 600, color: "var(--app-text)" }}>Bình chọn</Typography>
+              <Typography noWrap sx={{ fontSize: 13, color: "var(--app-text-secondary)", mt: 0.25 }}>{pinnedPoll.question}</Typography>
             </Box>
           </ButtonBase>
           {activePolls.length > 1 && (
@@ -714,7 +714,7 @@ export default function ChatPanel({
               onClick={event => setPollMenuAnchor(event.currentTarget)}
               aria-haspopup="menu"
               aria-expanded={Boolean(pollMenuAnchor)}
-              sx={{ textTransform: "none", flexShrink: 0, color: "#334155", borderColor: "#CBD5E1", py: 0, px: 1, fontSize: 13 }}
+              sx={{ textTransform: "none", flexShrink: 0, color: "var(--app-text-secondary)", borderColor: "#CBD5E1", py: 0, px: 1, fontSize: 13 }}
             >
               +{activePolls.length - 1} ghim
             </Button>

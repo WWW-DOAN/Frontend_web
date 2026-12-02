@@ -57,7 +57,7 @@ const LoadingWrap = styled(Box)({
 
 const LoadingText = styled(Typography)({
   fontSize: 13,
-  color: "#6B7280",
+  color: "var(--app-text-secondary)",
 });
 
 const Item = styled(Box, {
@@ -68,12 +68,12 @@ const Item = styled(Box, {
   borderRadius: 8,
   marginRight: 8,
   marginBottom: 4,
-  background: active ? "rgba(0, 90, 224, 0.08)" : "transparent",
+  background: active ? "var(--app-item-active)" : "transparent",
   transition: "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
-  borderLeft: active ? "3px solid #005ae0" : "3px solid transparent",
+  borderLeft: active ? "3px solid var(--app-accent)" : "3px solid transparent",
   paddingLeft: active ? "11px" : "14px",
   "&:hover": {
-    background: active ? "rgba(0, 90, 224, 0.12)" : "rgba(15, 23, 42, 0.04)",
+    background: active ? "var(--app-item-active)" : "var(--app-item-hover)",
   },
   "&:hover .more-btn": {
     opacity: 1,
@@ -119,7 +119,7 @@ const Name = styled(Typography, {
 })<{ unread?: boolean }>(({ unread }) => ({
   fontSize: "14px",
   fontWeight: unread ? 700 : 500,
-  color: unread ? "#0F172A" : "#334155",
+  color: unread ? "var(--app-text)" : "var(--app-text-secondary)",
   whiteSpace: "nowrap",
   overflow: "hidden",
   textOverflow: "ellipsis",
@@ -131,7 +131,7 @@ const LastMessage = styled(Typography, {
 })<{ unread?: boolean }>(({ unread }) => ({
   fontSize: "12px",
   fontWeight: unread ? 600 : 400,
-  color: unread ? "#1E293B" : "#64748B",
+  color: unread ? "var(--app-text)" : "var(--app-text-secondary)",
   marginTop: 3,
   whiteSpace: "nowrap",
   overflow: "hidden",
@@ -169,7 +169,7 @@ const Meta = styled(Box)({
 
 const TimeText = styled(Typography)({
   fontSize: "11px",
-  color: "#94A3B8",
+  color: "var(--app-text-muted)",
   whiteSpace: "nowrap",
   transition: "opacity 0.15s ease, visibility 0.15s ease",
 });
@@ -432,16 +432,16 @@ export default function ConversationList({ filterUnread = false }: ConversationL
                     </Box>
                     <Meta sx={{ minWidth: 46, justifyContent: "flex-end", height: 20 }}>
                       {(item.type === "group" || item.type === "GROUP") ? (
-                        <Group sx={{ fontSize: 14, color: "#94A3B8" }} />
+                        <Group sx={{ fontSize: 14, color: "var(--app-text-muted)" }} />
                       ) : (
-                        <Person sx={{ fontSize: 14, color: "#94A3B8" }} />
+                        <Person sx={{ fontSize: 14, color: "var(--app-text-muted)" }} />
                       )}
                       {isMuted && (
                         <VolumeOff
                           role="button"
                           tabIndex={0}
                           aria-label={isMuted ? "Bật thông báo hội thoại" : "Tắt thông báo hội thoại"}
-                          sx={{ fontSize: 13, color: "#94A3B8", cursor: "pointer", "&:hover": { opacity: 0.7 } }}
+                          sx={{ fontSize: 13, color: "var(--app-text-muted)", cursor: "pointer", "&:hover": { opacity: 0.7 } }}
                           onClick={(e) => {
                             e.stopPropagation();
                             handleToggleMute(item.id, isMuted);
@@ -478,7 +478,7 @@ export default function ConversationList({ filterUnread = false }: ConversationL
                           setSelectedConversation(item.id);
                         }}
                       >
-                        <MoreVert sx={{ fontSize: 16, color: "#64748B" }} />
+                        <MoreVert sx={{ fontSize: 16, color: "var(--app-text-secondary)" }} />
                       </IconButton>
                     </Meta>
                   </Row>
@@ -491,7 +491,7 @@ export default function ConversationList({ filterUnread = false }: ConversationL
                           return (
                             <>
                               <span style={{ color: "#EF4444", fontWeight: 600 }}>[Bản nháp] </span>
-                              <span style={{ color: "#64748B" }}>{draft}</span>
+                              <span style={{ color: "var(--app-text-secondary)" }}>{draft}</span>
                             </>
                           );
                         }
@@ -590,7 +590,7 @@ export default function ConversationList({ filterUnread = false }: ConversationL
           🔒 Thiết lập mã PIN ẩn trò chuyện
         </DialogTitle>
         <DialogContent sx={{ pt: 1 }}>
-          <Typography sx={{ fontSize: 13, color: "#64748B", mb: 2 }}>
+          <Typography sx={{ fontSize: 13, color: "var(--app-text-secondary)", mb: 2 }}>
             Nhập 4 chữ số để tạo mã PIN bảo vệ. Sau khi ẩn, bạn chỉ cần gõ đúng 4 số này vào thanh tìm kiếm để mở lại.
           </Typography>
           <TextField

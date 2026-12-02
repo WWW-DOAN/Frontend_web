@@ -86,8 +86,8 @@ interface ChatInputProps {
 }
 
 const ChatInputContainer = styled(Box)({
-  background: "#fff",
-  borderTop: "1px solid #E5E7EB",
+  background: "var(--app-surface)",
+  borderTop: "1px solid var(--app-border)",
   padding: "8px 12px 12px",
   position: "relative",
   "@media (max-width: 767px)": {
@@ -98,9 +98,9 @@ const ChatInputContainer = styled(Box)({
 const InputWrapper = styled(Box)({
   display: "flex",
   alignItems: "center",
-  background: "#F0F2F5",
+  background: "var(--app-surface-hover)",
   borderRadius: 20,
-  border: "1px solid #E5E7EB",
+  border: "1px solid var(--app-border)",
   padding: "3px 6px",
   gap: 4,
   boxSizing: "border-box",
@@ -108,7 +108,7 @@ const InputWrapper = styled(Box)({
   "&:focus-within": {
     borderColor: "#005AE0",
     boxShadow: "0 0 0 2px rgba(0, 90, 224, 0.1)",
-    background: "#FFFFFF",
+    background: "var(--app-surface)",
   },
   "@media (max-width: 767px)": {
     padding: "2px 4px",
@@ -126,7 +126,7 @@ const InputField = styled("textarea")({
   background: "transparent",
   padding: "8px 8px",
   fontSize: 14,
-  color: "#0F172A",
+  color: "var(--app-text)",
   outline: "none",
   resize: "none",
   fontFamily: "inherit",
@@ -137,7 +137,7 @@ const InputField = styled("textarea")({
   margin: 0,
   "&::-webkit-scrollbar": { display: "none" },
   "&::placeholder": {
-    color: "#94A3B8",
+    color: "var(--app-text-muted)",
     opacity: 1,
     lineHeight: "20px",
   },
@@ -147,13 +147,13 @@ const IconBtn = styled(IconButton)({
   width: 36,
   height: 36,
   minWidth: 36,
-  color: "#64748B",
+  color: "var(--app-text-secondary)",
   borderRadius: 10,
   flexShrink: 0,
   padding: "6px",
   "&:hover": {
-    background: "rgba(0, 0, 0, 0.06)",
-    color: "#005AE0",
+    background: "var(--app-surface-hover)",
+    color: "var(--app-accent)",
   },
   "@media (max-width: 767px)": {
     width: 36,
@@ -176,8 +176,8 @@ const SendBtn = styled(IconButton)({
     backgroundColor: "#005AE0",
   },
   "&:disabled": {
-    backgroundColor: "#E5E7EB",
-    color: "#94A3B8",
+    backgroundColor: "var(--app-surface-3)",
+    color: "var(--app-text-muted)",
   },
   "@media (max-width: 767px)": {
     width: 36,
@@ -879,9 +879,9 @@ export default function ChatInput({
             alignItems: "center",
             justifyContent: "center",
             gap: 0.75,
-            bgcolor: "#F3F4F6",
+            bgcolor: "var(--app-surface-3)",
             borderRadius: 2,
-            color: "#6B7280",
+            color: "var(--app-text-secondary)",
             fontSize: 13,
             fontWeight: 500,
           }}
@@ -914,11 +914,11 @@ export default function ChatInput({
             zIndex: 100,
             mb: 1,
             borderRadius: 2,
-            border: "1px solid #E5E7EB",
+            border: "1px solid var(--app-border)",
           }}
         >
-          <Box sx={{ px: 2, py: 0.8, bgcolor: "#F8FAFC", borderBottom: "1px solid #E2E8F0" }}>
-            <Typography variant="caption" sx={{ fontWeight: 600, color: "#64748B" }}>
+          <Box sx={{ px: 2, py: 0.8, bgcolor: "var(--app-surface-2)", borderBottom: "1px solid var(--app-border)" }}>
+            <Typography variant="caption" sx={{ fontWeight: 600, color: "var(--app-text-secondary)" }}>
               Nhắc tên thành viên (@)
             </Typography>
           </Box>
@@ -1045,8 +1045,8 @@ export default function ChatInput({
                   clickable
                   onClick={() => handleSelectSmartReply(reply)}
                   sx={{
-                    bgcolor: "#FFFFFF",
-                    color: "#1E293B",
+                    bgcolor: "var(--app-surface)",
+                    color: "var(--app-text)",
                     fontSize: 12,
                     fontWeight: 500,
                     border: "1px solid rgba(124, 58, 237, 0.25)",
@@ -1071,7 +1071,7 @@ export default function ChatInput({
                 <IconButton
                   size="small"
                   onClick={() => setSmartReplies([])}
-                  sx={{ p: 0.3, color: "#94A3B8", ml: "auto" }}
+                  sx={{ p: 0.3, color: "var(--app-text-muted)", ml: "auto" }}
                 >
                   <CloseRoundedIcon sx={{ fontSize: 14 }} />
                 </IconButton>
@@ -1098,7 +1098,7 @@ export default function ChatInput({
             </Box>
 
             <Tooltip title="Hủy ghi âm">
-              <IconButton onClick={cancelRecording} size="small" sx={{ color: "#64748B" }}>
+              <IconButton onClick={cancelRecording} size="small" sx={{ color: "var(--app-text-secondary)" }}>
                 <DeleteOutlineRoundedIcon />
               </IconButton>
             </Tooltip>
@@ -1108,7 +1108,7 @@ export default function ChatInput({
                 onClick={sendRecording}
                 size="small"
                 sx={{
-                  bgcolor: "#005AE0",
+                  bgcolor: "var(--app-accent)",
                   color: "#FFF",
                   "&:hover": { bgcolor: "#004BB5" },
                 }}
@@ -1284,7 +1284,7 @@ export default function ChatInput({
                   }}
                 >
                   <ListItemIcon>
-                    <PollOutlinedIcon fontSize="small" sx={{ color: "#0068FF" }} />
+                    <PollOutlinedIcon fontSize="small" sx={{ color: "var(--app-accent)" }} />
                   </ListItemIcon>
                   <ListItemText
                     primary="Tạo bình chọn"
@@ -1372,7 +1372,7 @@ export default function ChatInput({
                 }}
               >
                 <ListItemIcon>
-                  <AttachFileRoundedIcon fontSize="small" sx={{ color: "#4B5563" }} />
+                  <AttachFileRoundedIcon fontSize="small" sx={{ color: "var(--app-text-secondary)" }} />
                 </ListItemIcon>
                 <ListItemText
                   primary="Gửi tập tin"

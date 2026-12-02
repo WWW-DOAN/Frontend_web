@@ -20,8 +20,8 @@ interface PinnedListProps {
 }
 
 const Container = styled(Box)(({ theme }) => ({
-  backgroundColor: "#F7F8FA",
-  borderBottom: "1px solid #E5E7EB",
+  backgroundColor: "var(--app-surface-2)",
+  borderBottom: "1px solid var(--app-border)",
 }));
 
 const Header = styled(Box)({
@@ -29,7 +29,7 @@ const Header = styled(Box)({
   alignItems: "center",
   justifyContent: "space-between",
   padding: "8px 12px",
-  borderBottom: "1px solid #E5E7EB",
+  borderBottom: "1px solid var(--app-border)",
 });
 
 const HeaderLeft = styled(Box)({
@@ -41,15 +41,15 @@ const HeaderLeft = styled(Box)({
 const HeaderTitle = styled(Typography)({
   fontSize: 13,
   fontWeight: 600,
-  color: "#111827",
+  color: "var(--app-text)",
 });
 
 const CollapseButton = styled(IconButton)({
   padding: 4,
-  color: "#6B7280",
+  color: "var(--app-text-secondary)",
   "&:hover": {
-    color: "#111827",
-    backgroundColor: "#E5E7EB",
+    color: "var(--app-text)",
+    backgroundColor: "var(--app-surface-3)",
   },
 });
 

@@ -19,11 +19,11 @@ const FunctionItem = styled(ListItemButton)({
   margin: "4px 8px",
   minHeight: 44,
   "&:hover": {
-    backgroundColor: "#F7F7F8",
+    backgroundColor: "var(--app-surface-2)",
   },
   "&.active": {
-    backgroundColor: "#E3F2FD",
-    color: "#0068FF",
+    backgroundColor: "var(--app-item-active)",
+    color: "var(--app-accent)",
   },
   "& .MuiListItemIcon-root": {
     color: "inherit",
@@ -78,7 +78,7 @@ const ContactFunctionList: React.FC<ContactFunctionListProps> = ({ value, onChan
     <Box
       sx={{
         width: "100%",
-        background: "#FFFFFF",
+        background: "var(--app-surface)",
         height: "100%",
         overflowY: "auto",
       }}

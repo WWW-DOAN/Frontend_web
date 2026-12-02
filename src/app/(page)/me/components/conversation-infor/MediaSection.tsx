@@ -19,7 +19,7 @@ const EmptyHint = styled(Typography)({
   textAlign: "center",
   fontSize: 14,
   lineHeight: 1.6,
-  color: "#64748B",
+  color: "var(--app-text-secondary)",
 });
 
 const MediaGrid = styled(Box)({
@@ -34,8 +34,8 @@ const MediaItem = styled(Box)({
   aspectRatio: "1 / 1",
   borderRadius: 6,
   overflow: "hidden",
-  background: "#E5E7EB",
-  border: "1px solid #E5E7EB",
+  background: "var(--app-surface-3)",
+  border: "1px solid var(--app-border)",
 });
 
 const MediaImage = styled("img")({
@@ -86,14 +86,14 @@ const MediaFallback = styled(Box)({
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
-  color: "#64748B",
+  color: "var(--app-text-secondary)",
 });
 
 const ViewAllButton = styled(Button)({
   margin: "0 20px 20px",
   height: 44,
   borderRadius: 8,
-  background: "#EEF2F7",
+  background: "var(--app-surface-3)",
   color: "#0F2F6B",
   fontSize: 16,
   fontWeight: 700,
@@ -101,7 +101,7 @@ const ViewAllButton = styled(Button)({
   boxShadow: "none",
 
   "&:hover": {
-    background: "#E4EAF3",
+    background: "var(--app-surface-3)",
     boxShadow: "none",
   },
 });

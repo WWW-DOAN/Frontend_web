@@ -134,7 +134,7 @@ export default function CreatePollModal({
           justifyContent: "space-between",
           fontWeight: 600,
           fontSize: 18,
-          borderBottom: "1px solid #E5E7EB",
+          borderBottom: "1px solid var(--app-border)",
           py: 1.5,
           px: 2.5,
         }}
@@ -158,7 +158,7 @@ export default function CreatePollModal({
               : `Mỗi nhóm được mở tối đa 5 cuộc bình chọn (${openPollCount}/5 đang mở).`}
           </Alert>
           <Box>
-            <Typography sx={{ fontSize: 13, fontWeight: 600, mb: 0.5, color: "#374151" }}>
+            <Typography sx={{ fontSize: 13, fontWeight: 600, mb: 0.5, color: "var(--app-text-secondary)" }}>
               Câu hỏi bình chọn *
             </Typography>
             <TextField
@@ -173,7 +173,7 @@ export default function CreatePollModal({
           </Box>
 
           <Box>
-            <Typography sx={{ fontSize: 13, fontWeight: 600, mb: 0.5, color: "#374151" }}>
+            <Typography sx={{ fontSize: 13, fontWeight: 600, mb: 0.5, color: "var(--app-text-secondary)" }}>
               Các phương án lựa chọn *
             </Typography>
             <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
@@ -215,7 +215,7 @@ export default function CreatePollModal({
           </Box>
 
           <Box sx={{ borderTop: "1px solid #F3F4F6", pt: 1.5, display: "flex", flexDirection: "column", gap: 0.5 }}>
-            <Typography sx={{ fontSize: 13, fontWeight: 600, mb: 0.5, color: "#374151" }}>
+            <Typography sx={{ fontSize: 13, fontWeight: 600, mb: 0.5, color: "var(--app-text-secondary)" }}>
               Cài đặt bình chọn
             </Typography>
             <FormControlLabel
@@ -255,7 +255,7 @@ export default function CreatePollModal({
         </Box>
       </DialogContent>
 
-      <DialogActions sx={{ px: 2.5, py: 1.5, borderTop: "1px solid #E5E7EB" }}>
+      <DialogActions sx={{ px: 2.5, py: 1.5, borderTop: "1px solid var(--app-border)" }}>
         <Button onClick={handleClose} disabled={submitting} sx={{ textTransform: "none" }}>
           Hủy
         </Button>

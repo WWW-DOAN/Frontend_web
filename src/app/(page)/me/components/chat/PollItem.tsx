@@ -40,8 +40,8 @@ import PollVotersDialog from "./PollVotersDialog";
 const Root = styled(Box, {
   shouldForwardProp: (prop) => prop !== "compact",
 })<{ compact?: boolean }>(({ compact }) => ({
-  backgroundColor: "#FFFFFF",
-  border: "1px solid #E5E7EB",
+  backgroundColor: "var(--app-surface)",
+  border: "1px solid var(--app-border)",
   borderRadius: compact ? "8px" : "12px",
   padding: compact ? "10px" : "16px",
   margin: compact ? "4px 0" : "8px 0",
@@ -65,7 +65,7 @@ const Question = styled(Typography, {
 })<{ compact?: boolean }>(({ compact }) => ({
   fontSize: compact ? "15px" : "18px",
   fontWeight: 600,
-  color: "#111827",
+  color: "var(--app-text)",
   marginBottom: "4px",
   wordBreak: "break-word",
 }));
@@ -89,12 +89,12 @@ const OptionItem = styled(ButtonBase, {
   justifyContent: "flex-start",
   textAlign: "left",
   borderRadius: "4px",
-  backgroundColor: "#EBECF0",
+  backgroundColor: "var(--app-item-hover)",
   overflow: "hidden",
   cursor: "pointer",
   transition: "background-color 0.2s ease",
   "&:hover": {
-    backgroundColor: "#E2E5EB",
+    backgroundColor: "var(--app-surface-3)",
   },
   "&.Mui-focusVisible": { outline: "2px solid #0068FF", outlineOffset: 2 },
 }));
@@ -127,7 +127,7 @@ const OptionLabel = styled(Typography, {
 })<{ compact?: boolean }>(({ compact }) => ({
   fontSize: compact ? "13px" : "15px",
   fontWeight: 400,
-  color: "#111827",
+  color: "var(--app-text)",
   wordBreak: "break-word",
 }));
 
@@ -287,7 +287,7 @@ export default function PollItem({
       <Header compact={compact}>
         <Box sx={{ minWidth: 0 }}>
           <Question compact={compact}>{poll.question}</Question>
-          <Typography sx={{ fontSize: compact ? 12 : 14, color: "#64748B", lineHeight: 1.5 }}>
+          <Typography sx={{ fontSize: compact ? 12 : 14, color: "var(--app-text-secondary)", lineHeight: 1.5 }}>
             {poll.allowMultiple ? "Chọn nhiều phương án" : "Chọn một phương án"}
             {poll.isAnonymous && " · Ẩn danh"}
             {!canVote && (isExpired ? " · Đã hết hạn" : " · Đã kết thúc")}
@@ -345,7 +345,7 @@ export default function PollItem({
       <Button
         onClick={() => setVotersDialog({})}
         endIcon={<ArrowRight />}
-        sx={{ color: "#0068FF", textTransform: "none", p: 0, mb: 1.5, minWidth: 0, fontSize: compact ? 13 : 14 }}
+        sx={{ color: "var(--app-accent)", textTransform: "none", p: 0, mb: 1.5, minWidth: 0, fontSize: compact ? 13 : 14 }}
       >
         {totalVoters} người bình chọn
       </Button>
@@ -365,13 +365,13 @@ export default function PollItem({
                 <ProgressBar percentage={percentage} />
                 <OptionContent>
                   <OptionLabel compact={compact}>{option.label}</OptionLabel>
-                  {isUserVoted && <CheckCircleRounded sx={{ fontSize: 18, color: "#0068FF", flexShrink: 0 }} />}
+                  {isUserVoted && <CheckCircleRounded sx={{ fontSize: 18, color: "var(--app-accent)", flexShrink: 0 }} />}
                 </OptionContent>
               </OptionItem>
               <ButtonBase
                 onClick={() => setVotersDialog({ optionId: option.id })}
                 aria-label={`${option.label}: ${option.votes} bình chọn`}
-                sx={{ minWidth: 28, flexShrink: 0, borderRadius: 1, color: "#334155", fontSize: 14 }}
+                sx={{ minWidth: 28, flexShrink: 0, borderRadius: 1, color: "var(--app-text-secondary)", fontSize: 14 }}
               >
                 {option.votes}
               </ButtonBase>
@@ -387,7 +387,7 @@ export default function PollItem({
               variant="outlined"
               fullWidth
               onClick={openVoteDialog}
-              sx={{ color: "#0068FF", borderColor: "#0068FF", textTransform: "none", fontSize: compact ? 14 : 16, fontWeight: 600, py: 0.5, borderRadius: 1 }}
+              sx={{ color: "var(--app-accent)", borderColor: "#0068FF", textTransform: "none", fontSize: compact ? 14 : 16, fontWeight: 600, py: 0.5, borderRadius: 1 }}
             >
               {hasVoted ? "Đổi bình chọn" : "Bình chọn"}
             </Button>
@@ -424,7 +424,7 @@ export default function PollItem({
         <DialogTitle id={`vote-title-${poll.id}`}>Bình chọn</DialogTitle>
         <DialogContent>
           <Typography sx={{ fontWeight: 600, mb: 0.5, overflowWrap: "anywhere" }}>{poll.question}</Typography>
-          <Typography sx={{ color: "#64748B", fontSize: 13, mb: 2 }}>
+          <Typography sx={{ color: "var(--app-text-secondary)", fontSize: 13, mb: 2 }}>
             {poll.allowMultiple ? "Bạn có thể chọn nhiều phương án" : "Bạn chỉ được chọn một phương án"}
           </Typography>
           <Box role={poll.allowMultiple ? "group" : "radiogroup"} aria-label={poll.question} sx={{ display: "flex", flexDirection: "column", gap: 1 }}>

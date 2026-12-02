@@ -78,9 +78,9 @@ const ConversationColumn = styled(Box)(() => ({
   height: "100dvh",
   display: "flex",
   flexDirection: "column",
-  borderRight: "1px solid #E5E7EB",
+  borderRight: "1px solid var(--app-border)",
   flexShrink: 0,
-  backgroundColor: "#fff",
+  backgroundColor: "var(--app-surface)",
 }));
 
 const ChatColumn = styled(Box)(() => ({
@@ -104,12 +104,12 @@ const Panel = styled(Box)(() => ({
 
 const WelcomeWrap = styled(Box)(() => ({
   padding: 16,
-  color: "#6B7280",
+  color: "var(--app-text-secondary)",
   height: "100%",
 }));
 
 export const ChatTabsWrapper = styled(Box)(() => ({
-  borderBottom: "1px solid #E5E7EB",
+  borderBottom: "1px solid var(--app-border)",
   padding: "0 16px",
   display: "flex",
   justifyContent: "space-between",
@@ -146,7 +146,7 @@ export const TabStyled = styled(Tab)(() => ({
 
   "&:hover": {
     backgroundColor: "transparent",
-    color: "#005AE0",
+    color: "var(--app-accent)",
   },
   "&.Mui-focusVisible": {
     backgroundColor: "transparent",
@@ -155,7 +155,7 @@ export const TabStyled = styled(Tab)(() => ({
     display: "none",
   },
   "&.Mui-selected": {
-    color: "#005AE0",
+    color: "var(--app-accent)",
   },
 }));
 
@@ -178,11 +178,11 @@ const CategoryFilterButton = styled(Button)(({ theme }) => ({
   color: theme.palette.text.primary,
 
   "&:hover": {
-    backgroundColor: "#EBECF0",
+    backgroundColor: "var(--app-item-hover)",
   },
   "&.active": {
-    backgroundColor: "#E5F1FF",
-    color: "#005ae0",
+    backgroundColor: "var(--app-item-active)",
+    color: "var(--app-accent)",
   },
 }));
 
@@ -199,7 +199,7 @@ export const StyledMoreIcon = styled(MoreHorizIcon)(() => ({
   transition: "background-color 0.2s ease",
 
   "&:hover": {
-    backgroundColor: "#EBECF0",
+    backgroundColor: "var(--app-item-hover)",
   },
 }));
 
@@ -207,7 +207,7 @@ const CancelIconStyled = styled(CancelIcon)(() => ({
   "&&": {
     fontSize: 16,
   },
-  color: "#005AE0",
+  color: "var(--app-accent)",
 }));
 
 const MobileLayout = styled(Box)({
@@ -478,7 +478,7 @@ const Me = () => {
                         <DropdownWrapper>
                           <CategoryFilterButton
                             className={selectedCategories.length > 0 ? "active" : ""}
-                            sx={isSelectedCategory ? { backgroundColor: "#E5F1FF", color: "#005AE0" } : null}
+                            sx={isSelectedCategory ? { backgroundColor: "var(--app-item-active)", color: "var(--app-accent)" } : null}
                             endIcon={
                               selectedCategories.length > 0 ? (
                                 <CancelIconStyled
@@ -620,7 +620,7 @@ const Me = () => {
             ) : selectedIcon === "saved" ? (
               <SavedMessagesPanel onOpenConversation={handleOpenSavedConversation} />
             ) : selectedIcon === "business" ? (
-              <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", color: "#6B7280", fontSize: 16 }}>
+              <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", color: "var(--app-text-secondary)", fontSize: 16 }}>
                 {t("ME.BUSINESS_DEVELOPING")}
               </Box>
             ) : null}
@@ -697,7 +697,7 @@ const Me = () => {
                         <DropdownWrapper>
                           <CategoryFilterButton
                             className={selectedCategories.length > 0 ? "active" : ""}
-                            sx={isSelectedCategory ? { backgroundColor: "#E5F1FF", color: "#005AE0" } : null}
+                            sx={isSelectedCategory ? { backgroundColor: "var(--app-item-active)", color: "var(--app-accent)" } : null}
                             endIcon={
                               selectedCategories.length > 0 ? (
                                 <CancelIconStyled onClick={(e) => { e.stopPropagation(); setSelectedCategories([]); }} />
@@ -758,7 +758,7 @@ const Me = () => {
           <SavedMessagesPanel onOpenConversation={handleOpenSavedConversation} />
         )}
         {!isChatSelected && selectedIcon === "business" && (
-          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", color: "#6B7280", fontSize: 16 }}>
+          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", color: "var(--app-text-secondary)", fontSize: 16 }}>
             {t("ME.BUSINESS_DEVELOPING")}
           </Box>
         )}
@@ -780,8 +780,8 @@ const Me = () => {
               sx={{
                 minWidth: 0,
                 py: 0.5,
-                color: selectedIcon === item.key ? "#005AE0" : "rgba(0,0,0,0.6)",
-                "&.Mui-selected": { color: "#005AE0" },
+                color: selectedIcon === item.key ? "var(--app-accent)" : "var(--app-text-secondary)",
+                "&.Mui-selected": { color: "var(--app-accent)" },
               }}
             />
           ))}

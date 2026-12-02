@@ -34,7 +34,7 @@ const Root = styled(Box)({
   minWidth: 0,
   display: "flex",
   flexDirection: "column",
-  backgroundColor: "#F7F9FB",
+  backgroundColor: "var(--app-surface-2)",
 });
 
 const Header = styled(Box)({
@@ -43,8 +43,8 @@ const Header = styled(Box)({
   alignItems: "center",
   gap: 12,
   padding: "16px 24px",
-  backgroundColor: "#FFFFFF",
-  borderBottom: "1px solid #E5E7EB",
+  backgroundColor: "var(--app-surface)",
+  borderBottom: "1px solid var(--app-border)",
 });
 
 const ListWrap = styled(Box)({
@@ -66,8 +66,8 @@ const SavedRow = styled(Box)({
   gap: 12,
   padding: "12px 14px",
   marginBottom: 8,
-  backgroundColor: "#FFFFFF",
-  border: "1px solid #E5E7EB",
+  backgroundColor: "var(--app-surface)",
+  border: "1px solid var(--app-border)",
   borderRadius: 12,
   cursor: "pointer",
   transition: "border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease",
@@ -88,7 +88,7 @@ const EmptyState = styled(Box)({
   alignItems: "center",
   justifyContent: "center",
   gap: 12,
-  color: "#6B7280",
+  color: "var(--app-text-secondary)",
   textAlign: "center",
   padding: 32,
 });
@@ -216,8 +216,8 @@ export default function SavedMessagesPanel({ onOpenConversation }: SavedMessages
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            backgroundColor: "#E5F1FF",
-            color: "#005AE0",
+            backgroundColor: "var(--app-item-active)",
+            color: "var(--app-accent)",
             flexShrink: 0,
           }}
         >
@@ -225,10 +225,10 @@ export default function SavedMessagesPanel({ onOpenConversation }: SavedMessages
         </Box>
 
         <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography sx={{ fontSize: 18, fontWeight: 700, color: "#1E293B" }}>
+          <Typography sx={{ fontSize: 18, fontWeight: 700, color: "var(--app-text)" }}>
             Tin nhắn đã lưu
           </Typography>
-          <Typography sx={{ fontSize: 13, color: "#64748B", mt: 0.25 }}>
+          <Typography sx={{ fontSize: 13, color: "var(--app-text-secondary)", mt: 0.25 }}>
             {total > 0 ? `${total} tin nhắn được lưu riêng cho bạn` : "Những tin nhắn bạn muốn xem lại sau"}
           </Typography>
         </Box>
@@ -240,7 +240,7 @@ export default function SavedMessagesPanel({ onOpenConversation }: SavedMessages
               aria-label="Làm mới danh sách tin nhắn đã lưu"
               disabled={loading}
               onClick={() => void load()}
-              sx={{ color: "#475569" }}
+              sx={{ color: "var(--app-text-secondary)" }}
             >
               <RefreshIcon fontSize="small" />
             </IconButton>
@@ -252,7 +252,7 @@ export default function SavedMessagesPanel({ onOpenConversation }: SavedMessages
         {loading ? (
           <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", height: "60%", gap: 1.5 }}>
             <CircularProgress size={24} />
-            <Typography sx={{ fontSize: 14, color: "#64748B" }}>Đang tải tin nhắn đã lưu...</Typography>
+            <Typography sx={{ fontSize: 14, color: "var(--app-text-secondary)" }}>Đang tải tin nhắn đã lưu...</Typography>
           </Box>
         ) : error ? (
           <EmptyState>
@@ -271,13 +271,13 @@ export default function SavedMessagesPanel({ onOpenConversation }: SavedMessages
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                backgroundColor: "#E5F1FF",
-                color: "#005AE0",
+                backgroundColor: "var(--app-item-active)",
+                color: "var(--app-accent)",
               }}
             >
               <BookmarkBorderIcon sx={{ fontSize: 38 }} />
             </Box>
-            <Typography sx={{ fontSize: 16, fontWeight: 600, color: "#334155" }}>
+            <Typography sx={{ fontSize: 16, fontWeight: 600, color: "var(--app-text-secondary)" }}>
               Chưa có tin nhắn nào được lưu
             </Typography>
             <Typography sx={{ fontSize: 13.5, maxWidth: 360, lineHeight: 1.6 }}>
@@ -313,7 +313,7 @@ export default function SavedMessagesPanel({ onOpenConversation }: SavedMessages
                       width: 44,
                       height: 44,
                       flexShrink: 0,
-                      bgcolor: "#0068FF",
+                      bgcolor: "var(--app-accent)",
                       fontSize: 17,
                       fontWeight: 600,
                     }}
@@ -325,7 +325,7 @@ export default function SavedMessagesPanel({ onOpenConversation }: SavedMessages
                     <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, minWidth: 0 }}>
                       <Typography
                         noWrap
-                        sx={{ fontSize: 14.5, fontWeight: 700, color: "#1E293B", minWidth: 0 }}
+                        sx={{ fontSize: 14.5, fontWeight: 700, color: "var(--app-text)", minWidth: 0 }}
                       >
                         {title}
                       </Typography>
@@ -338,7 +338,7 @@ export default function SavedMessagesPanel({ onOpenConversation }: SavedMessages
                             px: 0.6,
                             py: 0.1,
                             borderRadius: "4px",
-                            backgroundColor: "#EEF2FF",
+                            backgroundColor: "var(--app-item-active)",
                             color: "#4F46E5",
                             flexShrink: 0,
                           }}
@@ -346,18 +346,18 @@ export default function SavedMessagesPanel({ onOpenConversation }: SavedMessages
                           NHÓM
                         </Box>
                       )}
-                      <Typography sx={{ fontSize: 11.5, color: "#94A3B8", ml: "auto", flexShrink: 0 }}>
+                      <Typography sx={{ fontSize: 11.5, color: "var(--app-text-muted)", ml: "auto", flexShrink: 0 }}>
                         {timeAgo(item.savedAt)}
                       </Typography>
                     </Box>
 
                     <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, mt: 0.5 }}>
-                      <ChatBubbleOutlineIcon sx={{ fontSize: 14, color: "#94A3B8", flexShrink: 0 }} />
-                      <Typography sx={{ fontSize: 12.5, color: "#64748B", flexShrink: 0 }}>
+                      <ChatBubbleOutlineIcon sx={{ fontSize: 14, color: "var(--app-text-muted)", flexShrink: 0 }} />
+                      <Typography sx={{ fontSize: 12.5, color: "var(--app-text-secondary)", flexShrink: 0 }}>
                         {sender}
                       </Typography>
                       {!unavailable && item.message?.attachments?.length ? (
-                        <Box sx={{ display: "flex", alignItems: "center", color: "#94A3B8", ml: 0.5 }}>
+                        <Box sx={{ display: "flex", alignItems: "center", color: "var(--app-text-muted)", ml: 0.5 }}>
                           <AttachmentIcon item={item} />
                         </Box>
                       ) : null}
@@ -368,7 +368,7 @@ export default function SavedMessagesPanel({ onOpenConversation }: SavedMessages
                         mt: 0.4,
                         fontSize: 13.5,
                         lineHeight: 1.5,
-                        color: unavailable || item.message?.isDeleted ? "#94A3B8" : "#334155",
+                        color: unavailable || item.message?.isDeleted ? "var(--app-text-muted)" : "var(--app-text-secondary)",
                         fontStyle: unavailable || item.message?.isDeleted ? "italic" : "normal",
                         overflow: "hidden",
                         display: "-webkit-box",
@@ -392,7 +392,7 @@ export default function SavedMessagesPanel({ onOpenConversation }: SavedMessages
                           void handleUnsave(item);
                         }}
                         sx={{
-                          color: "#94A3B8",
+                          color: "var(--app-text-muted)",
                           flexShrink: 0,
                           "&:hover": { color: "#DC2626", backgroundColor: "#FEF2F2" },
                         }}

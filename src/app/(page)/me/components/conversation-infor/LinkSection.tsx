@@ -17,7 +17,7 @@ const EmptyHint = styled(Typography)({
   textAlign: "center",
   fontSize: 14,
   lineHeight: 1.6,
-  color: "#64748B",
+  color: "var(--app-text-secondary)",
 });
 
 const ItemList = styled(Box)({
@@ -38,7 +38,7 @@ const ItemContent = styled(Box)({
 
 const StyledLink = styled("a")({
   fontSize: 14,
-  color: "#0068FF",
+  color: "var(--app-accent)",
   textDecoration: "none",
   wordBreak: "break-word",
   fontFamily: "inherit",
@@ -53,7 +53,7 @@ const ViewMoreButton = styled(Box)({
   alignItems: "center",
   padding: "4px 0 12px",
   cursor: "pointer",
-  color: "#0068FF",
+  color: "var(--app-accent)",
   fontSize: 13,
   fontWeight: 600,
   transition: "all 0.2s ease",
@@ -74,7 +74,7 @@ export default function LinkSection({ items, onViewAll }: LinkSectionProps) {
         <ItemList>
           {visibleItems.map((link) => (
             <ItemRow key={link}>
-              <LinkRoundedIcon sx={{ color: "#0068FF" }} />
+              <LinkRoundedIcon sx={{ color: "var(--app-accent)" }} />
               <ItemContent>
                 <StyledLink href={link} target="_blank" rel="noopener noreferrer">
                   {link}

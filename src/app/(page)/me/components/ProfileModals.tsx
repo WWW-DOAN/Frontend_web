@@ -84,7 +84,7 @@ const AvatarEditBadge = styled(Box)({
   width: 28,
   height: 28,
   borderRadius: "50%",
-  backgroundColor: "#fff",
+  backgroundColor: "var(--app-surface)",
   display: "flex",
   alignItems: "center",
   justifyContent: "center",

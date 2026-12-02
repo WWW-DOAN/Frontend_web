@@ -18,7 +18,7 @@ interface ComposerActionPreviewProps {
 
 const ActionPreviewWrap = styled(Box)({
   padding: "8px 12px",
-  background: "#F0F4FF",
+  background: "var(--app-surface-2)",
   borderLeft: "3px solid #0068FF",
   display: "flex",
   alignItems: "center",
@@ -37,12 +37,12 @@ const ActionPreviewTitle = styled(Box)({
   fontSize: 11,
   fontWeight: 600,
   marginBottom: 4,
-  color: "#0068FF",
+  color: "var(--app-accent)",
 });
 
 const ActionPreviewText = styled(Box)({
   fontSize: 13,
-  color: "#4B5563",
+  color: "var(--app-text-secondary)",
   whiteSpace: "nowrap",
   overflow: "hidden",
   textOverflow: "ellipsis",
@@ -74,7 +74,7 @@ const ReplyPreviewFileWrap = styled(Box)({
 
 const ReplyPreviewFileName = styled(Box)({
   fontSize: 12,
-  color: "#4B5563",
+  color: "var(--app-text-secondary)",
   whiteSpace: "nowrap",
   overflow: "hidden",
   textOverflow: "ellipsis",
@@ -145,7 +145,7 @@ export default function ComposerActionPreview({
 
           {!imageAttachment && !videoAttachment && fileAttachments.length > 0 && (
             <ReplyPreviewFileWrap>
-              <InsertDriveFileOutlinedIcon sx={{ fontSize: 20, color: "#64748B" }} />
+              <InsertDriveFileOutlinedIcon sx={{ fontSize: 20, color: "var(--app-text-secondary)" }} />
               <ReplyPreviewFileName>
                 {fileCount === 1 ? fileAttachments[0].name : `${fileCount} file`}
               </ReplyPreviewFileName>
@@ -153,7 +153,7 @@ export default function ComposerActionPreview({
           )}
         </ActionPreviewLeft>
 
-        <IconButton size="small" onClick={onCancelReply} sx={{ color: "#64748B" }}>
+        <IconButton size="small" onClick={onCancelReply} sx={{ color: "var(--app-text-secondary)" }}>
           <CloseIcon fontSize="small" />
         </IconButton>
       </ActionPreviewWrap>

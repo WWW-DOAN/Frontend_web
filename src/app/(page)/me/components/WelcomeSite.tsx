@@ -25,7 +25,7 @@ interface WelcomeSiteProps {
 const Root = styled(Box)({
     width: "100%",
     height: "100%",
-    background: "#fff",
+    background: "var(--app-surface)",
     display: "flex",
     flexDirection: "column",
     alignItems: "center",
@@ -41,13 +41,13 @@ const Header = styled(Box)({
 const Title = styled(Typography)({
     fontSize: 22,
     fontWeight: 500,
-    color: "#111",
+    color: "var(--app-text)",
 });
 
 const Subtitle = styled(Typography)({
     fontSize: 14,
     marginTop: 16,
-    color: "#111",
+    color: "var(--app-text)",
 });
 
 const SliderWrap = styled(Box)({
@@ -149,11 +149,11 @@ const Content = styled(Box)({
 
 const SlideTitle = styled(Typography)({
     fontSize: 18,
-    color: "#005AE0",
+    color: "var(--app-accent)",
 });
 
 const SlideDescription = styled(Typography)({
-    color: "#212121",
+    color: "var(--app-text)",
     overflow: "hidden",
     fontSize: 14,
 });

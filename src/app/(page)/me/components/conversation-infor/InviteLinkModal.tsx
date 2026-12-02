@@ -216,7 +216,7 @@ export default function InviteLinkModal({
                     px: 1,
                     py: 0.5,
                     borderRadius: 1,
-                    backgroundColor: "#F3F4F6",
+                    backgroundColor: "var(--app-surface-3)",
                     letterSpacing: "0.1em",
                   }}
                 >

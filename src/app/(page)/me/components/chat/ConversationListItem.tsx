@@ -34,10 +34,10 @@ const Item = styled(Box, {
   cursor: "pointer",
   borderRadius: "8px",
   marginBottom: 2,
-  background: active ? "#eaf3ff" : "#fff",
+  background: active ? "var(--app-item-active)" : "var(--app-surface)",
   transition: "background 0.2s ease",
   "&:hover": {
-    background: active ? "#eaf3ff" : "#f4f6f8",
+    background: active ? "var(--app-item-active)" : "var(--app-item-hover)",
   },
 }));
 
@@ -85,7 +85,7 @@ const Name = styled(Typography, {
 })<{ isGroup?: boolean }>(({ isGroup }: { isGroup?: boolean }) => ({
   fontSize: 14,
   fontWeight: isGroup ? 500 : 600,
-  color: "#252a31",
+  color: "var(--app-text)",
   whiteSpace: "nowrap",
   overflow: "hidden",
   textOverflow: "ellipsis",
@@ -94,7 +94,7 @@ const Name = styled(Typography, {
 
 const LastMessage = styled(Typography)({
   fontSize: 12,
-  color: "#737e8a",
+  color: "var(--app-text-secondary)",
   marginTop: 4,
   whiteSpace: "nowrap",
   overflow: "hidden",
@@ -248,7 +248,7 @@ function ConversationListItem({
           <Stack direction="row" alignItems="center" spacing={0.5}>
             {item.isPinned && (
               <PushPinOutlinedIcon
-                sx={{ fontSize: 14, color: "#6B7280", rotate: "45deg" }}
+                sx={{ fontSize: 14, color: "var(--app-text-secondary)", rotate: "45deg" }}
               />
             )}
             {!!item.unreadCount && (

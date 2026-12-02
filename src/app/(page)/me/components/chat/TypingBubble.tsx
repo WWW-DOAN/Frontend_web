@@ -69,7 +69,7 @@ const Bubble = styled(Box)<{ isBot?: boolean }>(({ isBot }) => ({
   alignItems: "center",
   gap: 10,
   backgroundColor: isBot ? "#FAF5FF" : "#FFFFFF",
-  border: isBot ? "1px solid #E9D5FF" : "1px solid #E5E7EB",
+  border: isBot ? "1px solid #E9D5FF" : "1px solid var(--app-border)",
   borderRadius: "18px 18px 18px 4px",
   padding: "9px 14px",
   boxShadow: "0 1px 2px rgba(0,0,0,0.06)",

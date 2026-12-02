@@ -30,7 +30,7 @@ const ReplyBox = styled(Box, {
 
 const ReplyText = styled(Typography)({
   fontSize: 12,
-  color: "#4B5563",
+  color: "var(--app-text-secondary)",
   whiteSpace: "pre-wrap",
   wordBreak: "break-word",
   lineHeight: 1.4,

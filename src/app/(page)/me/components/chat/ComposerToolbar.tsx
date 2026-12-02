@@ -26,7 +26,7 @@ const ToolbarRow = styled(Box)({
   alignItems: "center",
   gap: 8,
   padding: "0 8px",
-  borderBottom: "1px solid #F1F5F9",
+  borderBottom: "1px solid var(--app-border)",
 });
 
 const StyledIconButton = styled(IconButton)({
@@ -34,10 +34,10 @@ const StyledIconButton = styled(IconButton)({
   minWidth: 36,
   height: 36,
   borderRadius: 10,
-  color: "#64748B",
+  color: "var(--app-text-secondary)",
   flexShrink: 0,
   "&:hover": {
-    background: "#F1F5F9",
+    background: "var(--app-surface-hover)",
   },
 });
 

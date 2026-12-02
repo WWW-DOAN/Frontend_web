@@ -37,7 +37,7 @@ import type { Area } from "react-easy-crop";
 import UserProfileDialog from "@/src/shared/component/UserProfileDialog";
 
 const Card = styled(Box)({
-  background: "#fff",
+  background: "var(--app-surface)",
   marginBottom: 8,
 });
 
@@ -97,10 +97,10 @@ const EditCircleButton = styled(IconButton)({
   width: 32,
   height: 32,
   flexShrink: 0,
-  background: "#EEF2F7",
-  color: "#334155",
+  background: "var(--app-surface-3)",
+  color: "var(--app-text-secondary)",
   "&:hover": {
-    background: "#E2E8F0",
+    background: "var(--app-surface-3)",
   },
 });
 
@@ -124,17 +124,17 @@ const ActionIcon = styled(IconButton)({
   width: 40,
   height: 40,
   borderRadius: 10,
-  background: "#EEF2F7",
-  color: "#0F172A",
+  background: "var(--app-surface-3)",
+  color: "var(--app-text)",
   "&:hover": {
-    background: "#E5F1FF",
-    color: "#005AE0",
+    background: "var(--app-item-active)",
+    color: "var(--app-accent)",
   },
 });
 
 const ActionText = styled(Typography)({
   fontSize: 12,
-  color: "#0F172A",
+  color: "var(--app-text)",
   lineHeight: 1.3,
 });
 
@@ -164,7 +164,7 @@ const DialogActionsStyled = styled(DialogActions)({
 const CancelButton = styled(Button)({
   height: 40,
   borderRadius: 8,
-  background: "#F7F7F8",
+  background: "var(--app-surface-2)",
   color: "#000000",
   fontSize: 14,
   fontWeight: 500,
@@ -172,7 +172,7 @@ const CancelButton = styled(Button)({
   boxShadow: "none",
   padding: "0 16px",
   "&:hover": {
-    background: "#F1F2F4",
+    background: "var(--app-surface-3)",
     boxShadow: "none",
   },
 });
@@ -191,8 +191,8 @@ const SaveButton = styled(Button)({
     background: "#005AE0",
   },
   "&:disabled": {
-    background: "#E5E7EB",
-    color: "#94A3B8",
+    background: "var(--app-surface-3)",
+    color: "var(--app-text-muted)",
   },
 });
 
@@ -493,17 +493,17 @@ export default function ProfileCard({ onAddMember }: ProfileCardProps) {
             sx={{
               width: 32,
               height: 32,
-              background: "#F3F5F7",
+              background: "var(--app-surface-3)",
 
               "&:hover": {
-                background: "#E8ECF1",
+                background: "var(--app-surface-3)",
               },
             }}
           >
             <CloseRoundedIcon
               sx={{
                 fontSize: 18,
-                color: "#5B6575",
+                color: "var(--app-text-secondary)",
               }}
             />
           </IconButton>
@@ -526,7 +526,7 @@ export default function ProfileCard({ onAddMember }: ProfileCardProps) {
               sx={{
                 fontSize: 13,
                 fontWeight: 600,
-                color: "#5B6575",
+                color: "var(--app-text-secondary)",
               }}
             >
               {t("CONVO.GROUP_NAME")}
@@ -550,7 +550,7 @@ export default function ProfileCard({ onAddMember }: ProfileCardProps) {
                 "& .MuiOutlinedInput-root": {
                   height: 46,
                   borderRadius: 12,
-                  background: "#F7F9FC",
+                  background: "var(--app-surface-2)",
                   fontSize: 14,
 
                   "& fieldset": {
@@ -572,7 +572,7 @@ export default function ProfileCard({ onAddMember }: ProfileCardProps) {
                 },
 
                 "& input::placeholder": {
-                  color: "#94A3B8",
+                  color: "var(--app-text-muted)",
                   opacity: 1,
                 },
               }}
@@ -581,7 +581,7 @@ export default function ProfileCard({ onAddMember }: ProfileCardProps) {
             <Typography
               sx={{
                 fontSize: 12,
-                color: "#94A3B8",
+                color: "var(--app-text-muted)",
                 lineHeight: 1.5,
               }}
             >
@@ -604,14 +604,14 @@ export default function ProfileCard({ onAddMember }: ProfileCardProps) {
             sx={{
               height: 42,
               borderRadius: 12,
-              background: "#F3F5F7",
+              background: "var(--app-surface-3)",
               color: "#081B3A",
               fontSize: 14,
               fontWeight: 700,
               textTransform: "none",
 
               "&:hover": {
-                background: "#E8ECF1",
+                background: "var(--app-surface-3)",
               },
             }}
           >
@@ -638,8 +638,8 @@ export default function ProfileCard({ onAddMember }: ProfileCardProps) {
               },
 
               "&.Mui-disabled": {
-                background: "#DCE3EB",
-                color: "#94A3B8",
+                background: "var(--app-surface-3)",
+                color: "var(--app-text-muted)",
               },
             }}
           >
@@ -660,13 +660,13 @@ export default function ProfileCard({ onAddMember }: ProfileCardProps) {
           <Typography sx={{ fontSize: 18, fontWeight: 700, color: "#081B3A" }}>
             Đặt biệt danh
           </Typography>
-          <IconButton onClick={() => setOpenEditNickname(false)} size="small" sx={{ width: 32, height: 32, background: "#F3F5F7" }}>
+          <IconButton onClick={() => setOpenEditNickname(false)} size="small" sx={{ width: 32, height: 32, background: "var(--app-surface-3)" }}>
             <CloseRoundedIcon sx={{ fontSize: 18 }} />
           </IconButton>
         </DialogTitleStyled>
         <DialogContentStyled sx={{ pt: 2, pb: 1 }}>
           <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
-            <Typography sx={{ fontSize: 13, color: "#64748B" }}>
+            <Typography sx={{ fontSize: 13, color: "var(--app-text-secondary)" }}>
               Biệt danh này chỉ hiển thị với riêng bạn trong cuộc trò chuyện này.
             </Typography>
             <TextField
@@ -686,7 +686,7 @@ export default function ProfileCard({ onAddMember }: ProfileCardProps) {
             sx={{
               height: 42,
               borderRadius: 12,
-              background: "#F3F5F7",
+              background: "var(--app-surface-3)",
               color: "#081B3A",
               fontSize: 14,
               fontWeight: 700,

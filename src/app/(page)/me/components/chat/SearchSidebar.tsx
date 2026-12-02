@@ -29,15 +29,15 @@ import { useTrans } from "@/src/common/utilities/hook/trans";
 const SearchContainer = styled(Box)({
   width: 320,
   height: "100%",
-  borderLeft: "1px solid #E5E7EB",
-  backgroundColor: "#FFFFFF",
+  borderLeft: "1px solid var(--app-border)",
+  backgroundColor: "var(--app-surface)",
   display: "flex",
   flexDirection: "column",
 });
 
 const SearchHeader = styled(Box)({
   padding: "14px 12px",
-  borderBottom: "1px solid #E5E7EB",
+  borderBottom: "1px solid var(--app-border)",
 });
 
 const SearchContent = styled(Box)({
@@ -50,16 +50,16 @@ const ResultItem = styled(Box)({
   borderRadius: 8,
   marginBottom: 8,
   padding: "10px",
-  border: "1px solid #F1F5F9",
+  border: "1px solid var(--app-border)",
   cursor: "pointer",
   "&:hover": {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "var(--app-surface-2)",
   },
 });
 
 const MessagePreview = styled(Typography)({
   fontSize: 13,
-  color: "#334155",
+  color: "var(--app-text-secondary)",
   overflow: "hidden",
   textOverflow: "ellipsis",
   whiteSpace: "nowrap",
@@ -285,7 +285,7 @@ const SearchSidebar: React.FC<SearchSidebarProps> = ({ conversationId, onClose, 
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           InputProps={{
-            startAdornment: <SearchIcon sx={{ color: "#94A3B8", mr: 1 }} />,
+            startAdornment: <SearchIcon sx={{ color: "var(--app-text-muted)", mr: 1 }} />,
             endAdornment: searchQuery ? (
               <IconButton size="small" onClick={() => setSearchQuery("")} aria-label={t("SEARCH.CLEAR_QUERY")}>
                 <ClearIcon fontSize="small" />
@@ -412,7 +412,7 @@ const SearchSidebar: React.FC<SearchSidebarProps> = ({ conversationId, onClose, 
             {t("SEARCH.NO_RESULTS")}
           </Typography>
         ) : (
-          <Typography variant="body2" sx={{ textAlign: "center", py: 4, color: "#94A3B8" }}>
+          <Typography variant="body2" sx={{ textAlign: "center", py: 4, color: "var(--app-text-muted)" }}>
             {t("SEARCH.ENTER_KEYWORD")}
           </Typography>
         )}

@@ -286,7 +286,7 @@ export default function ConversationMediaGallery({
                 return (
                   <Box
                     key={`${record.messageId}-${attachment.id || attachment.key || index}`}
-                    sx={{ minWidth: 0, border: "1px solid #E2E8F0", borderRadius: 1.5, overflow: "hidden" }}
+                    sx={{ minWidth: 0, border: "1px solid var(--app-border)", borderRadius: 1.5, overflow: "hidden" }}
                   >
                     <Box
                       component="button"
@@ -302,7 +302,7 @@ export default function ConversationMediaGallery({
                         border: 0,
                         cursor: "pointer",
                         overflow: "hidden",
-                        bgcolor: "#E2E8F0",
+                        bgcolor: "var(--app-surface-3)",
                       }}
                     >
                       {src ? (
@@ -362,9 +362,9 @@ export default function ConversationMediaGallery({
                       alignItems: "center",
                       gap: 1,
                       p: 1.25,
-                      border: "1px solid #E2E8F0",
+                      border: "1px solid var(--app-border)",
                       borderRadius: 1.5,
-                      "&:hover": { bgcolor: "#F8FAFC" },
+                      "&:hover": { bgcolor: "var(--app-surface-2)" },
                     }}
                   >
                     {activeTab === "files" ? (

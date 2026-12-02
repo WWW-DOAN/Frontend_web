@@ -19,15 +19,15 @@ import CreateGroupModal from "../chat/CreateGroupModal";
 
 const Root = styled(Box)({
   height: "100%",
-  background: "#F7F7F8",
+  background: "var(--app-surface-2)",
   display: "flex",
   flexDirection: "column",
 });
 
 const Header = styled(Box)({
   height: 70,
-  background: "#FFFFFF",
-  borderBottom: "1px solid #E5E7EB",
+  background: "var(--app-surface)",
+  borderBottom: "1px solid var(--app-border)",
   display: "flex",
   alignItems: "center",
   justifyContent: "space-between",
@@ -58,14 +58,14 @@ const SearchWrapper = styled(Box)({
   alignItems: "center",
   height: 42,
   borderRadius: 10,
-  background: "#F7F7F8",
+  background: "var(--app-surface-2)",
   padding: "0 14px",
   marginBottom: 20,
   border: "1px solid transparent",
   transition: "all 0.2s ease",
   "&:focus-within": {
     borderColor: "#0068FF",
-    background: "#FFFFFF",
+    background: "var(--app-surface)",
   },
 });
 
@@ -82,7 +82,7 @@ const StyledSearch = styled(InputBase)({
 
 const GroupCard = styled(Card)({
   borderRadius: 12,
-  border: "1px solid #E5E7EB",
+  border: "1px solid var(--app-border)",
   boxShadow: "none",
   cursor: "pointer",
   transition: "all 0.2s ease",
@@ -138,7 +138,7 @@ const EmptyIcon = styled(Box)({
   width: 80,
   height: 80,
   borderRadius: "50%",
-  background: "#F7F7F8",
+  background: "var(--app-surface-2)",
   display: "flex",
   alignItems: "center",
   justifyContent: "center",

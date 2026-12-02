@@ -15,7 +15,7 @@ import { chatService } from "@/src/common/service/chat-service";
 import { useChatStore } from "@/src/common/store/useChatStore";
 
 const Card = styled(Box)({
-  background: "#fff",
+  background: "var(--app-surface)",
   marginBottom: 8,
   borderRadius: 8,
 });
@@ -32,7 +32,7 @@ const DangerRow = styled(Box, {
   cursor: "pointer",
 
   "&:hover": {
-    background: "#F7F7F8",
+    background: "var(--app-surface-2)",
   },
 }));
 
@@ -73,7 +73,7 @@ const DialogActionsStyled = styled(DialogActions)({
 const CancelButton = styled(Button)({
   height: 40,
   borderRadius: 8,
-  background: "#F7F7F8",
+  background: "var(--app-surface-2)",
   color: "#000000",
   fontSize: 14,
   fontWeight: 500,
@@ -81,7 +81,7 @@ const CancelButton = styled(Button)({
   boxShadow: "none",
   padding: "0 16px",
   "&:hover": {
-    background: "#F1F2F4",
+    background: "var(--app-surface-3)",
     boxShadow: "none",
   },
 });

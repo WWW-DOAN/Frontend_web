@@ -39,7 +39,7 @@ const StyledDialog = styled(Dialog)({
 const SearchField = styled(TextField)({
   "& .MuiOutlinedInput-root": {
     borderRadius: 8,
-    backgroundColor: "#F3F4F6",
+    backgroundColor: "var(--app-surface-3)",
   },
 });
 
@@ -48,7 +48,7 @@ const UserItem = styled(ListItem)({
   marginBottom: 4,
   cursor: "pointer",
   "&:hover": {
-    backgroundColor: "#F3F4F6",
+    backgroundColor: "var(--app-surface-3)",
   },
 });
 
@@ -191,7 +191,7 @@ const NewConversationModal: React.FC<NewConversationModalProps> = ({
           InputProps={{
             startAdornment: (
               <InputAdornment position="start">
-                <SearchIcon sx={{ color: "#9CA3AF" }} />
+                <SearchIcon sx={{ color: "var(--app-text-muted)" }} />
               </InputAdornment>
             ),
             endAdornment: searchQuery ? (

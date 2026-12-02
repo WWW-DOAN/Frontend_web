@@ -47,7 +47,7 @@ const MessagesWrap = styled(Box, {
 })<{ showScrollbar: boolean }>(({ showScrollbar }) => ({
   flex: 1,
   overflowY: "auto",
-  backgroundColor: "#E2E9F1",
+  backgroundColor: "var(--app-chat-bg)",
   padding: "10px 0",
   display: "flex",
   flexDirection: "column",
@@ -83,8 +83,8 @@ const EmptyState = styled(Box)({
   gap: 8,
 });
 
-const EmptyTitle = styled(Typography)({ fontSize: 16, fontWeight: 600, color: "#111827" });
-const EmptyDesc = styled(Typography)({ fontSize: 13, color: "#6B7280", textAlign: "center" });
+const EmptyTitle = styled(Typography)({ fontSize: 16, fontWeight: 600, color: "var(--app-text)" });
+const EmptyDesc = styled(Typography)({ fontSize: 13, color: "var(--app-text-secondary)", textAlign: "center" });
 
 const DateSeparator = styled(Box)({
   display: "flex",
@@ -96,8 +96,8 @@ const DateSeparator = styled(Box)({
 const DateLabel = styled(Typography)({
   fontSize: 12,
   fontWeight: 500,
-  color: "#475569",
-  background: "#CBD5E1",
+  color: "var(--app-text-secondary)",
+  background: "var(--app-date-pill)",
   padding: "3px 14px",
   borderRadius: 12,
   boxShadow: "0 1px 2px rgba(0,0,0,0.06)",
@@ -416,7 +416,7 @@ export default function MessageList({
                       gap: 0.5,
                     }}
                   >
-                    <Typography sx={{ fontSize: 11, color: "#64748B", fontWeight: 500, mr: 0.5 }}>
+                    <Typography sx={{ fontSize: 11, color: "var(--app-text-secondary)", fontWeight: 500, mr: 0.5 }}>
                       {t("CHAT.SEEN")}
                     </Typography>
                     <Box sx={{ display: "flex", alignItems: "center" }}>
@@ -433,7 +433,7 @@ export default function MessageList({
                                 border: "1.5px solid #FFFFFF",
                                 ml: idx > 0 ? "-4px" : 0,
                                 boxShadow: "0 1px 2px rgba(0,0,0,0.15)",
-                                bgcolor: "#0068FF",
+                                bgcolor: "var(--app-accent)",
                                 color: "#FFFFFF",
                               }}
                             >
@@ -443,7 +443,7 @@ export default function MessageList({
                         );
                       })}
                       {readers.length > 5 && (
-                        <Typography sx={{ fontSize: 10, color: "#64748B", ml: 0.5, fontWeight: 600 }}>
+                        <Typography sx={{ fontSize: 10, color: "var(--app-text-secondary)", ml: 0.5, fontWeight: 600 }}>
                           +{readers.length - 5}
                         </Typography>
                       )}
