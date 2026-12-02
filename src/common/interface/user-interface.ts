@@ -22,12 +22,14 @@ export interface IEditProfileForm {
     isActive?: boolean;
     createdAt?: string;
     updatedAt?: string;
-}export interface IUpdateMyProfilePayload {
+}
+
+export interface IUpdateMyProfilePayload {
     displayName?: string;
     bio?: string | null;
     avatarUrl?: string | null;
     dateOfBirth?: string | null;
     gender?: Gender | string;
     email?: string;
-
+    phone?: string | null;
 }
