@@ -148,7 +148,7 @@ const StyledDialog = styled(Dialog)({
 const DialogTitleStyled = styled(DialogTitle)({
   fontSize: 18,
   fontWeight: 600,
-  color: "#000000",
+  color: "var(--app-text)",
   padding: "20px 24px 16px",
 });
 
@@ -165,7 +165,7 @@ const CancelButton = styled(Button)({
   height: 40,
   borderRadius: 8,
   background: "var(--app-surface-2)",
-  color: "#000000",
+  color: "var(--app-text)",
   fontSize: 14,
   fontWeight: 500,
   textTransform: "none",

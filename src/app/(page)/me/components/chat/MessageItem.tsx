@@ -553,7 +553,7 @@ const VoicePlayer: React.FC<{ url: string; isOwn?: boolean; initialDuration?: nu
         py: 1,
         px: 1.5,
         borderRadius: 3,
-        bgcolor: isOwn ? "#F0F7FF" : "#F8FAFC",
+         bgcolor: isOwn ? "var(--app-item-active)" : "var(--app-surface-2)",
         border: "1px solid",
         borderColor: isOwn ? "#D0E2FF" : "#E2E8F0",
         boxShadow: "0 1px 3px rgba(0,0,0,0.04)",
@@ -698,7 +698,7 @@ const renderMessageTextWithMentions = (text: string, memberNames: string[] = [])
           component="span"
           key={index}
           sx={{
-            color: isZai ? "#7C3AED" : isAll ? "#D97706" : "#005AE0",
+            color: isZai ? "var(--app-purple-text)" : isAll ? "var(--app-warning-text)" : "var(--app-accent)",
             fontWeight: 600,
             bgcolor: isZai
               ? "rgba(124, 58, 237, 0.12)"
@@ -1000,7 +1000,7 @@ const MessageItem: React.FC<MessageItemProps> = ({
                   width: 15,
                   height: 15,
                   borderRadius: "50%",
-                  bgcolor: "#FEF3C7",
+                   bgcolor: "var(--app-warning-bg)",
                   border: "1.5px solid #FFFFFF",
                   display: "flex",
                   alignItems: "center",
@@ -1123,7 +1123,7 @@ const MessageItem: React.FC<MessageItemProps> = ({
           {!isOwn && (isFirstInGroup ?? !isGrouped) && sender && (
             <SenderName
               sx={{
-                color: isBotSender ? "#7C3AED" : getMemberColor(sender.id),
+                color: isBotSender ? "var(--app-purple-text)" : getMemberColor(sender.id),
                 display: "flex",
                 alignItems: "center",
                 gap: 0.6,
@@ -1330,7 +1330,7 @@ const MessageItem: React.FC<MessageItemProps> = ({
                     mt: 1,
                     p: 1.25,
                     borderRadius: 2,
-                    bgcolor: isOwn ? "rgba(255, 255, 255, 0.9)" : "rgba(37, 99, 235, 0.05)",
+                     bgcolor: isOwn ? "var(--app-surface)" : "var(--app-item-active)",
                     border: "1px solid rgba(37, 99, 235, 0.15)",
                     borderLeft: "3px solid #2563EB",
                     maxWidth: 420,
@@ -1577,7 +1577,7 @@ const MessageItem: React.FC<MessageItemProps> = ({
                           borderRadius: 1.5,
                           borderColor: "#005AE0",
                           color: "var(--app-accent)",
-                          "&:hover": { bgcolor: "#F0F7FF", borderColor: "#005AE0" },
+                           "&:hover": { bgcolor: "var(--app-item-active)", borderColor: "var(--app-accent)" },
                         }}
                         onClick={async () => {
                           const targetUserId = att.key;
@@ -1673,7 +1673,7 @@ const MessageItem: React.FC<MessageItemProps> = ({
                           p: 1.5,
                           borderRadius: 2,
                           border: "1px solid #FCD34D",
-                          bgcolor: "#FFFBEB",
+                           bgcolor: "var(--app-warning-bg)",
                           maxWidth: 300,
                           display: "flex",
                           flexDirection: "column",
@@ -1682,7 +1682,7 @@ const MessageItem: React.FC<MessageItemProps> = ({
                       >
                         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                           <AlarmIcon sx={{ color: "#D97706", fontSize: 20 }} />
-                          <Typography sx={{ fontWeight: 700, fontSize: 14, color: "#92400E" }}>
+                           <Typography sx={{ fontWeight: 700, fontSize: 14, color: "var(--app-warning-text)" }}>
                             {meta.title || att.name}
                           </Typography>
                         </Box>
@@ -1694,10 +1694,10 @@ const MessageItem: React.FC<MessageItemProps> = ({
                         </Box>
                         {meta.repeatLabel && meta.repeatLabel !== "Không lặp" && (
                           <Chip
-                            icon={<AutorenewIcon sx={{ fontSize: 13, color: "#B45309 !important" }} />}
+                             icon={<AutorenewIcon sx={{ fontSize: 13, color: "var(--app-warning-text) !important" }} />}
                             label={meta.repeatLabel}
                             size="small"
-                            sx={{ alignSelf: "flex-start", fontSize: 11, bgcolor: "#FEF3C7", color: "#B45309" }}
+                             sx={{ alignSelf: "flex-start", fontSize: 11, bgcolor: "var(--app-warning-bg)", color: "var(--app-warning-text)" }}
                           />
                         )}
                         {meta.note && (
@@ -1732,7 +1732,7 @@ const MessageItem: React.FC<MessageItemProps> = ({
                         <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                             <DescriptionIcon sx={{ color: "#2563EB", fontSize: 20 }} />
-                            <Typography sx={{ fontWeight: 700, fontSize: 14, color: "#1E40AF" }}>
+                            <Typography sx={{ fontWeight: 700, fontSize: 14, color: "var(--app-accent)" }}>
                               {meta.title || att.name}
                             </Typography>
                           </Box>

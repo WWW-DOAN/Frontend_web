@@ -24,7 +24,7 @@ import {
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import { chatbotService } from "@/src/common/service/chatbot-service";
 import { sendTyping, sendStopTyping } from "@/src/common/action/chat.action";
-import { styled, keyframes } from "@mui/material/styles";
+import { styled, keyframes, useTheme } from "@mui/material/styles";
 import SendRoundedIcon from "@mui/icons-material/SendRounded";
 import MicRoundedIcon from "@mui/icons-material/MicRounded";
 import ImageOutlinedIcon from "@mui/icons-material/ImageOutlined";
@@ -44,7 +44,7 @@ import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import dynamic from "next/dynamic";
 import InsertEmoticonRoundedIcon from "@mui/icons-material/InsertEmoticonRounded";
-import { EmojiClickData } from "emoji-picker-react";
+import type { EmojiClickData } from "emoji-picker-react";
 import ComposerActionPreview from "./ComposerActionPreview";
 import PendingAttachmentsList from "./PendingAttachmentsList";
 import { ChatAttachmentPayload } from "@/src/common/interface/media-interface";
@@ -53,7 +53,13 @@ import { useChatStore } from "@/src/common/store/useChatStore";
 import { useAuthStore } from "@/src/common/store/useAuthStore";
 import { useTrans } from "@/src/common/utilities/hook/trans";
 
-const EmojiPicker = dynamic(() => import("emoji-picker-react"), {
+const EmojiPicker = dynamic(async () => {
+  const { default: Picker, Theme } = await import("emoji-picker-react");
+  return function ThemedEmojiPicker(props: React.ComponentProps<typeof Picker>) {
+    const isDark = useTheme().palette.mode === "dark";
+    return <Picker {...props} theme={isDark ? Theme.DARK : Theme.LIGHT} />;
+  };
+}, {
   ssr: false,
 });
 
@@ -224,7 +230,7 @@ const VoiceRecordingBar = styled(Box)({
   width: "100%",
   padding: "4px 8px",
   gap: 12,
-  background: "#FEE2E2",
+  background: "var(--app-danger-bg)",
   borderRadius: 14,
   border: "1px solid #FCA5A5",
 });
@@ -933,8 +939,8 @@ export default function ChatInput({
                   onClick={() => selectMention(member)}
                   sx={{
                     py: 0.8,
-                    "&.Mui-selected": { bgcolor: isBot ? "#F5F3FF" : "#EFF6FF" },
-                    "&:hover": { bgcolor: isBot ? "#FAF5FF" : "#F1F5F9" },
+                     "&.Mui-selected": { bgcolor: isBot ? "var(--app-purple-bg)" : "var(--app-item-active)" },
+                     "&:hover": { bgcolor: isBot ? "var(--app-purple-bg)" : "var(--app-surface-hover)" },
                   }}
                 >
                   <ListItemAvatar sx={{ minWidth: 38 }}>

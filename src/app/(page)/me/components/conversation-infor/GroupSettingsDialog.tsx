@@ -606,8 +606,8 @@ export default function GroupSettingsDialog({
               sx={{
                 fontWeight: 600,
                 fontSize: 12,
-                bgcolor: isOwner ? "#FEF3C7" : canManage ? "#E0F2FE" : "#F3F4F6",
-                color: isOwner ? "#92400E" : canManage ? "#075985" : "#4B5563",
+                 bgcolor: isOwner ? "var(--app-warning-bg)" : canManage ? "var(--app-item-active)" : "var(--app-surface-3)",
+                 color: isOwner ? "var(--app-warning-text)" : canManage ? "var(--app-accent)" : "text.secondary",
               }}
             />
           </Box>
@@ -669,11 +669,11 @@ export default function GroupSettingsDialog({
                   px: 1.5,
                   py: 1,
                   borderRadius: 2,
-                  bgcolor: "#FFFBEB",
-                  border: "1px solid #FDE68A",
+                   bgcolor: "var(--app-warning-bg)",
+                   border: "1px solid var(--app-border)",
                 }}
               >
-                <Typography sx={{ fontSize: 12.5, color: "#92400E" }}>
+                 <Typography sx={{ fontSize: 12.5, color: "var(--app-warning-text)" }}>
                   Bạn đang xem cài đặt ở chế độ chỉ đọc. Chỉ Trưởng nhóm và Phó nhóm mới có thể thay đổi.
                 </Typography>
               </Box>
@@ -1141,10 +1141,10 @@ export default function GroupSettingsDialog({
                 </SectionCard>
 
                 {isOwner && (
-                  <SectionCard sx={{ borderColor: "#FECACA" }}>
-                    <SectionHeader sx={{ bgcolor: "#FEF2F2", borderColor: "#FECACA" }}>
-                      <WarningAmberOutlinedIcon sx={{ fontSize: 17, color: "#B91C1C" }} />
-                      <Typography sx={{ fontSize: 13, fontWeight: 700, color: "#B91C1C" }}>
+                   <SectionCard sx={{ borderColor: "divider" }}>
+                     <SectionHeader sx={{ bgcolor: "var(--app-danger-bg)", borderColor: "divider" }}>
+                       <WarningAmberOutlinedIcon sx={{ fontSize: 17, color: "var(--app-danger-text)" }} />
+                       <Typography sx={{ fontSize: 13, fontWeight: 700, color: "var(--app-danger-text)" }}>
                         Vùng nguy hiểm
                       </Typography>
                     </SectionHeader>
@@ -1155,8 +1155,8 @@ export default function GroupSettingsDialog({
                             width: 34,
                             height: 34,
                             borderRadius: 2,
-                            bgcolor: "#FEE2E2",
-                            color: "#DC2626",
+                             bgcolor: "var(--app-danger-bg)",
+                             color: "var(--app-danger-text)",
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "center",

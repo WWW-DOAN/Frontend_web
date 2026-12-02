@@ -31,13 +31,13 @@ const FallbackCard = styled(Box, {
   gap: 8,
   padding: "6px 10px",
   borderRadius: 8,
-  background: isOwn ? "rgba(0, 0, 0, 0.04)" : "#F0F9FF",
+  background: isOwn ? "var(--app-reply-mine)" : "var(--app-surface-2)",
   border: `1px solid ${isOwn ? "rgba(0, 0, 0, 0.08)" : "#BAE6FD"}`,
   cursor: "pointer",
   transition: "all 0.15s ease",
   maxWidth: 320,
   "&:hover": {
-    background: isOwn ? "rgba(0, 0, 0, 0.07)" : "#E0F2FE",
+    background: isOwn ? "var(--app-bubble-mine)" : "var(--app-surface-hover)",
   },
 }));
 
@@ -110,7 +110,7 @@ export default function LinkPreviewCard({ url, isOwn }: LinkPreviewCardProps) {
           borderRadius: 2,
           overflow: "hidden",
           border: "1px solid var(--app-border)",
-          bgcolor: isOwn ? "rgba(255, 255, 255, 0.95)" : "#FFFFFF",
+          bgcolor: "background.paper",
           transition: "all 0.2s ease-in-out",
           maxWidth: 380,
           boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
@@ -198,7 +198,7 @@ export default function LinkPreviewCard({ url, isOwn }: LinkPreviewCardProps) {
           alignItems: "center",
           justifyContent: "center",
           flexShrink: 0,
-          background: "#E0F2FE",
+          background: "var(--app-item-active)",
         }}
       >
         <LinkRoundedIcon sx={{ fontSize: 16, color: "#0284C7" }} />

@@ -131,7 +131,7 @@ export default function LoginPasswordTab(props: LoginPasswordTabProps) {
                             variant="body2"
                             onClick={onForgotPassword}
                             sx={{
-                                color: "#0068FF",
+                                 color: "var(--app-accent)",
                                 cursor: "pointer",
                                 fontSize: 13,
                                 fontWeight: 500,

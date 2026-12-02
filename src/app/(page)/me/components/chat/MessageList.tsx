@@ -339,7 +339,7 @@ export default function MessageList({
                 sx={
                   focusedMessageId === msg.messageId
                     ? {
-                        backgroundColor: "#FFF3CD",
+                        backgroundColor: "var(--app-message-highlight)",
                         outline: "2px solid #FCD34D",
                         borderRadius: "8px",
                         transition: "background-color 0.25s ease, outline 0.25s ease",

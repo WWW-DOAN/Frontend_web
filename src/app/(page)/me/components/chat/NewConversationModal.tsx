@@ -55,8 +55,8 @@ const UserItem = styled(ListItem)({
 const StatusChip = styled(Chip)<{ isonline?: number }>(({ isonline }) => ({
   height: 20,
   fontSize: 11,
-  backgroundColor: isonline ? "#DCFCE7" : "#F3F4F6",
-  color: isonline ? "#166534" : "#6B7280",
+  backgroundColor: isonline ? "var(--app-success-bg)" : "var(--app-surface-3)",
+  color: isonline ? "var(--app-success-text)" : "var(--app-text-secondary)",
   "& .MuiChip-label": {
     padding: "0 8px",
   },

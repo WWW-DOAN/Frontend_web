@@ -139,8 +139,8 @@ export default function ShareContactModal({
                   borderRadius: 2,
                   mb: 0.5,
                   cursor: "pointer",
-                  bgcolor: selectedId === friend.id ? "#EBF5FF" : "transparent",
-                  "&:hover": { bgcolor: selectedId === friend.id ? "#EBF5FF" : "#F3F4F6" },
+                  bgcolor: selectedId === friend.id ? "var(--app-item-active)" : "transparent",
+                  "&:hover": { bgcolor: selectedId === friend.id ? "var(--app-item-active)" : "var(--app-surface-hover)" },
                 }}
               >
                 <ListItemAvatar>

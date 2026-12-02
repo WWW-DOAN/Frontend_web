@@ -438,7 +438,7 @@ export default function PollItem({
                 ) : (
                   <Radio name={`poll-${poll.id}`} checked={selectedOptions.includes(option.id)} onChange={() => handleOptionClick(option.id)} />
                 )}
-                sx={{ m: 0, p: 0.5, border: "1px solid", borderColor: selectedOptions.includes(option.id) ? "#0068FF" : "#E2E8F0", borderRadius: 1, bgcolor: selectedOptions.includes(option.id) ? "#EFF6FF" : "#FFFFFF", "& .MuiFormControlLabel-label": { fontSize: 14, overflowWrap: "anywhere", minWidth: 0 } }}
+                 sx={{ m: 0, p: 0.5, border: "1px solid", borderColor: selectedOptions.includes(option.id) ? "var(--app-accent)" : "divider", borderRadius: 1, bgcolor: selectedOptions.includes(option.id) ? "var(--app-item-active)" : "background.paper", "& .MuiFormControlLabel-label": { fontSize: 14, overflowWrap: "anywhere", minWidth: 0 } }}
               />
             ))}
           </Box>

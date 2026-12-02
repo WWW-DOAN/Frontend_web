@@ -73,6 +73,17 @@
   --app-item-hover: #f4f6f8;
   --app-date-pill: #cbd5e1;
   --app-accent: #005ae0;
+  --app-success-bg: #ecfdf5;
+  --app-success-text: #166534;
+  --app-warning-bg: #fef3c7;
+  --app-warning-text: #92400e;
+  --app-danger-bg: #fef2f2;
+  --app-danger-text: #b91c1c;
+  --app-purple-bg: #f5f3ff;
+  --app-purple-text: #7c3aed;
+  --app-message-highlight: #fff3cd;
+  --app-reply-mine: #c7e0ff;
+  --app-reply-other: #ebecf0;
 
   color-scheme: light;
 }
@@ -110,6 +121,17 @@
   --app-item-hover: #232b35;
   --app-date-pill: #2f3944;
   --app-accent: #6cb0ff;
+  --app-success-bg: #173528;
+  --app-success-text: #86efac;
+  --app-warning-bg: #392d19;
+  --app-warning-text: #fcd98d;
+  --app-danger-bg: #3b2128;
+  --app-danger-text: #fca5a5;
+  --app-purple-bg: #302544;
+  --app-purple-text: #c4b5fd;
+  --app-message-highlight: #4a3a1f;
+  --app-reply-mine: #264977;
+  --app-reply-other: #2a333d;
 
   color-scheme: dark;
 }

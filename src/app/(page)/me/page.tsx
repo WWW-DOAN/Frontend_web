@@ -591,7 +591,7 @@ const Me = () => {
                             el.scrollIntoView({ behavior: "smooth", block: "center" });
                             setTimeout(() => {
                               el.style.transition = "background-color 0.3s ease, border-color 0.3s ease";
-                              el.style.backgroundColor = "#FFF3CD";
+                              el.style.backgroundColor = "var(--app-message-highlight)";
                               el.style.borderRadius = "8px";
                               el.style.outline = "2px solid #FCD34D";
                               setTimeout(() => {

@@ -20,13 +20,13 @@ const PinnedBar = styled(Box)({
   alignItems: "center",
   gap: 8,
   padding: "6px 12px",
-  background: "linear-gradient(90deg, #E3F2FD 0%, #BBDEFB 100%)",
+  background: "var(--app-item-active)",
   minHeight: 36,
   flexShrink: 0,
   cursor: "pointer",
   position: "relative",
   "&:hover": {
-    background: "linear-gradient(90deg, #BBDEFB 0%, #90CAF9 100%)",
+    background: "var(--app-surface-hover)",
   },
 });
 
@@ -238,7 +238,7 @@ export default function PinnedMessageBar({
       return (
         <Box sx={{ display: "flex", alignItems: "center", gap: 0.8, minWidth: 0 }}>
           <AlarmIcon sx={{ fontSize: 16, color: "#D97706", flexShrink: 0 }} />
-          <PinnedText sx={{ color: "#B45309", fontWeight: 600 }}>
+          <PinnedText sx={{ color: "var(--app-warning-text)", fontWeight: 600 }}>
             Nhắc hẹn: {meta.title || reminder.name || text} {meta.dateTime ? `(${meta.dateTime})` : ""}
           </PinnedText>
         </Box>

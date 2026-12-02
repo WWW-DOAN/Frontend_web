@@ -122,13 +122,13 @@ const ConversationItem = styled(Box, {
   borderRadius: "8px",
   cursor: "pointer",
   marginBottom: "4px",
-  backgroundColor: active ? "#E3F2FD" : "transparent",
+  backgroundColor: active ? "var(--app-item-active)" : "transparent",
   transition: "background-color 0.2s",
   display: "flex",
   alignItems: "center",
   justifyContent: "space-between",
   "&:hover": {
-    backgroundColor: active ? "#E3F2FD" : "#F5F5F5",
+    backgroundColor: active ? "var(--app-item-active)" : "var(--app-surface-hover)",
   },
 }));
 
@@ -171,7 +171,7 @@ const MessageBubble = styled(Box)<{ isuser?: string }>(({ isuser }) => ({
 const BubbleContent = styled(Paper)<{ isuser?: string }>(({ isuser }) => ({
   padding: "12px 16px",
   borderRadius: "16px",
-  backgroundColor: isuser === "true" ? "#005AE0" : "#F0F0F0",
+  backgroundColor: isuser === "true" ? "#005AE0" : "var(--app-surface-3)",
   color: isuser === "true" ? "#fff" : "var(--app-text)",
   maxWidth: "100%",
   wordBreak: "break-word",
@@ -422,7 +422,7 @@ export default function ChatbotPanel() {
                 variant="caption"
                 sx={{
                   color: messages.length >= 20 ? "error.main" : "var(--app-text-secondary)",
-                  backgroundColor: messages.length >= 20 ? "#FFEBEE" : "#F5F5F5",
+                   backgroundColor: messages.length >= 20 ? "var(--app-danger-bg)" : "var(--app-surface-3)",
                   fontWeight: 600,
                   px: 1.5,
                   py: 0.5,

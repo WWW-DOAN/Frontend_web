@@ -309,7 +309,7 @@ export default function ChatPanel({
         const el = document.getElementById(`msg-${firstPinned.messageId}`);
         if (el) {
           el.scrollIntoView({ behavior: "smooth", block: "center" });
-          el.style.backgroundColor = "#FEF3C7";
+          el.style.backgroundColor = "var(--app-message-highlight)";
           setTimeout(() => {
             el.style.backgroundColor = "";
           }, 2000);
@@ -590,18 +590,18 @@ export default function ChatPanel({
             justifyContent: "space-between",
             px: 2,
             py: 1,
-            bgcolor: "#ECFDF5",
-            borderBottom: "1px solid #A7F3D0",
+            bgcolor: "var(--app-success-bg)",
+            borderBottom: "1px solid var(--app-border)",
             gap: 1.5,
           }}
         >
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
             {activeGroupCall.type === "VIDEO" ? (
-              <VideocamIcon sx={{ fontSize: 20, color: "#059669" }} />
+              <VideocamIcon sx={{ fontSize: 20, color: "var(--app-success-text)" }} />
             ) : (
-              <PhoneInTalkIcon sx={{ fontSize: 20, color: "#059669" }} />
+              <PhoneInTalkIcon sx={{ fontSize: 20, color: "var(--app-success-text)" }} />
             )}
-            <Typography sx={{ fontSize: 13, fontWeight: 600, color: "#065F46" }}>
+            <Typography sx={{ fontSize: 13, fontWeight: 600, color: "var(--app-success-text)" }}>
               {activeGroupCall.type === "VIDEO"
                 ? "Cuộc gọi video nhóm đang diễn ra"
                 : "Cuộc gọi thoại nhóm đang diễn ra"}
@@ -680,7 +680,7 @@ export default function ChatPanel({
             if (element) {
               element.scrollIntoView({ behavior: "smooth", block: "center" });
               element.style.transition = "background-color 0.3s ease";
-              element.style.backgroundColor = "#FFF3CD";
+              element.style.backgroundColor = "var(--app-message-highlight)";
               setTimeout(() => {
                 element.style.backgroundColor = "transparent";
               }, 1500);

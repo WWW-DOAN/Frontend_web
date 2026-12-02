@@ -41,7 +41,7 @@ const Header = styled(Box)({
 const HeaderTitle = styled(Typography)({
   fontSize: 20,
   fontWeight: 600,
-  color: "#000000",
+  color: "var(--app-text)",
 });
 
 const Content = styled(Box)({
@@ -107,7 +107,7 @@ const GroupAvatar = styled(Avatar)({
 const GroupName = styled(Typography)({
   fontSize: 14,
   fontWeight: 600,
-  color: "#000000",
+  color: "var(--app-text)",
   marginBottom: 4,
   overflow: "hidden",
   textOverflow: "ellipsis",
@@ -148,7 +148,7 @@ const EmptyIcon = styled(Box)({
 const EmptyText = styled(Typography)({
   fontSize: 15,
   fontWeight: 600,
-  color: "#000000",
+  color: "var(--app-text)",
   marginBottom: 4,
 });
 

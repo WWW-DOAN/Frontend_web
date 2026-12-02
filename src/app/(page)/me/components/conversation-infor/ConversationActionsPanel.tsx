@@ -69,7 +69,7 @@ const PrimaryButton = styled(ActionButton)({
 const OutlinedButton = styled(ActionButton)({
   background: "transparent",
   border: "1px solid var(--app-border)",
-  color: "#000000",
+  color: "var(--app-text)",
   "&:hover": {
     background: "var(--app-surface-2)",
     border: "1px solid var(--app-border)",
@@ -111,7 +111,7 @@ const HelperText = styled(Typography)({
 const SwitchLabel = styled(Typography)({
   fontSize: 14,
   fontWeight: 500,
-  color: "#000000",
+  color: "var(--app-text)",
 });
 
 const parseIds = (value: string) =>

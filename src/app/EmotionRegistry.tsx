@@ -6,12 +6,28 @@ import { useServerInsertedHTML } from 'next/navigation';
 import { CacheProvider } from '@emotion/react';
 import { ThemeProvider } from '@mui/material/styles';
 import { buildAppTheme, useResolvedThemeMode } from '@/src/common/theme/appTheme';
+import { useThemeStore } from '@/src/common/store/useThemeStore';
 
 export default function EmotionRegistry({ children }: { children: React.ReactNode }) {
   const cache = React.useMemo(() => createCache({ key: 'mui', prepend: true }), []);
   const isServerInsertedHTML = React.useRef(false);
   const { resolved, mounted } = useResolvedThemeMode();
   const theme = React.useMemo(() => buildAppTheme(resolved), [resolved]);
+
+  React.useEffect(() => {
+    const persistence = useThemeStore.persist;
+    if (!persistence) return;
+    const syncPreference = (event: StorageEvent) => {
+      if (
+        event.storageArea === window.localStorage &&
+        (event.key === persistence.getOptions().name || event.key === null)
+      ) {
+        void persistence.rehydrate();
+      }
+    };
+    window.addEventListener('storage', syncPreference);
+    return () => window.removeEventListener('storage', syncPreference);
+  }, []);
 
   // Keep the document root in sync so plain CSS (globals.css tokens) and the
   // browser's native widgets (scrollbars, form controls) follow the theme too.

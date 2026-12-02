@@ -56,9 +56,9 @@ export const StyledMenuItem = styled(MenuItem, {
     gap: 12,
     borderRadius: 8,
     margin: "4px 8px",
-    backgroundColor: ischecked ? "#E5F1FF" : "transparent",
+    backgroundColor: ischecked ? "var(--app-item-active)" : "transparent",
     "&:hover": {
-        backgroundColor: ischecked ? "#E5F1FF" : "#F3F4F6",
+        backgroundColor: ischecked ? "var(--app-item-active)" : "var(--app-surface-hover)",
     },
 }));
 const FilterCategoryDropdown = ({ selected, onChange }: Props) => {

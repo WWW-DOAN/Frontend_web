@@ -222,14 +222,14 @@ export default function LoginOtpTab({ onGoRegister }: LoginOtpTabProps) {
         </>
       )}
 
-      <Box sx={{ textAlign: "center", pt: 2, borderTop: "1px solid #F1F5F9" }}>
+      <Box sx={{ textAlign: "center", pt: 2, borderTop: "1px solid var(--app-border)" }}>
         <Typography variant="body2" color="text.secondary">
           Bạn chưa có tài khoản?{" "}
           <Box
             component="span"
             onClick={onGoRegister}
             sx={{
-              color: "#0068FF",
+              color: "var(--app-accent)",
               fontWeight: 600,
               cursor: "pointer",
               "&:hover": { textDecoration: "underline" },

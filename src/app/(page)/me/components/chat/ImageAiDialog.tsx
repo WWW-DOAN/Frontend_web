@@ -250,7 +250,7 @@ export const ImageAiDialog: React.FC<ImageAiDialogProps> = ({
                     "& table": { borderCollapse: "collapse", width: "100%", my: 1 },
                     "& th,& td": { border: "1px solid #CBD5E1", p: "4px 8px", fontSize: 12 },
                     "& th": { bgcolor: "var(--app-surface-3)", fontWeight: 600 },
-                    "& pre": { bgcolor: "var(--app-text)", color: "#F8FAFC", p: 1.5, borderRadius: 1.5, overflowX: "auto" },
+                     "& pre": { bgcolor: "var(--app-chat-bg)", color: "var(--app-text)", p: 1.5, borderRadius: 1.5, overflowX: "auto" },
                     "& code": { fontFamily: "monospace", fontSize: 12 },
                   }}
                 >

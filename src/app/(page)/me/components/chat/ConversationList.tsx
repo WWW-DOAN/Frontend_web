@@ -465,10 +465,10 @@ export default function ConversationList({ filterUnread = false }: ConversationL
                           display: "inline-flex",
                           alignItems: "center",
                           justifyContent: "center",
-                          backgroundColor: isActive ? "rgba(224, 242, 254, 0.9)" : "rgba(255, 255, 255, 0.9)",
+                           backgroundColor: isActive ? "var(--app-item-active)" : "var(--app-surface)",
                           backdropFilter: "blur(4px)",
                           "&:hover": {
-                            backgroundColor: isActive ? "rgba(224, 242, 254, 1)" : "#F1F2F4",
+                             backgroundColor: isActive ? "var(--app-item-active)" : "var(--app-surface-hover)",
                           },
                           transition: "opacity 0.2s ease, visibility 0.2s ease",
                         }}

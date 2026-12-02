@@ -183,16 +183,17 @@ const AcceptButton = styled(Button)({
 const RejectButton = styled(Button)({
   height: 36,
   borderRadius: 10,
-  background: "#FFF1F2",
-  color: "#E11D48",
-  border: "1px solid #FFE4E6",
+  background: "var(--app-danger-bg)",
+  color: "var(--app-danger-text)",
+  border: "1px solid var(--app-border)",
   fontSize: 13,
   fontWeight: 700,
   textTransform: "none",
   padding: "0 16px",
 
   "&:hover": {
-    background: "#FFE4E6",
+    background: "var(--app-danger-bg)",
+    borderColor: "var(--app-danger-text)",
   },
 });
 

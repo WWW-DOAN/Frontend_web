@@ -20,8 +20,8 @@ const PinnedContainer = styled(Box)({
   height: 48,
   minHeight: 48,
   maxHeight: 48,
-  background: "#FEF3C7",
-  borderBottom: "1px solid #FDE68A",
+  background: "var(--app-warning-bg)",
+  borderBottom: "1px solid var(--app-border)",
   display: "flex",
   alignItems: "center",
   padding: "0 16px",
@@ -30,13 +30,13 @@ const PinnedContainer = styled(Box)({
 
 const PinnedIcon = styled(PushPinIcon)({
   fontSize: 18,
-  color: "#D97706",
+  color: "var(--app-warning-text)",
   transform: "rotate(45deg)",
 });
 
 const PinnedSender = styled(Typography)({
   fontSize: 12,
-  color: "#B45309",
+  color: "var(--app-warning-text)",
   fontWeight: 600,
   marginRight: 8,
   flexShrink: 0,
@@ -45,13 +45,13 @@ const PinnedSender = styled(Typography)({
 const ExpandButton = styled(IconButton)({
   width: 24,
   height: 24,
-  color: "#D97706",
+  color: "var(--app-warning-text)",
 });
 
 const CloseButton = styled(IconButton)({
   width: 24,
   height: 24,
-  color: "#D97706",
+  color: "var(--app-warning-text)",
 });
 
 interface PinnedAttachment {
@@ -118,7 +118,7 @@ const PinnedBar: React.FC<PinnedBarProps> = ({
         <Typography
           sx={{
             fontSize: 14,
-            color: "#92400E",
+            color: "var(--app-warning-text)",
             fontWeight: 500,
             flex: 1,
             overflow: "hidden",
@@ -138,14 +138,14 @@ const PinnedBar: React.FC<PinnedBarProps> = ({
                 sx={{ width: 30, height: 30, borderRadius: 0.5 }}
                 variant="rounded"
               />
-              <Typography sx={{ fontSize: 13, color: "#92400E", fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+              <Typography sx={{ fontSize: 13, color: "var(--app-warning-text)", fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                 {attachments.length === 1 ? t("CHAT.PINNED_IMAGE") : t("CHAT.PINNED_IMAGES", { count: attachments.length })}
               </Typography>
             </>
           ) : (
             <>
               {getTypeIcon(attachments[0]?.type)}
-              <Typography sx={{ fontSize: 13, color: "#92400E", fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+              <Typography sx={{ fontSize: 13, color: "var(--app-warning-text)", fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                 {attachments[0]?.name || t("CHAT.FILE_ATTACHMENT")}
                 {attachments.length > 1 ? ` (+${attachments.length - 1})` : ""}
               </Typography>
@@ -156,7 +156,7 @@ const PinnedBar: React.FC<PinnedBarProps> = ({
         <Typography
           sx={{
             fontSize: 14,
-            color: "#92400E",
+            color: "var(--app-warning-text)",
             fontWeight: 500,
             flex: 1,
             overflow: "hidden",

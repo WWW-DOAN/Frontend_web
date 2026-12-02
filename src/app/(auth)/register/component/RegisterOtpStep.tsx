@@ -80,8 +80,8 @@ export default function RegisterOtpStep({
             width: 56,
             height: 56,
             borderRadius: "50%",
-            bgcolor: "#EFF6FF",
-            color: "#0068FF",
+            bgcolor: "var(--app-item-active)",
+            color: "var(--app-accent)",
             display: "inline-flex",
             alignItems: "center",
             justifyContent: "center",
@@ -90,7 +90,7 @@ export default function RegisterOtpStep({
         >
           <MarkEmailReadRoundedIcon sx={{ fontSize: 32 }} />
         </Box>
-        <Typography variant="h6" fontWeight={700} color="#1E293B">
+        <Typography variant="h6" fontWeight={700} color="text.primary">
           Xác thực mã OTP
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
@@ -157,7 +157,7 @@ export default function RegisterOtpStep({
           startIcon={<ArrowBackIcon fontSize="small" />}
           onClick={onBack}
           disabled={loading}
-          sx={{ textTransform: "none", color: "#64748B" }}
+          sx={{ textTransform: "none", color: "text.secondary" }}
         >
           Đổi email khác
         </Button>
@@ -168,7 +168,7 @@ export default function RegisterOtpStep({
           sx={{
             textTransform: "none",
             fontWeight: 600,
-            color: cooldown > 0 ? "#94A3B8" : "#0068FF",
+            color: cooldown > 0 ? "text.disabled" : "var(--app-accent)",
           }}
         >
           {cooldown > 0 ? `Gửi lại sau (${cooldown}s)` : "Gửi lại mã OTP"}

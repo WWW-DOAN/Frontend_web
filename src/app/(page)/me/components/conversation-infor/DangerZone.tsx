@@ -28,7 +28,7 @@ const DangerRow = styled(Box, {
   display: "flex",
   alignItems: "center",
   gap: 12,
-  color: danger ? "#DB0000" : "#000000",
+  color: danger ? "var(--app-danger-text)" : "var(--app-text)",
   cursor: "pointer",
 
   "&:hover": {
@@ -52,7 +52,7 @@ const StyledDialog = styled(Dialog)({
 const DialogTitleStyled = styled(DialogTitle)({
   fontSize: 18,
   fontWeight: 600,
-  color: "#000000",
+  color: "var(--app-text)",
   padding: "20px 24px 16px",
 });
 
@@ -74,7 +74,7 @@ const CancelButton = styled(Button)({
   height: 40,
   borderRadius: 8,
   background: "var(--app-surface-2)",
-  color: "#000000",
+  color: "var(--app-text)",
   fontSize: 14,
   fontWeight: 500,
   textTransform: "none",
@@ -117,7 +117,7 @@ const WarningBox = styled(Box)({
   alignItems: "flex-start",
   gap: 12,
   padding: "12px 16px",
-  background: "#FFF7ED",
+  background: "var(--app-warning-bg)",
   borderRadius: 8,
   border: "1px solid #FED7AA",
   marginBottom: 8,
@@ -125,7 +125,7 @@ const WarningBox = styled(Box)({
 
 const WarningText = styled(Typography)({
   fontSize: 13,
-  color: "#C2410C",
+  color: "var(--app-warning-text)",
   lineHeight: 1.5,
 });
 

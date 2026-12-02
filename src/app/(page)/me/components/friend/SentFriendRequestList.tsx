@@ -164,8 +164,8 @@ export default function SentFriendRequestList() {
                             label="Đã gửi"
                             size="small"
                             sx={{
-                              background: "#FFF7ED",
-                              color: "#C2410C",
+                              background: "var(--app-warning-bg)",
+                              color: "var(--app-warning-text)",
                               fontWeight: 600,
                             }}
                           />

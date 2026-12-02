@@ -119,7 +119,7 @@ export default function GroupBoardSection({
                   bgcolor: "var(--app-item-active)",
                   color: "#4F46E5",
                   fontWeight: 600,
-                  "&:hover": { bgcolor: "#E0E7FF" },
+                  "&:hover": { bgcolor: "var(--app-item-hover)" },
                 }}
               >
                 Tạo
@@ -133,7 +133,7 @@ export default function GroupBoardSection({
         {/* Reminders */}
         <BoardItem>
           <ItemLeft>
-            <IconWrap bgcolor="#FEF3C7" textcolor="#D97706">
+            <IconWrap bgcolor="var(--app-warning-bg)" textcolor="var(--app-warning-text)">
               <AlarmOutlinedIcon sx={{ fontSize: 18 }} />
             </IconWrap>
             <Box>
@@ -157,10 +157,10 @@ export default function GroupBoardSection({
                   py: 0.4,
                   px: 1.2,
                   borderRadius: 1.5,
-                  bgcolor: "#FEF3C7",
-                  color: "#B45309",
+                  bgcolor: "var(--app-warning-bg)",
+                  color: "var(--app-warning-text)",
                   fontWeight: 600,
-                  "&:hover": { bgcolor: "#FDE68A" },
+                  "&:hover": { bgcolor: "var(--app-surface-hover)" },
                 }}
               >
                 Tạo
@@ -198,10 +198,10 @@ export default function GroupBoardSection({
                   py: 0.4,
                   px: 1.2,
                   borderRadius: 1.5,
-                  bgcolor: "#F0FDF4",
-                  color: "#15803D",
+                  bgcolor: "var(--app-success-bg)",
+                   color: "var(--app-success-text)",
                   fontWeight: 600,
-                  "&:hover": { bgcolor: "#DCFCE7" },
+                   "&:hover": { bgcolor: "var(--app-surface-hover)" },
                 }}
               >
                 Tạo
@@ -215,7 +215,7 @@ export default function GroupBoardSection({
         {/* To-Do */}
         <BoardItem>
           <ItemLeft>
-            <IconWrap bgcolor="#FAF5FF" textcolor="#9333EA">
+            <IconWrap bgcolor="var(--app-purple-bg)" textcolor="var(--app-purple-text)">
               <AssignmentTurnedInOutlinedIcon sx={{ fontSize: 18 }} />
             </IconWrap>
             <Box>
@@ -239,10 +239,10 @@ export default function GroupBoardSection({
                   py: 0.4,
                   px: 1.2,
                   borderRadius: 1.5,
-                  bgcolor: "#FAF5FF",
-                  color: "#7E22CE",
+                  bgcolor: "var(--app-purple-bg)",
+                   color: "var(--app-purple-text)",
                   fontWeight: 600,
-                  "&:hover": { bgcolor: "#F3E8FF" },
+                  "&:hover": { bgcolor: "var(--app-surface-hover)" },
                 }}
               >
                 Giao việc

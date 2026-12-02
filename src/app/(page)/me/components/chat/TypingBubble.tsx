@@ -49,14 +49,14 @@ const SenderInfo = styled(Box)({
 const SenderName = styled(Typography)<{ isBot?: boolean }>(({ isBot }) => ({
   fontSize: 12,
   fontWeight: 600,
-  color: isBot ? "#7C3AED" : "#2563EB",
+  color: isBot ? "var(--app-purple-text)" : "var(--app-accent)",
 }));
 
 const BotBadge = styled(Box)({
   fontSize: 10,
   fontWeight: 700,
   color: "#6D28D9",
-  backgroundColor: "#EDE9FE",
+  backgroundColor: "var(--app-purple-bg)",
   borderRadius: 4,
   padding: "1px 6px",
   lineHeight: 1.2,
@@ -68,7 +68,7 @@ const Bubble = styled(Box)<{ isBot?: boolean }>(({ isBot }) => ({
   display: "inline-flex",
   alignItems: "center",
   gap: 10,
-  backgroundColor: isBot ? "#FAF5FF" : "#FFFFFF",
+  backgroundColor: isBot ? "var(--app-purple-bg)" : "var(--app-bubble-other)",
   border: isBot ? "1px solid #E9D5FF" : "1px solid var(--app-border)",
   borderRadius: "18px 18px 18px 4px",
   padding: "9px 14px",
@@ -144,7 +144,7 @@ export default function TypingBubble({ user, isGroup = false }: TypingBubbleProp
           <Typography
             sx={{
               fontSize: 12.5,
-              color: isBot ? "#7C3AED" : "#64748B",
+               color: isBot ? "var(--app-purple-text)" : "text.secondary",
               fontStyle: "italic",
               fontWeight: 500,
             }}

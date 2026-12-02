@@ -167,7 +167,7 @@ export default function PollVotersDialog({ open, poll, onClose, initialOptionId 
                   sx={{
                     px: 1.75,
                     py: 1.25,
-                    bgcolor: votedByMe ? "#EFF6FF" : "#F9FAFB",
+                    bgcolor: votedByMe ? "var(--app-item-active)" : "var(--app-surface-2)",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "space-between",

@@ -25,6 +25,13 @@ export const useThemeStore = create<ThemeState>()(
       version: 1,
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({ mode: state.mode }),
+      merge: (persisted, current) => {
+        const mode = (persisted as Partial<ThemeState> | undefined)?.mode;
+        return {
+          ...current,
+          mode: mode === "dark" || mode === "system" ? mode : "light",
+        };
+      },
     }
   )
 );

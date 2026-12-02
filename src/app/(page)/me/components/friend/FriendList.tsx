@@ -41,7 +41,7 @@ const Header = styled(Box)({
 const HeaderTitle = styled(Typography)({
   fontSize: 20,
   fontWeight: 600,
-  color: "#000000",
+  color: "var(--app-text)",
 });
 
 const Content = styled(Box)({
@@ -109,7 +109,7 @@ const FriendAvatar = styled(Avatar)({
 const FriendName = styled(Typography)({
   fontSize: 14,
   fontWeight: 600,
-  color: "#000000",
+  color: "var(--app-text)",
   "@media (max-width: 767px)": {
     fontSize: 14,
   },
@@ -146,7 +146,7 @@ const EmptyIcon = styled(Box)({
 const EmptyText = styled(Typography)({
   fontSize: 15,
   fontWeight: 600,
-  color: "#000000",
+  color: "var(--app-text)",
   marginBottom: 4,
 });
 
@@ -162,12 +162,12 @@ const RemoveButton = styled(Button)({
   fontWeight: 500,
   textTransform: "none",
   color: "#DB0000",
-  border: "1px solid #FEE2E2",
-  background: "#FEF2F2",
+  border: "1px solid var(--app-border)",
+  background: "var(--app-danger-bg)",
   padding: "0 12px",
   "&:hover": {
-    background: "#FEE2E2",
-    borderColor: "#FECACA",
+    background: "var(--app-danger-bg)",
+    borderColor: "var(--app-danger-text)",
   },
   "@media (max-width: 767px)": {
     height: 30,

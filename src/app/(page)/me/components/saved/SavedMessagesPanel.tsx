@@ -394,7 +394,7 @@ export default function SavedMessagesPanel({ onOpenConversation }: SavedMessages
                         sx={{
                           color: "var(--app-text-muted)",
                           flexShrink: 0,
-                          "&:hover": { color: "#DC2626", backgroundColor: "#FEF2F2" },
+                          "&:hover": { color: "var(--app-danger-text)", backgroundColor: "var(--app-danger-bg)" },
                         }}
                       >
                         {removingId === item.messageId ? (

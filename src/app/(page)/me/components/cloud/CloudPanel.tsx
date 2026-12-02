@@ -128,7 +128,7 @@ const UploadZone = styled(Paper)<{ isDragActive?: boolean }>(({ isDragActive }) 
   padding: "24px 16px",
   textAlign: "center",
   cursor: "pointer",
-  backgroundColor: isDragActive ? "#E3F2FD" : "#FFFFFF",
+  backgroundColor: isDragActive ? "var(--app-item-active)" : "var(--app-surface)",
   transition: "background-color 0.2s, border-color 0.2s",
   display: "flex",
   flexDirection: "column",
@@ -436,12 +436,12 @@ export default function CloudPanel({ defaultView = "all" }: CloudPanelProps) {
                       px: "16px",
                       borderRadius: "10px",
                       cursor: "pointer",
-                      backgroundColor: isSelected ? "#E3F2FD" : "transparent",
-                      color: isSelected ? "#0068FF" : "#5B6575",
+                       backgroundColor: isSelected ? "var(--app-item-active)" : "transparent",
+                       color: isSelected ? "var(--app-accent)" : "var(--app-text-secondary)",
                       fontWeight: isSelected ? 700 : 500,
                       transition: "all 0.2s ease",
                       "&:hover": {
-                        backgroundColor: isSelected ? "#E3F2FD" : "#F3F5F7",
+                         backgroundColor: isSelected ? "var(--app-item-active)" : "var(--app-surface-hover)",
                       }
                     }}
                   >
@@ -456,7 +456,7 @@ export default function CloudPanel({ defaultView = "all" }: CloudPanelProps) {
                         color: "#E11D48",
                         padding: 0.5,
                         opacity: 0.4,
-                        "&:hover": { opacity: 1, backgroundColor: "#FFF1F2" }
+                          "&:hover": { opacity: 1, backgroundColor: "var(--app-danger-bg)" }
                       }}
                     >
                       <DeleteIcon sx={{ fontSize: 16 }} />
@@ -614,7 +614,7 @@ export default function CloudPanel({ defaultView = "all" }: CloudPanelProps) {
                         width: { xs: 60, md: 80 },
                         height: { xs: 60, md: 80 },
                         borderRadius: "50%",
-                        backgroundColor: "#FFF9DB",
+                             backgroundColor: "var(--app-warning-bg)",
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",

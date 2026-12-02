@@ -33,13 +33,13 @@ const FileCard = styled(Box, {
   gap: 10,
   padding: "8px 12px",
   borderRadius: 10,
-  background: isOwn ? "rgba(0, 0, 0, 0.04)" : "#F8FAFC",
+  background: isOwn ? "var(--app-reply-mine)" : "var(--app-surface-2)",
   border: `1px solid ${isOwn ? "rgba(0, 0, 0, 0.08)" : "#E2E8F0"}`,
   cursor: "pointer",
   transition: "all 0.15s ease",
   maxWidth: 280,
   "&:hover": {
-    background: isOwn ? "rgba(0, 0, 0, 0.07)" : "#F1F5F9",
+    background: isOwn ? "var(--app-bubble-mine)" : "var(--app-surface-hover)",
   },
 }));
 

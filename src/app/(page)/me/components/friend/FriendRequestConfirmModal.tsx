@@ -48,7 +48,7 @@ const UserMessage = styled(Typography)({
 const Banner = styled(Box)(({ theme }) => ({
   height: 180,
   width: "100%",
-  background: "linear-gradient(135deg, #DCEBFF 0%, #F8E7D8 50%, #E8F1D4 100%)",
+  background: "linear-gradient(135deg, var(--app-item-active), var(--app-warning-bg), var(--app-success-bg))",
   overflow: "hidden",
   position: "relative",
 }));

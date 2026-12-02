@@ -277,7 +277,7 @@ export default function InfConvColumn({
 
     messageElement.scrollIntoView({ behavior: "smooth", block: "center" });
     messageElement.style.transition = "background-color 0.3s ease, outline 0.3s ease";
-    messageElement.style.backgroundColor = "#FFF3CD";
+    messageElement.style.backgroundColor = "var(--app-message-highlight)";
     messageElement.style.outline = "2px solid #FCD34D";
     messageElement.style.borderRadius = "8px";
     window.setTimeout(() => {

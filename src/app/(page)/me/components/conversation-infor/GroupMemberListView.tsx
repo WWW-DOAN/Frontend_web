@@ -50,7 +50,7 @@ const HeaderLeft = styled(Box)({
 const Title = styled(Typography)({
   fontSize: 16,
   fontWeight: 600,
-  color: "#000000",
+  color: "var(--app-text)",
 });
 
 const Count = styled(Typography)({
@@ -119,7 +119,7 @@ const MemberInfo = styled(Box)({
 const MemberName = styled(Typography)({
   fontSize: 14,
   fontWeight: 500,
-  color: "#000000",
+  color: "var(--app-text)",
   overflow: "hidden",
   textOverflow: "ellipsis",
   whiteSpace: "nowrap",
@@ -130,7 +130,7 @@ const OwnerBadge = styled(Box)({
   display: "inline-flex",
   alignItems: "center",
   gap: 3,
-  backgroundColor: "#FFFBEB",
+  backgroundColor: "var(--app-warning-bg)",
   color: "#FFB800",
   padding: "2px 8px",
   borderRadius: 10,
@@ -143,8 +143,8 @@ const AdminBadge = styled(Box)({
   display: "inline-flex",
   alignItems: "center",
   gap: 3,
-  backgroundColor: "#F5F3FF",
-  color: "#7C3AED",
+  backgroundColor: "var(--app-purple-bg)",
+  color: "var(--app-purple-text)",
   padding: "2px 8px",
   borderRadius: 10,
   fontSize: 11,
@@ -163,29 +163,29 @@ const ActionButton = styled(IconButton)({
 
 const PromoteButton = styled(ActionButton)({
   "&:hover": {
-    color: "#7C3AED",
-    backgroundColor: "#F5F3FF",
+    color: "var(--app-purple-text)",
+    backgroundColor: "var(--app-purple-bg)",
   },
 });
 
 const DemoteButton = styled(ActionButton)({
   "&:hover": {
     color: "#E05A00",
-    backgroundColor: "#FEF3C7",
+    backgroundColor: "var(--app-warning-bg)",
   },
 });
 
 const RemoveButton = styled(ActionButton)({
   "&:hover": {
     color: "#DB0000",
-    backgroundColor: "#FEE2E2",
+    backgroundColor: "var(--app-danger-bg)",
   },
 });
 
 const TransferButton = styled(ActionButton)({
   "&:hover": {
     color: "#FFB800",
-    backgroundColor: "#FFFBEB",
+    backgroundColor: "var(--app-warning-bg)",
   },
 });
 
@@ -193,7 +193,7 @@ const ViewAllBtn = styled(Button)({
   height: 40,
   borderRadius: 8,
   background: "var(--app-surface-2)",
-  color: "#000000",
+  color: "var(--app-text)",
   fontSize: 14,
   fontWeight: 500,
   textTransform: "none",
@@ -230,7 +230,7 @@ const StyledDialog = styled(Dialog)({
 const DialogTitleStyled = styled(DialogTitle)({
   fontSize: 18,
   fontWeight: 600,
-  color: "#000000",
+  color: "var(--app-text)",
   padding: "20px 24px 16px",
 });
 
@@ -252,7 +252,7 @@ const CancelButton = styled(Button)({
   height: 40,
   borderRadius: 8,
   background: "var(--app-surface-2)",
-  color: "#000000",
+  color: "var(--app-text)",
   fontSize: 14,
   fontWeight: 500,
   textTransform: "none",

@@ -21,7 +21,7 @@ const Wrap = styled(Box)({
 
 const Banner = styled(Box)({
   maxWidth: "70%",
-  background: "#ffffffd9",
+  background: "var(--app-surface)",
   color: "var(--app-text-secondary)",
   fontSize: 12,
   lineHeight: 1.4,

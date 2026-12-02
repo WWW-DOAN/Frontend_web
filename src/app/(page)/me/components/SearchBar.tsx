@@ -71,7 +71,7 @@ const ActionBtn = styled(IconButton)({
 const CloseSearch = styled(Typography)({
     minWidth: "68px",
     fontWeight: 600,
-    color: "#000000",
+    color: "var(--app-text)",
 });
 
 const GridSearch = styled(Grid)({
