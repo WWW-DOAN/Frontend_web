@@ -7,6 +7,7 @@ import AppAvatar from "@/src/shared/component/Avatar";
 import { resolveMediaUrl } from "@/src/common/helpers/displayMedia.helpers";
 import type { ConversationDto } from "@/src/common/interface/chat-interface";
 import { getConversationLastMessageText } from "@/src/common/helpers/conversation.helpers";
+import { getDirectConversationName } from "@/src/common/helpers/chat.helpers";
 import PushPinOutlinedIcon from "@mui/icons-material/PushPinOutlined";
 import MoreHorizOutlinedIcon from "@mui/icons-material/MoreHorizOutlined";
 import GroupsIcon from "@mui/icons-material/Groups";
@@ -172,7 +173,7 @@ function ConversationListItem({
 
   const displayName = isGroup
     ? item.title
-    : otherMember?.nickname || otherMember?.fullName || otherMember?.displayName || item.title;
+    : getDirectConversationName(item.members, currentUserId, item.title);
 
   const displaySrc = isGroup
     ? resolveMediaUrl(item.avatarUrl) || undefined
@@ -216,7 +217,7 @@ function ConversationListItem({
                 {isGroup && (
                   <GroupsIcon sx={{ fontSize: 16, color: "#1565C0", flexShrink: 0 }} />
                 )}
-                <Name isGroup={isGroup}>{item.title}</Name>
+                <Name isGroup={isGroup}>{displayName}</Name>
                 {isGroup && item.memberCount && (
                   <GroupBadge>
                     {t("CHAT.MEMBER_COUNT", { count: item.memberCount })}

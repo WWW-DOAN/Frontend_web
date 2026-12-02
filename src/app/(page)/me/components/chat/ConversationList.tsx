@@ -31,6 +31,7 @@ import {
 import { toast } from "react-toastify";
 import { useTrans } from "@/src/common/utilities/hook/trans";
 import { resolveMediaUrl } from "@/src/common/helpers/displayMedia.helpers";
+import { getDirectConversationName } from "@/src/common/helpers/chat.helpers";
 
 import { openConversation } from "@/src/common/action/chat.action";
 import { ConversationDto } from "@/src/common/interface/chat-interface";
@@ -378,14 +379,20 @@ export default function ConversationList({ filterUnread = false }: ConversationL
           const isActive = activeConversationId === item.id;
           const isGroup = item.type === "group" || item.type === "GROUP";
           
+          const currentUserId = authData?.data?.user?.id;
           const otherMember = !isGroup
-            ? item.members?.find((m) => m.userId !== authData?.data?.user?.id)
+            ? item.members?.find((m) => m.userId !== currentUserId)
             : null;
           const rawAvatarSrc = isGroup
             ? item.avatarUrl
             : otherMember?.avatarUrl || item.avatarUrl;
           const avatarSrc = resolveMediaUrl(rawAvatarSrc) || undefined;
           const isUnread = !!item.unreadCount;
+          // Direct chats are labelled with the alias the current user saved
+          // (stored on their own member row), not the other person's real name.
+          const displayName = isGroup
+            ? (item.name || t("CHAT.CONVERSATION"))
+            : getDirectConversationName(item.members as any[], currentUserId, item.name);
 
           return (
             <Item
@@ -394,7 +401,7 @@ export default function ConversationList({ filterUnread = false }: ConversationL
               data-testid="conversation"
               role="button"
               tabIndex={0}
-              aria-label={item.name || t("CHAT.CONVERSATION")}
+              aria-label={displayName}
               onClick={() => openConversation(item.id)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
@@ -406,7 +413,7 @@ export default function ConversationList({ filterUnread = false }: ConversationL
               <ItemRow>
                 <AppAvatar 
                   src={avatarSrc}
-                  name={item.name ?? null} 
+                  name={displayName} 
                   size={44} 
                   isGroup={isGroup}
                 />
@@ -425,7 +432,7 @@ export default function ConversationList({ filterUnread = false }: ConversationL
                           }}
                         />
                       )}
-                      <Name unread={isUnread}>{item.name || t("CHAT.CONVERSATION")}</Name>
+                      <Name unread={isUnread}>{displayName}</Name>
                       {isHidden && (
                         <Lock sx={{ fontSize: 13, color: "#EF4444", flexShrink: 0 }} />
                       )}

@@ -19,10 +19,10 @@ import { FormikLike } from "@/src/common/interface/formik-interface";
 import { styled } from "@mui/material/styles";
 import { useTrans } from "@/src/common/utilities/hook/trans";
 const PasswordFormStyled = styled(Stack)({
-    gap: 16,
-    padding: "16px 72px",
+    gap: 18,
+    padding: "28px 40px 24px",
     "@media (max-width: 480px)": {
-        padding: "16px 20px",
+        padding: "20px",
     },
 });
 
@@ -49,9 +49,9 @@ export default function LoginPasswordTab(props: LoginPasswordTabProps) {
             <PasswordFormStyled>
                     {/* EMAIL */}
                     <Box>
-                        <GridPswFrm container size={12}>
+                        <GridPswFrm container size={12} $error={Boolean(formik.touched.email && formik.errors.email)}>
                             <GridIcon size={1}>
-                                <EmailRoundedIcon color="action" sx={{ fontSize: 14 }} />
+                                <EmailRoundedIcon color="action" sx={{ fontSize: 20 }} />
                             </GridIcon>
 
                             <Grid size={11}>
@@ -79,9 +79,9 @@ export default function LoginPasswordTab(props: LoginPasswordTabProps) {
                     </Box>
                     {/* PASSWORD */}
                     <Box>
-                        <GridPswFrm container size={12}>
+                        <GridPswFrm container size={12} $error={Boolean(formik.touched.password && formik.errors.password)}>
                             <GridIcon size={1}>
-                                <HttpsRoundedIcon color="action" sx={{ fontSize: 14 }} />
+                                <HttpsRoundedIcon color="action" sx={{ fontSize: 20 }} />
                             </GridIcon>
 
                             <Grid size={11}>
@@ -105,9 +105,9 @@ export default function LoginPasswordTab(props: LoginPasswordTabProps) {
                                                     tabIndex={-1}
                                                 >
                                                     {showPassword ? (
-                                                        <VisibilityOffRoundedIcon sx={{ fontSize: 18 }} />
+                                                        <VisibilityOffRoundedIcon sx={{ fontSize: 20 }} />
                                                     ) : (
-                                                        <VisibilityRoundedIcon sx={{ fontSize: 18 }} />
+                                                        <VisibilityRoundedIcon sx={{ fontSize: 20 }} />
                                                     )}
                                                 </IconButton>
                                             </InputAdornment>
@@ -133,7 +133,7 @@ export default function LoginPasswordTab(props: LoginPasswordTabProps) {
                             sx={{
                                  color: "var(--app-accent)",
                                 cursor: "pointer",
-                                fontSize: 13,
+                                fontSize: 14,
                                 fontWeight: 500,
                                 "&:hover": { textDecoration: "underline" },
                             }}
@@ -142,7 +142,7 @@ export default function LoginPasswordTab(props: LoginPasswordTabProps) {
                         </Typography>
                     </Box>
                     {errorMsg ? (
-                        <Typography color="error" fontSize={13}>
+                        <Typography color="error" fontSize={14}>
                             {errorMsg}
                         </Typography>
                     ) : null}
@@ -151,7 +151,7 @@ export default function LoginPasswordTab(props: LoginPasswordTabProps) {
                         type="submit"
                         disabled={Boolean(loading)}
                         fullWidth
-                        sx={{ mt: 2, mb: 1 }}
+                        sx={{ mt: 1, mb: 0.5 }}
                     >
                         {loading ? Trans("LOGIN.LOADING") : Trans("LOGIN.SUBMIT")}
                     </LoginButton>

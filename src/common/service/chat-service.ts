@@ -78,6 +78,7 @@ const normalizeConversation = (item: RawConversation): ConversationDto => {
   const members = item.members?.map((m: RawConversationMember) => ({
     userId: m.userId,
     displayName: m.displayName,
+    nickname: (m as any).nickname ?? null,
     avatarUrl: m.avatarUrl ?? null,
     role: m.role
   })) || (item.memberIds?.map((id: string) => ({

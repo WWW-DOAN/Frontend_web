@@ -4,6 +4,7 @@ import { useChatStore } from "@/src/common/store/useChatStore";
 import { useTrans } from "@/src/common/utilities/hook/trans";
 import AppAvatar from "@/src/shared/component/Avatar";
 import { resolveMediaUrl } from "@/src/common/helpers/displayMedia.helpers";
+import { getDirectConversationName } from "@/src/common/helpers/chat.helpers";
 import { Box, IconButton, Typography, useMediaQuery, Tooltip } from "@mui/material";
 import CheckBoxOutlinedIcon from "@mui/icons-material/CheckBoxOutlined";
 import { styled } from "@mui/material/styles";
@@ -139,6 +140,9 @@ export default function ChatHeader({
     ? members.find((m: any) => (m.userId || m.id || m.user_id) !== currentUserId)
     : null;
   const otherUserId = otherMember?.userId || (otherMember as any)?.id || (otherMember as any)?.user_id;
+  const directName = isDirect
+    ? getDirectConversationName(members, currentUserId, conversation?.name)
+    : (conversation?.name || t("CHAT.DEFAULT_NAME"));
   const isOtherOnline = otherUserId ? onlineUserIds.includes(otherUserId) : false;
   const statusOnline = isDirect ? isOtherOnline : socketConnected;
 
@@ -184,7 +188,7 @@ export default function ChatHeader({
           >
             <AppAvatar
               src={resolveMediaUrl(otherMember?.avatarUrl || conversation?.avatarUrl) || undefined}
-              name={otherMember?.nickname || otherMember?.displayName || conversation?.name || "C"}
+              name={directName || "C"}
               size={40}
               isGroup={false}
             />
@@ -192,9 +196,7 @@ export default function ChatHeader({
         )}
         <ConvInfo>
           <ConvName>
-            {isDirect
-              ? (otherMember?.nickname || otherMember?.displayName || conversation?.name || t("CHAT.DEFAULT_NAME"))
-              : (conversation?.name || t("CHAT.DEFAULT_NAME"))}
+            {directName}
           </ConvName>
           <ConvStatus>
             {isTyping ? (

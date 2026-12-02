@@ -73,7 +73,7 @@ export default function RegisterOtpStep({
   };
 
   return (
-    <Stack spacing={2.5} sx={{ padding: { xs: "24px 24px", sm: "28px 64px 36px" } }}>
+    <Stack spacing={2.5} sx={{ padding: { xs: "24px 20px 28px", sm: "28px 40px 36px" } }}>
       <Box sx={{ textAlign: "center" }}>
         <Box
           sx={{
@@ -90,25 +90,25 @@ export default function RegisterOtpStep({
         >
           <MarkEmailReadRoundedIcon sx={{ fontSize: 32 }} />
         </Box>
-        <Typography variant="h6" fontWeight={700} color="text.primary">
+        <Typography fontSize={22} fontWeight={700} color="text.primary">
           Xác thực mã OTP
         </Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+        <Typography fontSize={15} color="text.secondary" sx={{ mt: 0.5 }}>
           Mã xác thực gồm 6 chữ số đã được gửi đến email:
         </Typography>
-        <Typography variant="subtitle1" fontWeight={700} color="primary.main">
+        <Typography fontSize={17} fontWeight={700} color="primary.main">
           {email}
         </Typography>
       </Box>
 
       {devOtp && (
-        <Alert severity="info" sx={{ fontSize: 13, py: 0.5 }}>
+        <Alert severity="info" sx={{ fontSize: 14, py: 0.5 }}>
           [Dev Mode] Mã OTP thử nghiệm của bạn là: <strong>{devOtp}</strong>
         </Alert>
       )}
 
       {errorMsg && (
-        <Alert severity="error" sx={{ fontSize: 13, py: 0.5 }}>
+        <Alert severity="error" sx={{ fontSize: 14, py: 0.5 }}>
           {errorMsg}
         </Alert>
       )}
@@ -139,11 +139,11 @@ export default function RegisterOtpStep({
         disabled={loading || otp.length < 6 || expirySeconds <= 0}
         startIcon={loading ? <CircularProgress size={18} color="inherit" /> : <CheckCircleRoundedIcon />}
         sx={{
-          py: 1.3,
-          borderRadius: "8px",
+          py: 1.6,
+          borderRadius: "14px",
           fontWeight: 700,
           textTransform: "none",
-          fontSize: 15,
+          fontSize: 16,
           bgcolor: "#0068FF",
           "&:hover": { bgcolor: "#0052CC" },
         }}

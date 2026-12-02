@@ -10,6 +10,7 @@ import { initCallUser } from "./call.action";
 import { useAuthStore } from "../store/useAuthStore";
 import { useChatStore } from "../store/useChatStore";
 import { usePresenceStore } from "../store/usePresenceStore";
+import { useFriendStore } from "../store/useFriendStore";
 import http from "../api/http";
 import { toast } from "react-toastify";
 import { canReadConversation, isUnreadMessage } from "../helpers/readState";
@@ -600,6 +601,7 @@ export const initChat = (accessToken: string, currentUserId: string) => {
   _registerWindowListener('chat:new', handleWindowIncomingMessage);
   _registerWindowListener('message:read', handleReadReceipt);
   _registerWindowListener('presence:update', handlePresenceUpdate);
+  _registerWindowListener('user:updated', handleWindowUserUpdated);
   _registerWindowListener('socket:connect', handleSocketConnect);
   _registerWindowListener('socket:error', handleSocketError);
   _registerWindowListener('socket:disconnect', handleSocketDisconnect);
@@ -1448,6 +1450,94 @@ const handleWindowStopTyping = (event: any) => {
   if (!conversationId || !userId) return;
 
   removeTypingUser(conversationId, userId);
+};
+
+const handleWindowUserUpdated = (event: any) => {
+  const data = event?.detail || {};
+  const userId = data.user_id ?? data.userId;
+  const changes = data.changes || {};
+  if (!userId || !changes || Object.keys(changes).length === 0) return;
+
+  // Patch the same user record wherever it is cached so avatars and names
+  // refresh live after another client saves a profile change.
+  const patchMember = (member: any) => {
+    const id = member?.userId ?? member?.id ?? member?.user_id;
+    if (id !== userId) return member;
+    const next = { ...member };
+    if (changes.displayName !== undefined) {
+      next.displayName = changes.displayName;
+      next.fullName = changes.displayName;
+    }
+    if (changes.username !== undefined) next.username = changes.username;
+    if (changes.avatarUrl !== undefined) next.avatarUrl = changes.avatarUrl;
+    if (changes.bio !== undefined) next.bio = changes.bio;
+    if (changes.phone !== undefined) next.phone = changes.phone;
+    return next;
+  };
+
+  useChatStore.setState((state) => {
+    const nextMessages = changes.displayName === undefined
+      ? state.messagesByConversation
+      : Object.fromEntries(
+          Object.entries(state.messagesByConversation).map(([conversationId, items]) => [
+            conversationId,
+            (items as UiMessage[]).map((message) =>
+              message.senderId === userId
+                ? { ...message, senderName: changes.displayName }
+                : message,
+            ),
+          ]),
+        );
+
+    return {
+      listConversation: state.listConversation.map((conversation) => ({
+        ...conversation,
+        members: (conversation.members || []).map(patchMember),
+      })),
+      conversationDetailById: Object.fromEntries(
+        Object.entries(state.conversationDetailById).map(([conversationId, detail]) => [
+          conversationId,
+          detail
+            ? { ...(detail as any), members: ((detail as any).members || []).map(patchMember) }
+            : detail,
+        ]),
+      ),
+      messagesByConversation: nextMessages,
+    };
+  });
+
+  if (changes.displayName !== undefined || changes.avatarUrl !== undefined || changes.bio !== undefined) {
+    useAuthStore.setState((state) => {
+      const authUser = (state.authData as any)?.data?.user;
+      if (!authUser || authUser.id !== userId) return state;
+      return {
+        authData: {
+          ...(state.authData as any),
+          data: {
+            ...(state.authData as any).data,
+            user: {
+              ...authUser,
+              ...(changes.displayName !== undefined ? { displayName: changes.displayName, fullName: changes.displayName } : {}),
+              ...(changes.avatarUrl !== undefined ? { avatarUrl: changes.avatarUrl } : {}),
+              ...(changes.bio !== undefined ? { bio: changes.bio } : {}),
+            },
+          },
+        },
+      };
+    });
+  }
+
+  useFriendStore.setState((state) => ({
+    friends: state.friends.map((friend) =>
+      friend.id === userId
+        ? {
+            ...friend,
+            ...(changes.displayName !== undefined ? { fullName: changes.displayName } : {}),
+            ...(changes.avatarUrl !== undefined ? { avatarUrl: changes.avatarUrl ?? null } : {}),
+          }
+        : friend,
+    ),
+  }));
 };
 
 const handleWindowIncomingMessage = (event: any) => {

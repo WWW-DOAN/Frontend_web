@@ -27,6 +27,7 @@ import { toast } from "react-toastify";
 
 import { useTrans } from "@/src/common/utilities/hook/trans";
 import { resolveMediaUrl } from "@/src/common/helpers/displayMedia.helpers";
+import { getDirectConversationName } from "@/src/common/helpers/chat.helpers";
 import { chatService } from "@/src/common/service/chat-service";
 import { uploadMedia } from "@/src/common/service/media-service";
 import { useChatStore } from "@/src/common/store/useChatStore";
@@ -229,6 +230,9 @@ export default function ProfileCard({ onAddMember }: ProfileCardProps) {
     (m: any) => m.userId === currentUserId
   );
   const currentUserRole = (currentUserMember as any)?.role;
+  const directName = !isGroup
+    ? getDirectConversationName(members, currentUserId, currentConversation?.name)
+    : (currentConversation?.name ?? t("CHAT.DEFAULT_NAME"));
   const activeSettings = conversationDetail?.settings ?? currentConversation?.settings;
   const canUpdateGroupInfo = isGroup && activeSettings?.permissions?.canUpdateGroupInfo === true;
   const canEdit = isGroup && (currentUserRole === "OWNER" || currentUserRole === "ADMIN" || canUpdateGroupInfo);
@@ -270,19 +274,53 @@ export default function ProfileCard({ onAddMember }: ProfileCardProps) {
   const [nicknameValue, setNicknameValue] = useState("");
 
   const handleOpenEditNickname = () => {
-    setNicknameValue(otherMember?.nickname || otherMember?.displayName || "");
+    setNicknameValue((currentUserMember as any)?.nickname || "");
     setOpenEditNickname(true);
+  };
+
+  const applyNicknameLocally = (conversationId: string, nickname: string) => {
+    const state = useChatStore.getState();
+    const patchMembers = (items: any[]) =>
+      (items || []).map((member: any) =>
+        (member.userId || member.id || member.user_id) === state.currentUserId
+          ? { ...member, nickname }
+          : member
+      );
+
+    useChatStore.setState((current) => {
+      const detail = current.conversationDetailById[conversationId];
+      return {
+        listConversation: current.listConversation.map((conversation) =>
+          conversation.id === conversationId
+            ? { ...conversation, members: patchMembers(conversation.members as any[]) as any }
+            : conversation
+        ),
+        conversationDetailById: detail
+          ? {
+              ...current.conversationDetailById,
+              [conversationId]: {
+                ...detail,
+                members: patchMembers(detail.members as any[]) as any,
+              },
+            }
+          : current.conversationDetailById,
+      };
+    });
   };
 
   const handleSaveNickname = async () => {
     if (!activeConversationId) return;
+    const nickname = nicknameValue.trim();
     try {
-      await chatService.updateConversationSettings(activeConversationId, {
-        nickname: nicknameValue.trim() || undefined,
+      const res = await chatService.updateConversationSettings(activeConversationId, {
+        nickname,
       });
+      applyNicknameLocally(activeConversationId, nickname);
       toast.success("Đã cập nhật biệt danh");
-      await refresh();
       setOpenEditNickname(false);
+      // Sync the rest of the list in the background; the label above already
+      // reflects the new alias without waiting for a refetch.
+      void refresh();
     } catch (error: any) {
       toast.error(error?.response?.data?.message || "Không thể cập nhật biệt danh");
     }
@@ -414,9 +452,7 @@ export default function ProfileCard({ onAddMember }: ProfileCardProps) {
 
         <NameRow>
           <ConversationName title={currentConversation?.name ?? ""}>
-            {isGroup
-              ? (currentConversation?.name ?? t("CHAT.DEFAULT_NAME"))
-              : (otherMember?.nickname || otherMember?.displayName || currentConversation?.name || t("CHAT.DEFAULT_NAME"))}
+            {directName}
           </ConversationName>
 
           {canEdit && isGroup && (

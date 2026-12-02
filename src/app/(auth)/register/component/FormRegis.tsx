@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Grid, Stack, Typography, MenuItem, Select } from "@mui/material";
+import { Box, Grid, Stack, Typography, MenuItem, Select } from "@mui/material";
 import { useTrans } from "@/src/common/utilities/hook/trans";
 import HttpsRoundedIcon from "@mui/icons-material/HttpsRounded";
 import EmailRoundedIcon from "@mui/icons-material/EmailRounded";
@@ -17,6 +17,7 @@ import {
   GridIcon,
   LoginButton,
   Forgot,
+  HelperTextAuth,
   StyledGenderItem,
   StyledGenderSelect,
 } from "../../Auth.styles";
@@ -38,212 +39,235 @@ export default function FormRegis(props: FormRegisProps) {
     loading,
   } = props;
 
+  const fieldError = (name: string) => {
+    const touched = (formik.touched as Record<string, boolean | undefined>)[name];
+    const errors = (formik.errors as Record<string, string | undefined>)[name];
+    return touched && errors ? errors : "";
+  };
 
   return (
-    <Stack gap={2} sx={{ padding: "24px 72px 32px" }}>
-      <form onSubmit={formik.handleSubmit}>
+    <Stack gap={2.5} sx={{ padding: { xs: "24px 20px 28px", sm: "28px 40px 32px" } }}>
+      <form onSubmit={formik.handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
         {/* USERNAME */}
-        <GridPswFrm container size={12}>
-          <GridIcon size={1}>
-            <BadgeRoundedIcon color="action" sx={{ fontSize: 14 }} />
-          </GridIcon>
-          <Grid size={11}>
-            <AuthTextField
-              name="username"
-              value={formik.values.username}
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              placeholder="Username"
-              type="text"
-              fullWidth
-              error={Boolean(formik.touched.username && formik.errors.username)}
-              helperText={formik.touched.username ? formik.errors.username : ""}
-            />
-          </Grid>
-        </GridPswFrm>
+        <Box>
+          <GridPswFrm container size={12} $error={Boolean(fieldError("username"))}>
+            <GridIcon size={1}>
+              <BadgeRoundedIcon color="action" sx={{ fontSize: 20 }} />
+            </GridIcon>
+            <Grid size={11}>
+              <AuthTextField
+                name="username"
+                value={formik.values.username}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                placeholder="Username"
+                type="text"
+                fullWidth
+                error={Boolean(fieldError("username"))}
+              />
+            </Grid>
+          </GridPswFrm>
+          {fieldError("username") && <HelperTextAuth>{fieldError("username")}</HelperTextAuth>}
+        </Box>
 
         {/* EMAIL */}
-        <GridPswFrm container size={12}>
-          <GridIcon size={1}>
-            <EmailRoundedIcon color="action" sx={{ fontSize: 14 }} />
-          </GridIcon>
-          <Grid size={11}>
-            <AuthTextField
-              name="email"
-              value={formik.values.email}
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              placeholder="Email"
-              type="email"
-              fullWidth
-              error={Boolean(formik.touched.email && formik.errors.email)}
-              helperText={formik.touched.email ? formik.errors.email : ""}
-            />
-          </Grid>
-        </GridPswFrm>
+        <Box>
+          <GridPswFrm container size={12} $error={Boolean(fieldError("email"))}>
+            <GridIcon size={1}>
+              <EmailRoundedIcon color="action" sx={{ fontSize: 20 }} />
+            </GridIcon>
+            <Grid size={11}>
+              <AuthTextField
+                name="email"
+                value={formik.values.email}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                placeholder="Email"
+                type="email"
+                fullWidth
+                error={Boolean(fieldError("email"))}
+              />
+            </Grid>
+          </GridPswFrm>
+          {fieldError("email") && <HelperTextAuth>{fieldError("email")}</HelperTextAuth>}
+        </Box>
 
         {/* PHONE */}
-        <GridPswFrm container size={12}>
-          <GridIcon size={1}>
-            <LocalPhoneRoundedIcon color="action" sx={{ fontSize: 14 }} />
-          </GridIcon>
-          <Grid size={11}>
-            <AuthTextField
-              name="phone"
-              value={formik.values.phone ?? ""}
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              placeholder={t("LOGIN.PHONE_PLACEHOLDER")}
-              type="tel"
-              autoComplete="tel"
-              fullWidth
-              inputProps={{ "aria-label": t("SETTINGS.PHONE"), maxLength: 255 }}
-              error={Boolean(formik.touched.phone && formik.errors.phone)}
-              helperText={formik.touched.phone ? formik.errors.phone : ""}
-            />
-          </Grid>
-        </GridPswFrm>
+        <Box>
+          <GridPswFrm container size={12} $error={Boolean(fieldError("phone"))}>
+            <GridIcon size={1}>
+              <LocalPhoneRoundedIcon color="action" sx={{ fontSize: 20 }} />
+            </GridIcon>
+            <Grid size={11}>
+              <AuthTextField
+                name="phone"
+                value={formik.values.phone ?? ""}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                placeholder={t("LOGIN.PHONE_PLACEHOLDER")}
+                type="tel"
+                autoComplete="tel"
+                fullWidth
+                inputProps={{ "aria-label": t("SETTINGS.PHONE"), maxLength: 255 }}
+                error={Boolean(fieldError("phone"))}
+              />
+            </Grid>
+          </GridPswFrm>
+          {fieldError("phone") && <HelperTextAuth>{fieldError("phone")}</HelperTextAuth>}
+        </Box>
 
         {/* PASSWORD */}
-        <GridPswFrm container size={12}>
-          <GridIcon size={1}>
-            <HttpsRoundedIcon color="action" sx={{ fontSize: 14 }} />
-          </GridIcon>
-          <Grid size={11}>
-            <AuthTextField
-              name="password"
-              value={formik.values.password}
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              placeholder={t("LOGIN.PASSWORD_PLACEHOLDER")}
-              type="password"
-              fullWidth
-              error={Boolean(formik.touched.password && formik.errors.password)}
-              helperText={formik.touched.password ? formik.errors.password : ""}
-            />
-          </Grid>
-        </GridPswFrm>
+        <Box>
+          <GridPswFrm container size={12} $error={Boolean(fieldError("password"))}>
+            <GridIcon size={1}>
+              <HttpsRoundedIcon color="action" sx={{ fontSize: 20 }} />
+            </GridIcon>
+            <Grid size={11}>
+              <AuthTextField
+                name="password"
+                value={formik.values.password}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                placeholder={t("LOGIN.PASSWORD_PLACEHOLDER")}
+                type="password"
+                fullWidth
+                error={Boolean(fieldError("password"))}
+              />
+            </Grid>
+          </GridPswFrm>
+          {fieldError("password") && <HelperTextAuth>{fieldError("password")}</HelperTextAuth>}
+        </Box>
 
         {/* CONFIRM PASSWORD */}
-        <GridPswFrm container size={12}>
-          <GridIcon size={1}>
-            <HttpsRoundedIcon color="action" sx={{ fontSize: 14 }} />
-          </GridIcon>
-          <Grid size={11}>
-            <AuthTextField
-              name="confirmPsw"
-              value={formik.values.confirmPsw ?? ""}
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              placeholder={t("REGIS.CONFIRM_PASSWORD_PLACEHOLDER")}
-              type="password"
-              fullWidth
-              error={Boolean(formik.touched.confirmPsw && formik.errors.confirmPsw)}
-              helperText={formik.touched.confirmPsw ? formik.errors.confirmPsw : ""}
-            />
-          </Grid>
-        </GridPswFrm>
+        <Box>
+          <GridPswFrm container size={12} $error={Boolean(fieldError("confirmPsw"))}>
+            <GridIcon size={1}>
+              <HttpsRoundedIcon color="action" sx={{ fontSize: 20 }} />
+            </GridIcon>
+            <Grid size={11}>
+              <AuthTextField
+                name="confirmPsw"
+                value={formik.values.confirmPsw ?? ""}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                placeholder={t("REGIS.CONFIRM_PASSWORD_PLACEHOLDER")}
+                type="password"
+                fullWidth
+                error={Boolean(fieldError("confirmPsw"))}
+              />
+            </Grid>
+          </GridPswFrm>
+          {fieldError("confirmPsw") && <HelperTextAuth>{fieldError("confirmPsw")}</HelperTextAuth>}
+        </Box>
 
         {/* NAME */}
-        <GridPswFrm container size={12}>
-          <GridIcon size={1}>
-            <BadgeRoundedIcon color="action" sx={{ fontSize: 14 }} />
-          </GridIcon>
-          <Grid size={11}>
-            <AuthTextField
-              name="displayName"
-              placeholder={t("REGIS.FULLNAME_PLACEHOLDER")}
-              value={formik.values.displayName ?? ""}
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              fullWidth
-              error={Boolean(formik.touched.displayName && formik.errors.displayName)}
-              helperText={formik.touched.displayName ? formik.errors.displayName : ""}
-            />
-          </Grid>
-        </GridPswFrm>
+        <Box>
+          <GridPswFrm container size={12} $error={Boolean(fieldError("displayName"))}>
+            <GridIcon size={1}>
+              <BadgeRoundedIcon color="action" sx={{ fontSize: 20 }} />
+            </GridIcon>
+            <Grid size={11}>
+              <AuthTextField
+                name="displayName"
+                placeholder={t("REGIS.FULLNAME_PLACEHOLDER")}
+                value={formik.values.displayName ?? ""}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                fullWidth
+                error={Boolean(fieldError("displayName"))}
+              />
+            </Grid>
+          </GridPswFrm>
+          {fieldError("displayName") && <HelperTextAuth>{fieldError("displayName")}</HelperTextAuth>}
+        </Box>
 
         {/* DOB */}
-        <GridPswFrm container size={12}>
-          <GridIcon size={1}>
-            <CakeIcon color="action" sx={{ fontSize: 14 }} />
-          </GridIcon>
-          <Grid size={11}>
-            <AuthTextField
-              name="dateOfBirth"
-              value={formik.values.dateOfBirth ?? ""}
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              type="date"
-              fullWidth
-              error={Boolean(formik.touched.dateOfBirth && formik.errors.dateOfBirth)}
-              helperText={formik.touched.dateOfBirth ? formik.errors.dateOfBirth : ""}
-            />
-          </Grid>
-        </GridPswFrm>
+        <Box>
+          <GridPswFrm container size={12} $error={Boolean(fieldError("dateOfBirth"))}>
+            <GridIcon size={1}>
+              <CakeIcon color="action" sx={{ fontSize: 20 }} />
+            </GridIcon>
+            <Grid size={11}>
+              <AuthTextField
+                name="dateOfBirth"
+                value={formik.values.dateOfBirth ?? ""}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                type="date"
+                fullWidth
+                error={Boolean(fieldError("dateOfBirth"))}
+              />
+            </Grid>
+          </GridPswFrm>
+          {fieldError("dateOfBirth") && <HelperTextAuth>{fieldError("dateOfBirth")}</HelperTextAuth>}
+        </Box>
 
         {/* GENDER */}
-        <StyledGenderSelect
-          name="gender"
-          value={formik.values.gender ?? ""}
-          onChange={formik.handleChange as any}
-          fullWidth
-          displayEmpty
-          renderValue={(value) => {
-            if (!value) return "Chọn giới tính";
+        <Box>
+          <StyledGenderSelect
+            name="gender"
+            value={formik.values.gender ?? ""}
+            onChange={formik.handleChange as any}
+            fullWidth
+            displayEmpty
+            error={Boolean(fieldError("gender"))}
+            renderValue={(value) => {
+              if (!value) return "Chọn giới tính";
 
-            if (value === "male")
+              if (value === "male")
+                return (
+                  <Stack direction="row" spacing={1} alignItems="center">
+                    <MaleIcon fontSize="small" sx={{ color: "#1976D2" }} />
+                    <Typography fontSize={15}>Nam</Typography>
+                  </Stack>
+                );
+
+              if (value === "female")
+                return (
+                  <Stack direction="row" spacing={1} alignItems="center">
+                    <FemaleIcon fontSize="small" sx={{ color: "#E91E63" }} />
+                    <Typography fontSize={15}>Nữ</Typography>
+                  </Stack>
+                );
+
               return (
                 <Stack direction="row" spacing={1} alignItems="center">
-                  <MaleIcon fontSize="small" sx={{ color: "#1976D2" }} />
-                  <Typography fontSize={14}>Nam</Typography>
+                  <TransgenderIcon fontSize="small" sx={{ color: "#9C27B0" }} />
+                  <Typography fontSize={15}>Khác</Typography>
                 </Stack>
               );
+            }}
+          >
+            <StyledGenderItem value="" disabled>
+              Chọn giới tính
+            </StyledGenderItem>
 
-            if (value === "female")
-              return (
-                <Stack direction="row" spacing={1} alignItems="center">
-                  <FemaleIcon fontSize="small" sx={{ color: "#E91E63" }} />
-                  <Typography fontSize={14}>Nữ</Typography>
-                </Stack>
-              );
+            <StyledGenderItem value="male">
+              <Stack direction="row" spacing={1} alignItems="center">
+                <MaleIcon fontSize="small" sx={{ color: "#1976D2" }} />
+                <Typography fontSize={15}>Nam</Typography>
+              </Stack>
+            </StyledGenderItem>
 
-            return (
+            <StyledGenderItem value="female">
+              <Stack direction="row" spacing={1} alignItems="center">
+                <FemaleIcon fontSize="small" sx={{ color: "#E91E63" }} />
+                <Typography fontSize={15}>Nữ</Typography>
+              </Stack>
+            </StyledGenderItem>
+
+            <StyledGenderItem value="other">
               <Stack direction="row" spacing={1} alignItems="center">
                 <TransgenderIcon fontSize="small" sx={{ color: "#9C27B0" }} />
-                <Typography fontSize={14}>Khác</Typography>
+                <Typography fontSize={15}>Khác</Typography>
               </Stack>
-            );
-          }}
-        >
-          <StyledGenderItem value="" disabled>
-            Chọn giới tính
-          </StyledGenderItem>
-
-          <StyledGenderItem value="male">
-            <Stack direction="row" spacing={1} alignItems="center">
-              <MaleIcon fontSize="small" sx={{ color: "#1976D2" }} />
-              <Typography fontSize={14}>Nam</Typography>
-            </Stack>
-          </StyledGenderItem>
-
-          <StyledGenderItem value="female">
-            <Stack direction="row" spacing={1} alignItems="center">
-              <FemaleIcon fontSize="small" sx={{ color: "#E91E63" }} />
-              <Typography fontSize={14}>Nữ</Typography>
-            </Stack>
-          </StyledGenderItem>
-
-          <StyledGenderItem value="other">
-            <Stack direction="row" spacing={1} alignItems="center">
-              <TransgenderIcon fontSize="small" sx={{ color: "#9C27B0" }} />
-              <Typography fontSize={14}>Khác</Typography>
-            </Stack>
-          </StyledGenderItem>
-        </StyledGenderSelect>
+            </StyledGenderItem>
+          </StyledGenderSelect>
+          {fieldError("gender") && <HelperTextAuth>{fieldError("gender")}</HelperTextAuth>}
+        </Box>
 
         {errorMsg ? (
-          <Typography color="error" fontSize={13} sx={{ mt: 1 }}>
+          <Typography color="error" fontSize={14} sx={{ mt: 0.5 }}>
             {errorMsg}
           </Typography>
         ) : null}

@@ -12,10 +12,10 @@ export const Page = styled(Stack)({
 
 export const Content = styled(Stack)({
     width: "100%",
-    maxWidth: 520,
-    margin: "clamp(20px, 6vh, 56px) auto",
+    maxWidth: 560,
+    margin: "clamp(24px, 7vh, 64px) auto",
     alignItems: "center",
-    padding: "0 16px",
+    padding: "0 20px",
 });
 
 export const LogoWrap = styled(Box)({
@@ -25,23 +25,22 @@ export const LogoWrap = styled(Box)({
 
 export const Subtitle = styled(Typography)({
     textAlign: "center",
-    color: "var(--app-text)",
-    fontSize: 18,
+    color: "var(--app-text-secondary)",
+    fontSize: 19,
     fontWeight: 400,
-    lineHeight: 1.4,
+    lineHeight: 1.5,
     whiteSpace: "pre-line",
 });
 
 export const Card = styled(Box)({
     width: "100%",
     backgroundColor: "var(--app-surface)",
-    borderRadius: 12,
+    borderRadius: 24,
     border: "1px solid var(--app-border)",
     overflow: "hidden",
-    boxShadow: "0 6px 24px rgba(26,43,67,0.08)",
+    boxShadow: "0 18px 50px rgba(15,23,42,0.08)",
     display: "flex",
     flexDirection: "column",
-    minHeight: "clamp(500px, 68vh, 600px)",
 });
 
 export const TabContainer = styled(Box)({
@@ -58,7 +57,7 @@ export const CardHeader = styled(Box)({
 
 /* ===== Tabs ===== */
 export const Tabs = styled(TabList)({
-    minHeight: 52,
+    minHeight: 64,
     "& .MuiTabs-flexContainer": {
         justifyContent: "center",
         gap: 12,
@@ -77,10 +76,10 @@ export const Tabs = styled(TabList)({
 
 export const TabItem = styled(Tab)({
     textTransform: "none",
-    fontWeight: 700,
-    fontSize: 16,
-    minHeight: 52,
-    padding: "0 12px",
+    fontWeight: 600,
+    fontSize: 17,
+    minHeight: 64,
+    padding: "0 20px",
     color: "var(--app-text)",
     "&.Mui-selected": {
         color: "var(--app-accent)",
@@ -88,7 +87,7 @@ export const TabItem = styled(Tab)({
     "@media (max-width: 480px)": {
         flex: 1,
         minWidth: 0,
-        fontSize: 13,
+        fontSize: 14,
         padding: "0 6px",
         lineHeight: 1.25,
         whiteSpace: "normal",
@@ -97,7 +96,7 @@ export const TabItem = styled(Tab)({
 
 export const Panel = styled(TabPanel)({
     flex: 1,
-    padding: "24px 24px 28px",
+    padding: "28px 32px 32px",
     display: "flex",
     flexDirection: "column",
 });
@@ -153,16 +152,20 @@ export const AuthTextField = styled(TextField)({
     "& .MuiOutlinedInput-root": {
         height: "100%",
         padding: 0,
-        fontSize: 14,
+        fontSize: 16,
         borderRadius: 10,
         backgroundColor: "transparent",
+    },
+    "& .MuiInputBase-input::placeholder": {
+        color: "var(--app-text-muted)",
+        opacity: 1,
     },
     "& .MuiOutlinedInput-notchedOutline": { border: "none" },
     "& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline": { border: "none" },
     "& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline": { border: "none" },
 
     "& .MuiInputBase-input": { padding: "0px" },
-    "& .MuiOutlinedInput-input": { padding: "8px" },
+    "& .MuiOutlinedInput-input": { padding: "16px 12px 16px 14px" },
 
     /* ===== Autofill fix ===== */
     "& input:-webkit-autofill": {
@@ -175,23 +178,40 @@ export const AuthTextField = styled(TextField)({
 
 });
 
-export const GridPswFrm = styled(Grid)({
-    alignItems: "stretch",
-    borderBottom: "1px solid var(--app-border)",
-});
+export const GridPswFrm = styled(Grid, {
+    shouldForwardProp: (prop) => prop !== "$error",
+})<{ $error?: boolean }>(({ $error }) => ({
+    alignItems: "center",
+    minHeight: 58,
+    border: "1.5px solid var(--app-border)",
+    borderRadius: 14,
+    backgroundColor: "var(--app-surface)",
+    transition: "border-color 0.18s ease, box-shadow 0.18s ease",
+    "&:hover": {
+        borderColor: $error ? "#ef4444" : "var(--app-text-muted)",
+    },
+    "&:focus-within": {
+        borderColor: $error ? "#ef4444" : "var(--app-accent)",
+        boxShadow: $error
+            ? "0 0 0 4px rgba(239,68,68,0.10)"
+            : "0 0 0 4px rgba(5,115,255,0.10)",
+    },
+}));
 
 
 export const GridIcon = styled(Grid)({
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
+    paddingLeft: 16,
+    paddingRight: 6,
 });
 
 export const LoginButton = styled(Button)({
     backgroundColor: "#0190f3",
     color: "#fff",
-    height: 40,
-    borderRadius: 24,
+    height: 52,
+    borderRadius: 14,
     textTransform: "none",
     fontWeight: 600,
     fontSize: 16,
@@ -203,7 +223,7 @@ export const LoginButton = styled(Button)({
 });
 
 export const Forgot = styled(Typography)({
-    fontSize: 14,
+    fontSize: 15,
     display: "flex",
     justifyContent: "center",
     color: "var(--app-text-secondary)",
@@ -217,10 +237,10 @@ export const ToRegisPage = styled(Forgot)({
     color: "var(--app-accent)",
 });
 export const AuthHeader = styled(Typography)({
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: 700,
     color: "var(--app-accent)",
-    padding: "14px 0",
+    padding: "16px 0",
     textAlign: "center",
 });
 
@@ -239,8 +259,8 @@ export const countryMenuProps = {
     },
 };
 export const StyledGenderSelect = styled(Select)(({ theme }) => ({
-    height: 42,
-    borderRadius: 10,
+    height: 58,
+    borderRadius: 14,
     backgroundColor: "var(--app-surface)",
 
     "& .MuiOutlinedInput-notchedOutline": {
@@ -257,8 +277,8 @@ export const StyledGenderSelect = styled(Select)(({ theme }) => ({
     },
 
     "& .MuiSelect-select": {
-        padding: "10px 12px",
-        fontSize: 14,
+        padding: "14px 16px",
+        fontSize: 16,
         display: "flex",
         alignItems: "center",
     },
@@ -285,8 +305,9 @@ export const StyledGenderItem = styled(MenuItem)({
 });
 
 export const HelperTextAuth = styled(Typography)(({ theme }) => ({
-    fontSize: "11px",
-    lineHeight: 1.2,
-    color: theme.palette.error.main, 
-    marginTop: "8px",
+    fontSize: "12.5px",
+    lineHeight: 1.3,
+    color: theme.palette.error.main,
+    marginTop: "6px",
+    marginLeft: "4px",
 }));

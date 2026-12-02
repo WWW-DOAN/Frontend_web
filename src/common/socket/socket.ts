@@ -172,6 +172,18 @@ export const connectSocket = (accessToken?: string, userId?: string) => {
         );
 
         stompClient?.subscribe(
+          "/topic/user-updates",
+          (message: IMessage) => {
+            try {
+              const data = JSON.parse(message.body);
+              window.dispatchEvent(new CustomEvent("user:updated", { detail: data }));
+            } catch (err) {
+              console.error("Failed to parse user update:", err);
+            }
+          },
+        );
+
+        stompClient?.subscribe(
           "/topic/presence-updates",
           (message: IMessage) => {
             console.log('[STOMP presence-updates] raw message.body:', message.body);
