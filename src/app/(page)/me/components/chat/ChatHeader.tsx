@@ -5,6 +5,7 @@ import { useTrans } from "@/src/common/utilities/hook/trans";
 import AppAvatar from "@/src/shared/component/Avatar";
 import { resolveMediaUrl } from "@/src/common/helpers/displayMedia.helpers";
 import { Box, IconButton, Typography, useMediaQuery, Tooltip } from "@mui/material";
+import CheckBoxOutlinedIcon from "@mui/icons-material/CheckBoxOutlined";
 import { styled } from "@mui/material/styles";
 import PhoneIcon from "@mui/icons-material/Phone";
 import VideoCallIcon from "@mui/icons-material/VideoCall";
@@ -22,6 +23,8 @@ interface ChatHeaderProps {
   conversationId: string | null;
   onToggleSearch?: () => void;
   onToggleInfo?: () => void;
+  onSelectMessages?: () => void;
+  selectingMessages?: boolean;
   onBackClick?: () => void;
 }
 
@@ -115,6 +118,8 @@ export default function ChatHeader({
   conversationId,
   onToggleSearch,
   onToggleInfo,
+  onSelectMessages,
+  selectingMessages,
   onBackClick,
 }: ChatHeaderProps) {
   const isMobile = useMediaQuery('(max-width:767px)');
@@ -257,7 +262,14 @@ export default function ChatHeader({
             <ActionBtn aria-label="Gọi video nhóm" onClick={() => conversationId && startGroupCall(conversationId, "VIDEO")}><VideoCallIcon fontSize="small" /></ActionBtn>
           </>
         )}
-        <ActionBtn aria-label={t("CHAT.SEARCH")} onClick={onToggleSearch}><SearchIcon fontSize="small" /></ActionBtn>
+         {onSelectMessages && (
+           <Tooltip title="Chọn nhiều tin nhắn">
+             <ActionBtn aria-label="Chọn nhiều tin nhắn" aria-pressed={Boolean(selectingMessages)} onClick={onSelectMessages}>
+               <CheckBoxOutlinedIcon fontSize="small" />
+             </ActionBtn>
+           </Tooltip>
+         )}
+         <ActionBtn aria-label={t("CHAT.SEARCH")} onClick={onToggleSearch}><SearchIcon fontSize="small" /></ActionBtn>
         <ActionBtn aria-label={t("CHAT.INFO")} onClick={onToggleInfo}><ViewSidebarOutlinedIcon fontSize="small" /></ActionBtn>
       </Actions>
       {profileUserId && (

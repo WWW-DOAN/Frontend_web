@@ -10,7 +10,7 @@ import PhoneInTalkIcon from "@mui/icons-material/PhoneInTalk";
 import VideocamIcon from "@mui/icons-material/Videocam";
 
 import ChatHeader from "./ChatHeader";
-import MessageList from "./MessageList";
+import MessageList, { canSelectMessage } from "./MessageList";
 import ChatInput from "./ChatInput";
 import PollsListDialog from "./PollsListDialog";
 import CreatePollModal from "./CreatePollModal";
@@ -119,7 +119,13 @@ export default function ChatPanel({
   const [showScrollbar, setShowScrollbar] = useState(false);
   const [replyMessageId, setReplyMessageId] = useState<string | null>(null);
   const [replyMessageData, setReplyMessageData] = useState<{ messageId: string; body: string; senderName?: string } | null>(null);
-  const [forwardTarget, setForwardTarget] = useState<{ messageId: string; conversationId: string } | null>(null);
+  const [forwardTarget, setForwardTarget] = useState<{
+    messageIds: string[];
+    conversationId: string;
+    fromSelection?: boolean;
+  } | null>(null);
+  const [selection, setSelection] = useState<{ conversationId: string; ids: Set<string> } | null>(null);
+  const [savingSelection, setSavingSelection] = useState(false);
   const [mediaPreview, setMediaPreview] = useState<{ open: boolean; mediaList: MediaPreviewItem[]; initialIndex: number }>({
     open: false,
     mediaList: [],
@@ -292,6 +298,34 @@ export default function ChatPanel({
     () => buildPollTimeline(messagesByConversation[conversationId] || [], polls),
     [messagesByConversation, conversationId, polls]
   );
+  const activeSelection = selection?.conversationId === conversationId ? selection : null;
+  const eligibleMessages = useMemo(() => messages.filter(canSelectMessage), [messages]);
+  const selectedIds = activeSelection
+    ? new Set(eligibleMessages.filter((message) => activeSelection.ids.has(message.messageId)).map((message) => message.messageId))
+    : undefined;
+  const unsavedSelectedIds = [...(selectedIds ?? [])].filter((id) => !savedMessageIds.has(id));
+
+  useEffect(() => {
+    setSelection(null);
+    setForwardTarget(null);
+  }, [conversationId]);
+
+  const toggleMessageSelection = (messageId: string) => {
+    setSelection((previous) => {
+      const ids = new Set(previous?.conversationId === conversationId ? previous.ids : []);
+      if (ids.has(messageId)) ids.delete(messageId);
+      else ids.add(messageId);
+      return { conversationId, ids };
+    });
+  };
+
+  const removeCompletedSelection = (completed: ReadonlySet<string>) => {
+    setSelection((previous) => {
+      if (previous !== activeSelection || !previous) return previous;
+      const ids = new Set([...previous.ids].filter((id) => !completed.has(id)));
+      return { ...previous, ids };
+    });
+  };
 
   const pagination = paginationByConversation[conversationId];
   const loadingMore = pagination?.loadingMore;
@@ -433,17 +467,42 @@ export default function ChatPanel({
     void refreshSavedMessageIds();
   }, [refreshSavedMessageIds]);
 
-  const handleSaveMessage = useCallback(async (messageId: string) => {
-    try {
-      const response = await chatService.saveMessage(messageId);
-      if (!response.ok) throw new Error("save failed");
-      setSavedMessageIds((prev) => new Set(prev).add(messageId));
-      setSaveToast({ open: true, message: "Đã lưu tin nhắn", severity: "success" });
-    } catch (err) {
-      console.error("[ChatPanel] save message failed:", err);
-      setSaveToast({ open: true, message: "Không thể lưu tin nhắn. Vui lòng thử lại.", severity: "error" });
+  const saveMessages = useCallback(async (messageIds: string[]) => {
+    const saved = new Set<string>();
+    for (const id of messageIds) {
+      try {
+        const response = await chatService.saveMessage(id);
+        if (response.ok) saved.add(id);
+      } catch {
+        // Keep failed messages selected so the user can retry.
+      }
     }
+    const failed = messageIds.length - saved.size;
+    setSavedMessageIds((prev) => new Set([...prev, ...saved]));
+    setSaveToast({
+      open: true,
+      severity: failed ? "error" : "success",
+      message: failed
+        ? `Đã lưu ${saved.size}/${messageIds.length} tin nhắn. Vui lòng thử lại các tin chưa lưu.`
+        : `Đã lưu ${saved.size} tin nhắn`,
+    });
+    return saved;
   }, []);
+
+  const handleSaveSelection = async () => {
+    if (savingSelection || unsavedSelectedIds.length === 0) return;
+    setSavingSelection(true);
+    try {
+      const saved = await saveMessages(unsavedSelectedIds);
+      if (saved.size === unsavedSelectedIds.length) {
+        setSelection((previous) => previous === activeSelection ? null : previous);
+      } else {
+        removeCompletedSelection(new Set([...saved, ...savedMessageIds]));
+      }
+    } finally {
+      setSavingSelection(false);
+    }
+  };
 
   const handleUnsaveMessage = useCallback(async (messageId: string) => {
     try {
@@ -578,6 +637,10 @@ export default function ChatPanel({
           error={error}
           onToggleSearch={onToggleSearch}
           onToggleInfo={onToggleInfo}
+          selectingMessages={Boolean(activeSelection)}
+          onSelectMessages={!savingSelection && (activeSelection || eligibleMessages.length)
+            ? () => setSelection(activeSelection ? null : { conversationId, ids: new Set() })
+            : undefined}
           onBackClick={onBackClick}
         />
       </HeaderWrap>
@@ -747,9 +810,12 @@ export default function ChatPanel({
           onDeleteMessage={(conversationId, messageId) => { const msg = messages.find((m) => m.messageId === messageId); return deleteMessage(conversationId, messageId, msg?.createdAt ?? Date.now()); }}
           onScroll={handleScroll}
           showScrollbar={showScrollbar}
-          onForwardMessage={(msgId, convId) => setForwardTarget({ messageId: msgId, conversationId: convId })}
+          onForwardMessage={(msgId, convId) => setForwardTarget({ messageIds: [msgId], conversationId: convId })}
+          selectedMessageIds={selectedIds}
+          selectionBusy={savingSelection}
+          onSelectMessage={toggleMessageSelection}
           savedMessageIds={savedMessageIds}
-          onSaveMessage={handleSaveMessage}
+          onSaveMessage={(id) => void saveMessages([id])}
           onUnsaveMessage={handleUnsaveMessage}
           focusedMessageId={focusedMessageId}
           onEditMessage={editMessage}
@@ -787,7 +853,30 @@ export default function ChatPanel({
         />
       )}
 
-      <InputWrap>
+      {selectedIds && (
+        <Box
+          role="group"
+          aria-label="Thao tác với tin nhắn đã chọn"
+          sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1, p: 1.5, bgcolor: "background.paper", borderTop: 1, borderColor: "divider", flexShrink: 0 }}
+        >
+          <Typography role="status" variant="body2" sx={{ flexGrow: 1 }}>
+            Đã chọn {selectedIds.size} tin nhắn
+          </Typography>
+          <Button size="small" disabled={savingSelection} onClick={() => setSelection(null)}>Hủy chọn</Button>
+          <Button size="small" disabled={unsavedSelectedIds.length === 0 || savingSelection} onClick={handleSaveSelection}>
+            {savingSelection ? "Đang lưu…" : "Lưu"}
+          </Button>
+          <Button
+            size="small"
+            variant="contained"
+            disabled={selectedIds.size === 0 || savingSelection}
+            onClick={() => setForwardTarget({ messageIds: [...selectedIds], conversationId, fromSelection: true })}
+          >
+            Chuyển tiếp
+          </Button>
+        </Box>
+      )}
+      <InputWrap sx={{ display: selectedIds ? "none" : undefined }}>
         <ChatInput
           disabled={!canSend}
           canSendMedia={canSendMedia}
@@ -810,12 +899,19 @@ export default function ChatPanel({
         />
       </InputWrap>
 
-      {forwardTarget && (
+      {forwardTarget?.conversationId === conversationId && (
         <ForwardMessageDialog
           open={true}
-          onClose={() => setForwardTarget(null)}
-          messageId={forwardTarget.messageId}
+          onClose={() => setForwardTarget((previous) => previous === forwardTarget ? null : previous)}
+          messageIds={forwardTarget.messageIds}
           conversationId={forwardTarget.conversationId}
+          onForwarded={forwardTarget.fromSelection ? (completed, done) => {
+            if (done) {
+              setSelection((previous) => previous === activeSelection ? null : previous);
+            } else {
+              removeCompletedSelection(completed);
+            }
+          } : undefined}
         />
       )}
 

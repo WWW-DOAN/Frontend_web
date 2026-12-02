@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { v4 as uuidv4 } from "uuid";
+import { toast } from "react-toastify";
 import {
   Dialog,
   DialogTitle,
@@ -17,6 +18,7 @@ import {
   CircularProgress,
   Box,
   Typography,
+  Alert,
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import { useChatStore } from "@/src/common/store/useChatStore";
@@ -41,19 +43,25 @@ const SearchField = styled(TextField)({
 interface ForwardMessageDialogProps {
   open: boolean;
   onClose: () => void;
-  messageId: string;
+  messageIds: string[];
   conversationId: string;
+  onForwarded?: (completed: ReadonlySet<string>, done: boolean) => void;
 }
+
+type ForwardRequest = Parameters<typeof chatService.forwardMessage>[0];
+const MAX_TARGETS = 20;
 
 export default function ForwardMessageDialog({
   open,
   onClose,
-  messageId,
+  messageIds,
   conversationId,
+  onForwarded,
 }: ForwardMessageDialogProps) {
   const [search, setSearch] = useState("");
   const [sending, setSending] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [pending, setPending] = useState<ForwardRequest[] | null>(null);
   const t = useTrans();
 
   const listConversation = useChatStore((s) => s.listConversation);
@@ -66,25 +74,41 @@ export default function ForwardMessageDialog({
 
   const handleToggle = (id: string) => {
     setSelectedIds((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+      prev.includes(id) ? prev.filter((x) => x !== id) :
+        prev.length < MAX_TARGETS ? [...prev, id] : prev
     );
   };
 
   const handleForward = async () => {
-    if (selectedIds.length === 0) return;
+    if (selectedIds.length === 0 || sending) return;
+    const requests = pending ?? messageIds.map((id): ForwardRequest => ({
+      forward_id: uuidv4(),
+      source_message_id: id,
+      targets: selectedIds.map((cid) => ({
+        message_id: uuidv4(),
+        conversation_id: cid,
+      })),
+    }));
+    const failed: ForwardRequest[] = [];
+    const completed = new Set<string>();
     setSending(true);
     try {
-      await chatService.forwardMessage({
-        forward_id: uuidv4(),
-        source_message_id: messageId,
-        targets: selectedIds.map((cid) => ({
-          message_id: uuidv4(),
-          conversation_id: cid,
-        })),
-      });
-      onClose();
-    } catch (err) {
-      console.error("Forward error:", err);
+      for (const request of requests) {
+        try {
+          const response = await chatService.forwardMessage(request);
+          if (!response.ok) throw new Error("Forward failed");
+          completed.add(request.source_message_id);
+        } catch {
+          // Reuse the same request IDs when retrying, including after a lost response.
+          failed.push(request);
+        }
+      }
+      setPending(failed.length ? failed : null);
+      if (completed.size) onForwarded?.(completed, failed.length === 0);
+      if (failed.length === 0) {
+        toast.success(`Đã chuyển tiếp ${messageIds.length} tin nhắn`);
+        onClose();
+      }
     } finally {
       setSending(false);
     }
@@ -94,16 +118,23 @@ export default function ForwardMessageDialog({
     if (!open) {
       setSearch("");
       setSelectedIds([]);
+      setPending(null);
     }
   }, [open]);
 
   return (
-    <StyledDialog open={open} onClose={onClose}>
+    <StyledDialog open={open} onClose={sending ? undefined : onClose}>
       <DialogTitle sx={{ fontSize: 16, fontWeight: 700, pb: 1 }}>
-        {t("FORWARD.TITLE")}
+        {messageIds.length > 1 ? `Chuyển tiếp ${messageIds.length} tin nhắn` : t("FORWARD.TITLE")}
       </DialogTitle>
 
       <DialogContent sx={{ px: 2, py: 1 }}>
+        {pending && (
+          <Alert severity="warning" sx={{ mb: 1 }}>
+            Đã chuyển tiếp {messageIds.length - pending.length}/{messageIds.length} tin nhắn.
+            Bạn có thể thử lại các tin chưa gửi.
+          </Alert>
+        )}
         <SearchField
           fullWidth
           size="small"
@@ -124,6 +155,8 @@ export default function ForwardMessageDialog({
               <ListItemButton
                 key={c.id}
                 selected={selectedIds.includes(c.id)}
+                aria-pressed={selectedIds.includes(c.id)}
+                disabled={sending || Boolean(pending) || (selectedIds.length >= MAX_TARGETS && !selectedIds.includes(c.id))}
                 onClick={() => handleToggle(c.id)}
                 sx={{ borderRadius: 1, mb: 0.5 }}
               >
@@ -149,7 +182,7 @@ export default function ForwardMessageDialog({
       </DialogContent>
 
       <DialogActions sx={{ px: 2, pb: 2 }}>
-        <Button onClick={onClose} size="small" sx={{ textTransform: "none" }}>
+        <Button onClick={onClose} disabled={sending} size="small" sx={{ textTransform: "none" }}>
           {t("FORWARD.CANCEL")}
         </Button>
         <Button
@@ -162,7 +195,7 @@ export default function ForwardMessageDialog({
           {sending ? (
             <CircularProgress size={16} sx={{ color: "#fff" }} />
           ) : (
-            t("FORWARD.FORWARD_BUTTON", { count: selectedIds.length })
+            pending ? "Thử lại" : t("FORWARD.FORWARD_BUTTON", { count: selectedIds.length })
           )}
         </Button>
       </DialogActions>

@@ -48,6 +48,7 @@ import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined
 import SmartToyOutlinedIcon from "@mui/icons-material/SmartToyOutlined";
 import ReactMarkdown from "react-markdown";
 import MoreHorizOutlinedIcon from "@mui/icons-material/MoreHorizOutlined";
+import CheckBoxOutlinedIcon from "@mui/icons-material/CheckBoxOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import DoneAllRoundedIcon from "@mui/icons-material/DoneAllRounded";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
@@ -115,6 +116,7 @@ interface MessageItemProps {
   reactions?: ReactionDto[];
   onReply?: () => void;
   onForward?: () => void;
+  onSelect?: () => void;
   onPin?: () => void;
   onUnpin?: () => void;
   isSaved?: boolean;
@@ -741,6 +743,7 @@ const MessageItem: React.FC<MessageItemProps> = ({
   reactions = [],
   onReply,
   onForward,
+  onSelect,
   onPin,
   onUnpin,
   isSaved = false,
@@ -1981,6 +1984,18 @@ const MessageItem: React.FC<MessageItemProps> = ({
                   sx={{ mr: 1.2, fontSize: 18 }}
                 />
                 {t("CHAT.ACTION_FORWARD")}
+              </MenuItem>
+            ) : null,
+            onSelect ? (
+              <MenuItem
+                key="select"
+                onClick={() => {
+                  setAnchorEl(null);
+                  onSelect();
+                }}
+              >
+                <CheckBoxOutlinedIcon sx={{ mr: 1.2, fontSize: 18 }} />
+                Chọn nhiều tin nhắn
               </MenuItem>
             ) : null,
             onSave && !isSaved ? (

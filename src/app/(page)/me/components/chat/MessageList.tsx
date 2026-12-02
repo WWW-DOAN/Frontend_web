@@ -1,6 +1,6 @@
 "use client";
 
-import { Box, CircularProgress, Typography, Avatar, Tooltip } from "@mui/material";
+import { Box, Checkbox, CircularProgress, Typography, Avatar, Tooltip } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import { useMemo } from "react";
 import { PaginationState, UiMessage, AttachmentDto } from "@/src/common/interface/chat-interface";
@@ -30,6 +30,9 @@ interface MessageListProps {
   onScroll: () => void;
   showScrollbar: boolean;
   onForwardMessage?: (messageId: string, conversationId: string) => void;
+  selectedMessageIds?: ReadonlySet<string>;
+  selectionBusy?: boolean;
+  onSelectMessage?: (messageId: string) => void;
   onEditMessage?: (conversationId: string, messageId: string, newBody: string, createdAt: number) => void;
   onImageClick?: (url: string, mediaList: AttachmentDto[], index: number) => void;
   savedMessageIds?: Set<string>;
@@ -40,6 +43,12 @@ interface MessageListProps {
   onRefreshPolls?: () => void;
   onEditPoll?: (poll: ConversationPoll) => void;
   onOpenPoll?: (pollId: string) => void;
+}
+
+export function canSelectMessage(message: UiMessage) {
+  return !message.isDeleted && !message.pending && !message.failed &&
+    message.type !== "system" && message.message_type !== "system" &&
+    message.system_event_type !== POLL_CARD_EVENT;
 }
 
 const MessagesWrap = styled(Box, {
@@ -142,6 +151,9 @@ export default function MessageList({
   onScroll,
   showScrollbar,
   onForwardMessage,
+  selectedMessageIds,
+  selectionBusy,
+  onSelectMessage,
   onEditMessage,
   onImageClick,
   savedMessageIds,
@@ -331,6 +343,10 @@ export default function MessageList({
             const grouping = getGroupingInfo(msg, index);
             const isLastMessage = index === messages.length - 1;
             const readers = messageReaders(msg, currentUserId, otherMembers, readReceipts);
+            const selectable = canSelectMessage(msg);
+            const selecting = selectedMessageIds !== undefined;
+            const selected = selectedMessageIds?.has(msg.messageId) ?? false;
+            const canToggle = selecting && selectable && !selectionBusy;
 
             return (
               <Box
@@ -352,56 +368,84 @@ export default function MessageList({
                     <DateLabel>{formatDateLabel(msg.createdAt)}</DateLabel>
                   </DateSeparator>
                 )}
-                <MessageItem
-                  id={msg.messageId}
-                  content={msg.isDeleted ? t("CHAT.MESSAGE_DELETED") : msg.body}
-                  sender={
-                    mine ? undefined : {
-                      id: msg.senderId,
-                      name: resolveSenderName(msg),
-                      avatar: (() => {
-                        if (isZaiBotMessage(msg)) {
-                          return "https://res.cloudinary.com/dokskn4kz/image/upload/v1794724426/zalo-chat/zai_bot_avatar.png";
+                <Box
+                   onClick={canToggle ? () => onSelectMessage?.(msg.messageId) : undefined}
+                   sx={selecting ? {
+                     display: "flex",
+                     alignItems: "center",
+                     borderRadius: 1,
+                     bgcolor: selected ? "var(--app-item-active)" : undefined,
+                     cursor: canToggle ? "pointer" : undefined,
+                     "&:hover": canToggle && !selected ? { bgcolor: "var(--app-item-hover)" } : undefined,
+                   } : undefined}
+                 >
+                   {selecting && (
+                     <Checkbox
+                       size="small"
+                       checked={selected}
+                       disabled={!canToggle}
+                       onClick={(event) => event.stopPropagation()}
+                       onChange={() => onSelectMessage?.(msg.messageId)}
+                       slotProps={{ input: {
+                         "aria-label": `Chọn tin nhắn: ${msg.body?.trim().slice(0, 80) || "tệp đính kèm"}`,
+                       } }}
+                       sx={{ ml: 0.5, flexShrink: 0 }}
+                     />
+                   )}
+                  <Box inert={selecting} sx={{ flex: 1, minWidth: 0 }}>
+                    <MessageItem
+                      id={msg.messageId}
+                      content={msg.isDeleted ? t("CHAT.MESSAGE_DELETED") : msg.body}
+                      sender={
+                        mine ? undefined : {
+                          id: msg.senderId,
+                          name: resolveSenderName(msg),
+                          avatar: (() => {
+                            if (isZaiBotMessage(msg)) {
+                              return "https://res.cloudinary.com/dokskn4kz/image/upload/v1794724426/zalo-chat/zai_bot_avatar.png";
+                            }
+                            const member = members?.find((m) => m.userId === msg.senderId);
+                            return resolveMediaUrl(member?.avatarUrl) || undefined;
+                          })(),
                         }
-                        const member = members?.find((m) => m.userId === msg.senderId);
-                        return resolveMediaUrl(member?.avatarUrl) || undefined;
-                      })(),
-                    }
-                  }
-                  timestamp={new Date(msg.createdAt).toLocaleTimeString("vi-VN", {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                  isOwn={mine}
-                  isDeleted={msg.isDeleted}
-                  isPinned={isMessagePinned(msg.messageId)}
-                  isEdited={Boolean(msg.editedAt)}
-                  isGrouped={grouping.isGrouped}
-                  isFirstInGroup={grouping.isFirstInGroup}
-                  isMiddleInGroup={grouping.isMiddleInGroup}
-                  isLastInGroup={grouping.isLastInGroup}
-                  senderRole={memberRolesMap.get(msg.senderId)}
-                  deliveryStatus={messageDeliveryStatus(msg, currentUserId, readReceipts)}
-                  replyTo={msg.replyTo || null}
-                  attachments={msg.attachments}
-                  reactions={reactionsForConv[msg.messageId] || []}
-                  onReply={() => onReplyMessage(msg)}
-                  onForward={() => onForwardMessage?.(msg.messageId, conversationId)}
-                  isSaved={savedMessageIds?.has(msg.messageId)}
-                  onSave={onSaveMessage ? () => onSaveMessage(msg.messageId) : undefined}
-                  onUnsave={onUnsaveMessage ? () => onUnsaveMessage(msg.messageId) : undefined}
-                  onPin={canPinMessage ? () => pinMessage(conversationId, msg.messageId, msg.createdAt) : undefined}
-                  onUnpin={canPinMessage ? () => unpinMessage(conversationId, msg.messageId, msg.createdAt) : undefined}
-                  onEdit={(newContent) => onEditMessage?.(conversationId, msg.messageId, newContent, msg.createdAt)}
-                  onReact={(emoji) => toggleReaction(conversationId, msg.messageId, msg.createdAt, emoji)}
-                  onImageClick={(url, mediaList, index) => onImageClick?.(url, (mediaList || msg.attachments) as AttachmentDto[], index || 0)}
-                  onDelete={() => onDeleteMessage(conversationId, msg.messageId)}
-                  onDeleteForMe={() => deleteMessageForMe(conversationId, msg.messageId)}
-                  conversationId={conversationId}
-                  polls={polls}
-                  onRefreshPolls={onRefreshPolls}
-                  onEditPoll={onEditPoll}
-                />
+                      }
+                      timestamp={new Date(msg.createdAt).toLocaleTimeString("vi-VN", {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                      isOwn={mine}
+                      isDeleted={msg.isDeleted}
+                      isPinned={isMessagePinned(msg.messageId)}
+                      isEdited={Boolean(msg.editedAt)}
+                      isGrouped={grouping.isGrouped}
+                      isFirstInGroup={grouping.isFirstInGroup}
+                      isMiddleInGroup={grouping.isMiddleInGroup}
+                      isLastInGroup={grouping.isLastInGroup}
+                      senderRole={memberRolesMap.get(msg.senderId)}
+                      deliveryStatus={messageDeliveryStatus(msg, currentUserId, readReceipts)}
+                      replyTo={msg.replyTo || null}
+                      attachments={msg.attachments}
+                      reactions={reactionsForConv[msg.messageId] || []}
+                      onReply={() => onReplyMessage(msg)}
+                      onForward={() => onForwardMessage?.(msg.messageId, conversationId)}
+                      onSelect={selectable && !selecting && onSelectMessage ? () => onSelectMessage(msg.messageId) : undefined}
+                      isSaved={savedMessageIds?.has(msg.messageId)}
+                      onSave={onSaveMessage ? () => onSaveMessage(msg.messageId) : undefined}
+                      onUnsave={onUnsaveMessage ? () => onUnsaveMessage(msg.messageId) : undefined}
+                      onPin={canPinMessage ? () => pinMessage(conversationId, msg.messageId, msg.createdAt) : undefined}
+                      onUnpin={canPinMessage ? () => unpinMessage(conversationId, msg.messageId, msg.createdAt) : undefined}
+                      onEdit={(newContent) => onEditMessage?.(conversationId, msg.messageId, newContent, msg.createdAt)}
+                      onReact={(emoji) => toggleReaction(conversationId, msg.messageId, msg.createdAt, emoji)}
+                      onImageClick={(url, mediaList, index) => onImageClick?.(url, (mediaList || msg.attachments) as AttachmentDto[], index || 0)}
+                      onDelete={() => onDeleteMessage(conversationId, msg.messageId)}
+                      onDeleteForMe={() => deleteMessageForMe(conversationId, msg.messageId)}
+                      conversationId={conversationId}
+                      polls={polls}
+                      onRefreshPolls={onRefreshPolls}
+                      onEditPoll={onEditPoll}
+                    />
+                  </Box>
+                </Box>
 
                 {isLastMessage && mine && readers.length > 0 && (
                   <Box
