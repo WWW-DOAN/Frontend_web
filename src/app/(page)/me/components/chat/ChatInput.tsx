@@ -35,6 +35,7 @@ import PollOutlinedIcon from "@mui/icons-material/PollOutlined";
 import ContactPageOutlinedIcon from "@mui/icons-material/ContactPageOutlined";
 import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
 import AlarmOutlinedIcon from "@mui/icons-material/AlarmOutlined";
+import ScheduleSendOutlinedIcon from "@mui/icons-material/ScheduleSendOutlined";
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import AssignmentTurnedInOutlinedIcon from "@mui/icons-material/AssignmentTurnedInOutlined";
 import MoreHorizRoundedIcon from "@mui/icons-material/MoreHorizRounded";
@@ -47,6 +48,7 @@ import InsertEmoticonRoundedIcon from "@mui/icons-material/InsertEmoticonRounded
 import type { EmojiClickData } from "emoji-picker-react";
 import ComposerActionPreview from "./ComposerActionPreview";
 import PendingAttachmentsList from "./PendingAttachmentsList";
+import ScheduledMessagesDialog from "./ScheduledMessagesDialog";
 import { ChatAttachmentPayload } from "@/src/common/interface/media-interface";
 import { uploadMedia } from "@/src/common/service/media-service";
 import { useChatStore } from "@/src/common/store/useChatStore";
@@ -124,6 +126,7 @@ const InputWrapper = styled(Box)({
 
 const InputField = styled("textarea")({
   flex: 1,
+  minWidth: 0,
   boxSizing: "border-box",
   height: 36,
   minHeight: 36,
@@ -282,6 +285,7 @@ export default function ChatInput({
   const [value, setValue] = useState("");
   const [openEmoji, setOpenEmoji] = useState(false);
   const [utilitiesAnchor, setUtilitiesAnchor] = useState<null | HTMLElement>(null);
+  const [scheduleDraft, setScheduleDraft] = useState<{ conversationId: string; content: string } | null>(null);
   const [pendingAttachments, setPendingAttachments] = useState<ChatAttachmentPayload[]>([]);
   const [uploading, setUploading] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
@@ -290,6 +294,7 @@ export default function ChatInput({
 
   // Restore draft when conversation changes
   useEffect(() => {
+    setScheduleDraft(null);
     if (!effectiveConvId) return;
     if (typeof window !== "undefined") {
       const draft = localStorage.getItem("chat_draft_" + effectiveConvId) || "";
@@ -874,6 +879,46 @@ export default function ChatInput({
     return `${mins.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
   };
 
+  const scheduleButton = effectiveConvId && (
+    <Tooltip title="Hẹn giờ gửi tin nhắn" placement="top">
+      <span>
+        <IconBtn
+          aria-label="Hẹn giờ gửi tin nhắn"
+          aria-haspopup="dialog"
+          disabled={isSending}
+          onClick={() => setScheduleDraft({ conversationId: effectiveConvId, content: value })}
+        >
+          <ScheduleSendOutlinedIcon fontSize="small" />
+        </IconBtn>
+      </span>
+    </Tooltip>
+  );
+  const hasUnscheduledExtras = Boolean(replyMessage) || pendingAttachments.length > 0 || uploading;
+  const scheduleDialog = scheduleDraft && scheduleDraft.conversationId === effectiveConvId && (
+    <ScheduledMessagesDialog
+      key={scheduleDraft.conversationId}
+      conversationId={scheduleDraft.conversationId}
+      initialContent={scheduleDraft.content}
+      canSchedule={!disabled && !isSendBlocked}
+      hasUnscheduledExtras={hasUnscheduledExtras}
+      onClose={() => setScheduleDraft(null)}
+      onScheduled={(content) => {
+        if (hasUnscheduledExtras || scheduleDraft.content.trim() !== content ||
+            inputRef.current?.value !== scheduleDraft.content ||
+            useChatStore.getState().activeConversationId !== scheduleDraft.conversationId) return;
+        const draftKey = "chat_draft_" + scheduleDraft.conversationId;
+        try {
+          if (localStorage.getItem(draftKey) === scheduleDraft.content) localStorage.removeItem(draftKey);
+        } catch {
+          // The message has already been scheduled even if browser storage is unavailable.
+        }
+        setValue(current => current === scheduleDraft.content ? "" : current);
+        setMentionFilter(null);
+        sendStopTyping(scheduleDraft.conversationId, currentUserName);
+      }}
+    />
+  );
+
   if (isSendBlocked) {
     return (
       <ChatInputContainer>
@@ -894,7 +939,9 @@ export default function ChatInput({
         >
           <LockOutlinedIcon sx={{ fontSize: 16 }} />
           <span>Chỉ Trưởng nhóm và Phó nhóm mới có quyền gửi tin nhắn trong nhóm này.</span>
+          {scheduleButton}
         </Box>
+        {scheduleDialog}
       </ChatInputContainer>
     );
   }
@@ -1231,6 +1278,8 @@ export default function ChatInput({
               </>
             )}
 
+            {scheduleButton}
+
             {/* 4. More utilities button (...) */}
             <Tooltip title="Thêm tiện ích" placement="top">
               <IconBtn
@@ -1428,6 +1477,7 @@ export default function ChatInput({
         </>
       )}
       </DropZone>
+      {scheduleDialog}
     </ChatInputContainer>
   );
 }

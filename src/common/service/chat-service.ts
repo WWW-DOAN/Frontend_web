@@ -11,6 +11,16 @@ import type {
   ConversationMemberDto,
 } from "../interface/chat-interface";
 
+export type ScheduledMessageStatus = "PENDING" | "SENT" | "CANCELLED" | "FAILED";
+
+export interface ScheduledMessageDto {
+  id: string;
+  content: string;
+  scheduledAt: string;
+  status: ScheduledMessageStatus;
+  sentAt: string | null;
+}
+
 type RawConversationMember = {
   userId: string;
   username?: string;
@@ -369,6 +379,27 @@ export const chatService = {
 
   hideMessages(conversationId: string, messageIds: string[]) {
     return http.post<IApiResponse<{ messageIds: string[] }>>(API.API_MESSAGES_HIDE(conversationId), { messageIds });
+  },
+
+  scheduleMessage(conversationId: string, content: string, scheduledAt: string, requestId: string) {
+    return http.post<IApiResponse<ScheduledMessageDto>>(
+      API.API_SCHEDULED_MESSAGES(conversationId),
+      { content, scheduledAt },
+      { headers: { "Idempotency-Key": requestId } },
+    );
+  },
+
+  listScheduledMessages(conversationId: string, offset: number, limit: number, status?: ScheduledMessageStatus) {
+    const query = new URLSearchParams({ offset: String(offset), limit: String(limit) });
+    if (status) query.set("status", status);
+    return http.get<IApiResponse<{ items: ScheduledMessageDto[]; nextOffset: number | null }>>(
+      `${API.API_SCHEDULED_MESSAGES(conversationId)}?${query}`,
+      { cache: "no-store" },
+    );
+  },
+
+  cancelScheduledMessage(conversationId: string, id: string) {
+    return http.delete<IApiResponse<ScheduledMessageDto>>(`${API.API_SCHEDULED_MESSAGES(conversationId)}/${id}`);
   },
 
   pinMessage(conversationId: string, createdAt: number, messageId: string) {

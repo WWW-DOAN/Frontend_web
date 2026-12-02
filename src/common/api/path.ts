@@ -45,7 +45,9 @@ export const API = {
     API_CONVERSATIONS_LIST: "/api/conversations",
     API_CONVERSATIONS_CREATE: "/api/conversations",
     API_CONVERSATIONS_DETAIL: (conversationId: string) =>
-        `/api/conversations/${conversationId}`,
+      `/api/conversations/${conversationId}`,
+    API_SCHEDULED_MESSAGES: (conversationId: string) =>
+      `/api/conversations/${conversationId}/scheduled-messages`,
     API_CONVERSATIONS_UPDATE: (conversationId: string) =>
         `/api/conversations/${conversationId}`,
     API_CONVERSATIONS_CREATE_GROUP: "/api/conversations/group",
