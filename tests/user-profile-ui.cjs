@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
-const currentUser = { id: 'profile-viewer', username: 'viewer', displayName: 'Profile Viewer', isActive: true };
+const currentUser = { id: 'profile-viewer', username: 'viewer', displayName: 'Profile Viewer', phone: '0901234567', isActive: true };
 const peerA = { id: 'profile-peer-a', username: 'peer_a', displayName: 'Profile Peer A', gender: 'female', dateOfBirth: '2000-01-02', bio: 'Hello from peer A' };
 const peerB = { id: 'profile-peer-b', username: 'peer_b', displayName: 'Profile Peer B', gender: 'male' };
 const direct = (id, peer) => ({
@@ -28,6 +28,8 @@ async function main() {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
   const errors = [];
   const requests = [];
+  const profileUpdates = [];
+  let registration;
   page.on('pageerror', error => errors.push(error.message));
   let mode = 'success';
   let releaseProfile;
@@ -42,7 +44,19 @@ async function main() {
     const path = new URL(route.request().url()).pathname.replace(/^\/api/, '');
     requests.push(path);
     if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': '*' } });
-    if (path === '/users/me') return respond(route, currentUser);
+    if (path === '/users/me') {
+      if (route.request().method() === 'PUT') {
+        const update = route.request().postDataJSON();
+        profileUpdates.push(update);
+        Object.assign(currentUser, update);
+        return respond(route, { success: true, data: currentUser });
+      }
+      return respond(route, currentUser);
+    }
+    if (path === '/auth/register/send-otp') {
+      registration = route.request().postDataJSON();
+      return respond(route, { success: true, email: registration.email, cooldown: 60, expiresIn: 300 });
+    }
     if (path === '/auth/session') return respond(route, { userId: currentUser.id, sessionId: 'test-session' });
     if (path === '/conversations') return respond(route, { success: true, data: conversations, meta: { total: conversations.length, page: 1, hasNext: false } });
     const conversation = conversations.find(item => path === `/conversations/${item.id}`);
@@ -145,6 +159,70 @@ async function main() {
     await page.getByText('Profile Group', { exact: true }).first().click();
     await page.getByRole('button', { name: 'Nhấn vào ảnh để đổi avatar', exact: true }).waitFor();
     assert.equal(await profileButtons().count(), 0, 'a group avatar must retain its group behavior');
+
+    await page.getByRole('button', { name: 'Mở hồ sơ', exact: true }).click();
+    await page.getByText('Thông tin tài khoản', { exact: true }).click();
+    await page.getByText(currentUser.phone, { exact: true }).waitFor();
+    const ownProfile = () => page.getByRole('dialog', { name: 'Thông tin tài khoản', exact: true });
+    const editProfile = () => page.getByRole('dialog', { name: 'Chỉnh sửa thông tin', exact: true });
+    const openOwnProfile = async () => {
+      await page.getByRole('button', { name: 'Mở hồ sơ', exact: true }).click();
+      await page.getByText('Hồ sơ của bạn', { exact: true }).click();
+      await ownProfile().waitFor({ state: 'visible' });
+    };
+    const editOwnProfile = async () => {
+      await openOwnProfile();
+      await ownProfile().getByRole('button', { name: 'Chỉnh sửa', exact: true }).click();
+      await editProfile().waitFor({ state: 'visible' });
+      return editProfile().getByRole('textbox', { name: 'Số điện thoại', exact: true });
+    };
+
+    let phone = await editOwnProfile();
+    assert.equal(await phone.inputValue(), '0901234567', 'editing must load the phone returned by GET /users/me');
+    if (process.env.PROFILE_UI_SCREENSHOT) await page.screenshot({ path: process.env.PROFILE_UI_SCREENSHOT, animations: 'disabled' });
+    await phone.fill(' 0987654321 ');
+    await editProfile().getByRole('button', { name: 'Lưu', exact: true }).click();
+    await editProfile().waitFor({ state: 'hidden' });
+    assert.equal(profileUpdates.at(-1).phone, '0987654321', 'saving must include the trimmed phone in PUT /users/me');
+    await page.getByText('0987654321', { exact: true }).waitFor();
+
+    phone = await editOwnProfile();
+    assert.equal(await phone.inputValue(), '0987654321');
+    await phone.fill('0912345678');
+    await editProfile().getByRole('button', { name: 'Hủy', exact: true }).click();
+    await editProfile().waitFor({ state: 'hidden' });
+    assert.equal(profileUpdates.length, 1, 'cancel must not change the stored phone');
+
+    phone = await editOwnProfile();
+    assert.equal(await phone.inputValue(), '0987654321', 'reopening after cancel must restore the saved phone');
+    await phone.fill('');
+    await editProfile().getByRole('button', { name: 'Lưu', exact: true }).click();
+    await editProfile().waitFor({ state: 'hidden' });
+    assert.equal(profileUpdates.at(-1).phone, null, 'clearing the field must explicitly clear the nullable database column');
+    await openOwnProfile();
+    await ownProfile().getByText('Chưa cập nhật', { exact: true }).waitFor();
+    await page.keyboard.press('Escape');
+    await ownProfile().waitFor({ state: 'hidden' });
+
+    await page.reload();
+    phone = await editOwnProfile();
+    assert.equal(await phone.inputValue(), '', 'a cleared phone must remain empty after reloading from the API');
+    await editProfile().getByRole('button', { name: 'Hủy', exact: true }).click();
+    await editProfile().waitFor({ state: 'hidden' });
+    console.log('PASS: own phone display, edit, save, cancel, clear-to-null and reload');
+
+    await page.goto(new URL('/register', page.url()).href);
+    await page.locator('input[name="username"]').fill('phone_test_user');
+    await page.locator('input[name="email"]').fill('phone-test@example.com');
+    await page.getByRole('textbox', { name: 'Số điện thoại', exact: true }).fill('0901234567');
+    await page.locator('input[name="password"]').fill('PhoneTest123!');
+    await page.locator('input[name="confirmPsw"]').fill('PhoneTest123!');
+    await page.locator('input[name="displayName"]').fill('Phone Test User');
+    await page.getByRole('button', { name: 'Tiếp tục', exact: true }).click();
+    await page.getByText('Xác thực mã OTP', { exact: true }).waitFor();
+    assert.equal(registration.phone, '0901234567', 'registration must include the phone in the OTP request');
+    console.log('PASS: phone input and payload in OTP registration');
+
     assert.deepEqual(errors, []);
     console.log('PASS: profile from chat header and sidebar, keyboard access, loading, errors, retry, request cancellation, mobile layout and group avatar behavior');
   } catch (error) {

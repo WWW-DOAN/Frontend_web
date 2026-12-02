@@ -223,6 +223,7 @@ const ProfileModals = ({
 
     const displayName = editProfileData.displayName?.trim() ?? "";
     const bio = editProfileData.bio?.trim() ?? "";
+    const phone = editProfileData.phone?.trim() ?? "";
     const gender = editProfileData.gender ?? "other";
     const dateOfBirth = editProfileData.dateOfBirth || null;
 
@@ -249,6 +250,7 @@ const ProfileModals = ({
       const payload: IUpdateMyProfilePayload = {
         displayName,
         bio: bio || null,
+        phone: phone || null,
         gender,
         dateOfBirth,
         avatarUrl: uploadedAvatarUrl || undefined,
@@ -327,6 +329,7 @@ const ProfileModals = ({
 
     setEditProfileField("username", currentUser?.username ?? "");
     setEditProfileField("email", currentUser?.email ?? "");
+    setEditProfileField("phone", currentUser?.phone ?? "");
     setEditProfileField("displayName", currentUser?.displayName ?? "");
     setEditProfileField("bio", currentUser?.bio ?? "");
     setEditProfileField("gender", currentUser?.gender ?? "other");
@@ -379,6 +382,7 @@ const ProfileModals = ({
 
           <InfoRow label="Username" value={currentUser?.username ?? ""} />
           <InfoRow label="Email" value={currentUser?.email ?? ""} />
+          <InfoRow label={t("SETTINGS.PHONE")} value={currentUser?.phone || t("SETTINGS.NOT_UPDATED")} />
           {currentUser?.bio ? <InfoRow label="Bio" value={currentUser.bio} /> : null}
           <InfoRow label="Giới tính" value={getGenderLabel(currentUser?.gender, t)} />
           <InfoRow
@@ -478,6 +482,18 @@ const ProfileModals = ({
             margin="dense"
             value={editProfileData.displayName ?? ""}
             onChange={(e) => setEditProfileField("displayName", e.target.value)}
+          />
+
+          <TextField
+            label={t("SETTINGS.PHONE")}
+            name="phone"
+            type="tel"
+            autoComplete="tel"
+            fullWidth
+            margin="dense"
+            value={editProfileData.phone ?? ""}
+            onChange={(e) => setEditProfileField("phone", e.target.value)}
+            inputProps={{ maxLength: 255 }}
           />
 
           <TextField

@@ -5,6 +5,7 @@ import { Grid, Stack, Typography, MenuItem, Select } from "@mui/material";
 import { useTrans } from "@/src/common/utilities/hook/trans";
 import HttpsRoundedIcon from "@mui/icons-material/HttpsRounded";
 import EmailRoundedIcon from "@mui/icons-material/EmailRounded";
+import LocalPhoneRoundedIcon from "@mui/icons-material/LocalPhoneRounded";
 import CakeIcon from '@mui/icons-material/Cake';
 import MaleIcon from "@mui/icons-material/Male";
 import FemaleIcon from "@mui/icons-material/Female";
@@ -77,6 +78,28 @@ export default function FormRegis(props: FormRegisProps) {
               fullWidth
               error={Boolean(formik.touched.email && formik.errors.email)}
               helperText={formik.touched.email ? formik.errors.email : ""}
+            />
+          </Grid>
+        </GridPswFrm>
+
+        {/* PHONE */}
+        <GridPswFrm container size={12}>
+          <GridIcon size={1}>
+            <LocalPhoneRoundedIcon color="action" sx={{ fontSize: 14 }} />
+          </GridIcon>
+          <Grid size={11}>
+            <AuthTextField
+              name="phone"
+              value={formik.values.phone ?? ""}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              placeholder={t("LOGIN.PHONE_PLACEHOLDER")}
+              type="tel"
+              autoComplete="tel"
+              fullWidth
+              inputProps={{ "aria-label": t("SETTINGS.PHONE"), maxLength: 255 }}
+              error={Boolean(formik.touched.phone && formik.errors.phone)}
+              helperText={formik.touched.phone ? formik.errors.phone : ""}
             />
           </Grid>
         </GridPswFrm>

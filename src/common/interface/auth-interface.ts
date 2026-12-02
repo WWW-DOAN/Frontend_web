@@ -11,7 +11,7 @@ export interface IUser {
     bio?: string | null;
     gender?: string;
     dateOfBirth?: Date;
-    phone?: string;
+    phone?: string | null;
     isActive: boolean;
     createdAt: Date;
     updatedAt: Date;
@@ -101,6 +101,7 @@ export interface IUpdateUserPayload {
     dateOfBirth?: Date;
     gender?: string;
     email?: string;
+    phone?: string | null;
 }
 
 export interface IApiResponse<T, M = unknown> {
