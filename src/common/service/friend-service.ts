@@ -23,10 +23,22 @@ export interface FriendRequestItem {
   createdAt: string;
 }
 
+export interface BlockedUser {
+  id: string;
+  username: string;
+  displayName: string;
+  avatarUrl?: string | null;
+  blockedAt: string;
+}
+
 export const friendService = {
   /** Returns the full IHttpresponse so callers can access .payload.data */
   getFriends() {
     return http.get<IApiResponse<FriendUser[]>>(API.API_FRIENDS_LIST);
+  },
+
+  getBlockedUsers() {
+    return http.get<IApiResponse<BlockedUser[]>>(API.API_FRIENDS_BLOCKED);
   },
 
   getPendingRequests() {

@@ -28,6 +28,11 @@ async function main() {
   let pendingRequests = [{ id: 'incoming-request', senderId: incoming.id, receiverId: viewer.id, sender: incoming, status: 'pending' }];
   let failSend = true;
   let failRemove = true;
+  let blockedUsers = [];
+  let failBlock = true;
+  let failUnblock = true;
+  let releaseBlock;
+  const blockGate = new Promise(resolve => { releaseBlock = resolve; });
   let releaseRemoval;
   const removalGate = new Promise(resolve => { releaseRemoval = resolve; });
   page.on('pageerror', error => errors.push(error.message));
@@ -47,6 +52,21 @@ async function main() {
     const conversation = conversations.find(item => path === `/conversations/${item.id}`);
     if (conversation) return respond(route, { data: conversation });
     if (path === '/friends') return respond(route, { success: true, data: friends });
+    if (path === '/friends/blocked') return respond(route, { success: true, data: blockedUsers });
+    if (path === `/friends/${stranger.id}/block`) {
+      if (method === 'POST') {
+        if (failBlock) return respond(route, { message: 'Block failed' }, 400);
+        await blockGate;
+        blockedUsers = [{ ...stranger, blockedAt: new Date().toISOString() }];
+        friends = friends.filter(item => item.id !== stranger.id);
+        pendingRequests = pendingRequests.filter(item => item.senderId !== stranger.id);
+        sentRequests = sentRequests.filter(item => item.receiverId !== stranger.id);
+      } else if (method === 'DELETE') {
+        if (failUnblock) return respond(route, { message: 'Unblock failed' }, 400);
+        blockedUsers = [];
+      }
+      return respond(route, { success: true });
+    }
     if (path === '/friends/requests/pending') return respond(route, { success: true, data: pendingRequests });
     if (path === '/friends/requests/sent') return respond(route, { success: true, data: sentRequests });
     if (path === '/friends/requests' && method === 'POST') {
@@ -115,6 +135,7 @@ async function main() {
     assert.equal(mutations.filter(item => /\/conversations\/.*\/(members|invites)/.test(item.path)).length, 0, 'friend actions must never call group APIs');
 
     await open('Friend Test Group');
+    assert.equal(await button('Chặn').count(), 0, 'groups must not offer user blocking');
     await button('Thêm thành viên').first().click();
     await page.getByRole('dialog', { name: 'Thêm thành viên', exact: true }).waitFor();
     assert.equal(await button('Thêm bạn').count(), 0);
@@ -162,9 +183,71 @@ async function main() {
     await page.getByTestId('ChatOutlinedIcon').click();
     await open(friend.displayName);
     await button('Thêm bạn').waitFor();
+
+    await page.getByTestId('ContactsOutlinedIcon').click();
+    const strangerCard = () => page.locator('.MuiCard-root').filter({ hasText: stranger.displayName });
+    const blockDialog = () => page.getByRole('dialog', { name: 'Chặn người dùng', exact: true });
+    const unblockDialog = () => page.getByRole('dialog', { name: 'Bỏ chặn người dùng', exact: true });
+    const blockMutations = () => mutations.filter(item => item.path.endsWith('/block'));
+    await strangerCard().getByRole('button', { name: 'Chặn', exact: true }).click();
+    await blockDialog().waitFor();
+    assert.match(await blockDialog().innerText(), /New Contact/);
+    assert.equal(blockMutations().length, 0, 'opening the dialog must not block anyone');
+    await blockDialog().getByRole('button', { name: 'Hủy', exact: true }).click();
+    await blockDialog().waitFor({ state: 'hidden' });
+    assert.equal(blockMutations().length, 0);
+
+    await strangerCard().getByRole('button', { name: 'Chặn', exact: true }).click();
+    await blockDialog().getByRole('button', { name: 'Chặn', exact: true }).click();
+    await blockDialog().getByRole('alert').waitFor();
+    assert.match(await blockDialog().getByRole('alert').innerText(), /Block failed/);
+    assert.equal(await strangerCard().count(), 1, 'failed blocks must preserve the friend');
+    failBlock = false;
+    await blockDialog().getByRole('button', { name: 'Chặn', exact: true }).click();
+    await page.waitForFunction(() => document.querySelector('[role="dialog"] button.MuiButton-contained')?.disabled);
+    assert.ok(await blockDialog().getByRole('button', { name: 'Hủy', exact: true }).isDisabled());
+    await page.keyboard.press('Escape');
+    assert.ok(await blockDialog().isVisible());
+    releaseBlock();
+    await blockDialog().waitFor({ state: 'hidden' });
+    await strangerCard().waitFor({ state: 'hidden' });
+    assert.equal(blockMutations().length, 2, 'only explicit confirmation and retry may send block requests');
+    await button('Người đã chặn').click();
+    await strangerCard().getByRole('button', { name: 'Bỏ chặn', exact: true }).waitFor();
+
+    await page.reload();
+    await open(stranger.displayName);
+    await button('Bỏ chặn').waitFor();
+    assert.equal(await button('Thêm bạn').count(), 0, 'blocked state must survive a reload');
+    await button('Bỏ chặn').click();
+    await unblockDialog().getByRole('button', { name: 'Hủy', exact: true }).click();
+    await unblockDialog().waitFor({ state: 'hidden' });
+    assert.equal(blockMutations().length, 2);
+    await button('Bỏ chặn').click();
+    await unblockDialog().getByRole('button', { name: 'Bỏ chặn', exact: true }).click();
+    await unblockDialog().getByRole('alert').waitFor();
+    assert.match(await unblockDialog().getByRole('alert').innerText(), /Unblock failed/);
+    failUnblock = false;
+    await unblockDialog().getByRole('button', { name: 'Bỏ chặn', exact: true }).click();
+    await unblockDialog().waitFor({ state: 'hidden' });
+    await button('Thêm bạn').waitFor();
+    assert.equal(friends.some(item => item.id === stranger.id), false, 'unblocking must not restore a friendship');
+
+    await button('Chặn').click();
+    await blockDialog().getByRole('button', { name: 'Chặn', exact: true }).click();
+    await blockDialog().waitFor({ state: 'hidden' });
+    await button('Bỏ chặn').waitFor();
+    await page.getByTestId('ContactsOutlinedIcon').click();
+    await button('Người đã chặn').click();
+    await strangerCard().getByRole('button', { name: 'Bỏ chặn', exact: true }).click();
+    await unblockDialog().getByRole('button', { name: 'Bỏ chặn', exact: true }).click();
+    await unblockDialog().waitFor({ state: 'hidden' });
+    await page.getByText('Bạn chưa chặn người dùng nào', { exact: true }).waitFor();
+    assert.ok(blockMutations().every(item => item.path === `/friends/${stranger.id}/block`));
     assert.deepEqual(errors, []);
     console.log('PASS: direct stranger, send failure/retry, sent request, existing friend, realtime acceptance, incoming acceptance, and group add-member dialog');
     console.log('PASS: remove confirmation, cancel, Escape, failure/retry, pending controls, selected-friend removal, and shared friendship state');
+    console.log('PASS: block/unblock from friends, direct chats and blocked users, confirmation, cancellation, failure/retry, busy controls, persisted state, group exclusion, and no automatic friendship restoration');
   } catch (error) {
     console.error(JSON.stringify({ mutations, errors, text: (await page.locator('body').innerText()).slice(0, 2000) }));
     throw error;

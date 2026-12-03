@@ -8,6 +8,10 @@ interface FriendState {
     friends: IFriendUser[];
     pendingRequests: IFriendRequest[];
     sentRequests: IFriendRequest[];
+    blockedUsers: IFriendUser[];
+    blockedUsersLoaded: boolean;
+    loadingBlocked: boolean;
+    changingBlockUserId: string | null;
 
     loadingFriends: boolean;
     loadingPending: boolean;
@@ -19,6 +23,7 @@ interface FriendState {
     fetchFriends: () => Promise<void>;
     fetchPendingRequests: () => Promise<void>;
     fetchSentRequests: () => Promise<void>;
+    fetchBlockedUsers: () => Promise<void>;
     resetFriends: () => void;
 
     sendFriendRequest: (userId: string, message?: string) => Promise<boolean>;
@@ -26,6 +31,8 @@ interface FriendState {
     rejectFriendRequest: (requestId: string) => Promise<boolean>;
     cancelFriendRequest: (requestId: string) => Promise<boolean>;
     removeFriend: (friendId: string) => Promise<boolean>;
+    blockUser: (userId: string) => Promise<boolean>;
+    unblockUser: (userId: string) => Promise<boolean>;
 
     getRelationStatus: (
         userId: string
@@ -70,6 +77,10 @@ export const useFriendStore = create<FriendState>((set, get) => ({
     friends: [],
     pendingRequests: [],
     sentRequests: [],
+    blockedUsers: [],
+    blockedUsersLoaded: false,
+    loadingBlocked: false,
+    changingBlockUserId: null,
 
     loadingFriends: false,
     loadingPending: false,
@@ -80,7 +91,8 @@ export const useFriendStore = create<FriendState>((set, get) => ({
 
     resetFriends: () => {
         friendStateGeneration++;
-        set({ friends: [], pendingRequests: [], sentRequests: [], error: null,
+        set({ friends: [], pendingRequests: [], sentRequests: [], blockedUsers: [],
+            blockedUsersLoaded: false, loadingBlocked: false, changingBlockUserId: null, error: null,
             loadingFriends: false, loadingPending: false, loadingSent: false, sendingRequest: false });
     },
 
@@ -134,6 +146,67 @@ export const useFriendStore = create<FriendState>((set, get) => ({
             if (generation === friendStateGeneration) set({ error: error?.message || "Không tải được lời mời đã gửi" });
         } finally {
             if (generation === friendStateGeneration) set({ loadingSent: false });
+        }
+    },
+
+    fetchBlockedUsers: async () => {
+        const generation = friendStateGeneration;
+        set({ loadingBlocked: true });
+        try {
+            const res = await friendService.getBlockedUsers();
+            if (!res.ok) throw new Error(res.payload?.message || "Không tải được danh sách người đã chặn");
+            const items = Array.isArray(res.payload?.data) ? res.payload.data : [];
+            const blockedUsers = items.map(normalizeFriendUser).filter(Boolean) as IFriendUser[];
+            if (generation === friendStateGeneration) set({ blockedUsers, blockedUsersLoaded: true });
+        } catch (error: any) {
+            if (generation === friendStateGeneration) set({ error: error?.message || "Không tải được danh sách người đã chặn" });
+        } finally {
+            if (generation === friendStateGeneration) set({ loadingBlocked: false });
+        }
+    },
+
+    blockUser: async (userId) => {
+        if (get().changingBlockUserId) return false;
+        const generation = friendStateGeneration;
+        set({ changingBlockUserId: userId, error: null });
+        try {
+            const res = await friendService.blockUser(userId);
+            if (!res.ok) throw new Error(res.payload?.message || "Không thể chặn người dùng");
+            if (generation !== friendStateGeneration) return false;
+            const user = get().friends.find(item => item.id === userId);
+            set(state => ({
+                blockedUsers: state.blockedUsers.some(item => item.id === userId) ? state.blockedUsers
+                    : [...state.blockedUsers, user || { id: userId, fullName: "" }],
+                friends: state.friends.filter(item => item.id !== userId),
+                pendingRequests: state.pendingRequests.filter(item => item.senderId !== userId && item.sender?.id !== userId && item.user?.id !== userId),
+                sentRequests: state.sentRequests.filter(item => item.receiverId !== userId && item.receiver?.id !== userId && item.user?.id !== userId),
+            }));
+            await Promise.all([get().fetchBlockedUsers(), get().fetchFriends(), get().fetchPendingRequests(), get().fetchSentRequests()]);
+            return generation === friendStateGeneration;
+        } catch (error: any) {
+            if (generation === friendStateGeneration) set({ error: error?.message || "Không thể chặn người dùng" });
+            return false;
+        } finally {
+            if (generation === friendStateGeneration) set({ changingBlockUserId: null });
+        }
+    },
+
+    unblockUser: async (userId) => {
+        if (get().changingBlockUserId) return false;
+        const generation = friendStateGeneration;
+        set({ changingBlockUserId: userId, error: null });
+        try {
+            const res = await friendService.unblockUser(userId);
+            if (!res.ok) throw new Error(res.payload?.message || "Không thể bỏ chặn người dùng");
+            if (generation !== friendStateGeneration) return false;
+            set(state => ({ blockedUsers: state.blockedUsers.filter(item => item.id !== userId) }));
+            await get().fetchBlockedUsers();
+            return generation === friendStateGeneration;
+        } catch (error: any) {
+            if (generation === friendStateGeneration) set({ error: error?.message || "Không thể bỏ chặn người dùng" });
+            return false;
+        } finally {
+            if (generation === friendStateGeneration) set({ changingBlockUserId: null });
         }
     },
 

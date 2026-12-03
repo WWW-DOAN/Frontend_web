@@ -133,6 +133,7 @@ const SearchBar = ({ onResultSelect, onAddFriend, onCreateGroup }: SearchBarProp
     const friends = useFriendStore((s) => s.friends);
     const pendingRequests = useFriendStore((s) => s.pendingRequests);
     const sentRequests = useFriendStore((s) => s.sentRequests);
+    const blockedUsers = useFriendStore((s) => s.blockedUsers);
     const [openCreateGroupModal, setOpenCreateGroupModal] = useState(false);
     const [isCreatingConversation, setIsCreatingConversation] = useState(false);
     const t = useTrans();
@@ -221,6 +222,7 @@ const SearchBar = ({ onResultSelect, onAddFriend, onCreateGroup }: SearchBarProp
 
         const mappedUsers: SearchResult[] = userResults
             .filter((user) => user.id !== currentUserId)
+            .filter((user) => !blockedUsers.some(blocked => blocked.id === user.id))
             .filter((user) => {
                 const alreadyHasDirectConv = listConversation.some((conv) => {
                     if (conv.type !== "direct" && conv.type !== "DIRECT") return false;
@@ -254,6 +256,7 @@ const SearchBar = ({ onResultSelect, onAddFriend, onCreateGroup }: SearchBarProp
         friends,
         pendingRequests,
         sentRequests,
+        blockedUsers,
     ]);
 
     const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {

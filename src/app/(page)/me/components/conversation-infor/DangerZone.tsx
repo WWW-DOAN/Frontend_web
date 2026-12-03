@@ -13,6 +13,7 @@ import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
 
 import { chatService } from "@/src/common/service/chat-service";
 import { useChatStore } from "@/src/common/store/useChatStore";
+import BlockUserButton from "../friend/BlockUserButton";
 
 const Card = styled(Box)({
   background: "var(--app-surface)",
@@ -138,13 +139,16 @@ export default function DangerZone({ conversationId }: DangerZoneProps) {
   const [confirmAction, setConfirmAction] = useState<"leave" | "disband" | "leave-owner" | "clear-history" | null>(null);
 
   const listConversation = useChatStore((s) => s.listConversation);
-  const activeConversationId = useChatStore((s) => s.activeConversationId);
   const fetchListConversation = useChatStore((s) => s.fetchListConversation);
   const setActiveConversationId = useChatStore((s) => s.setActiveConversationId);
   const currentUserId = useChatStore((s) => s.currentUserId);
+  const conversationDetail = useChatStore((s) => s.conversationDetailById?.[conversationId]);
 
-  const conversation = listConversation.find((c) => c.id === activeConversationId);
-  const isGroup = conversation?.type === "group" || conversation?.type === "GROUP";
+  const conversation = listConversation.find((c) => c.id === conversationId);
+  const conversationType = (conversationDetail?.type ?? conversation?.type)?.toUpperCase();
+  const isGroup = conversationType === "GROUP";
+  const members = conversationDetail?.members?.length ? conversationDetail.members : conversation?.members;
+  const otherMember = conversationType === "DIRECT" && currentUserId ? members?.find(member => member.userId !== currentUserId) : undefined;
   const currentUser = conversation?.members?.find((m: any) => m.userId === currentUserId);
   const userRole = (currentUser as any)?.role;
   const isOwner = userRole === "OWNER";
@@ -216,6 +220,17 @@ export default function DangerZone({ conversationId }: DangerZoneProps) {
   return (
     <>
       <Card>
+        {otherMember?.userId && (
+          <>
+            <BlockUserButton
+              key={otherMember.userId}
+              userId={otherMember.userId}
+              name={otherMember.displayName || conversation?.name || ""}
+              fullWidth
+            />
+            <Divider />
+          </>
+        )}
         {isGroup && (
           <>
             <DangerRow onClick={handleLeaveClick}>

@@ -21,7 +21,7 @@ export function useFriendNotifications(userId: string) {
       refreshing = (async () => {
         do {
           refreshAgain = false;
-          await Promise.all([store.fetchPendingRequests(), store.fetchSentRequests(), store.fetchFriends()]);
+          await Promise.all([store.fetchPendingRequests(), store.fetchSentRequests(), store.fetchFriends(), store.fetchBlockedUsers()]);
         } while (refreshAgain && !disposed);
       })().finally(() => { refreshing = null; });
       return refreshing;

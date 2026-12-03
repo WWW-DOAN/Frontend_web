@@ -234,12 +234,13 @@ export default function ProfileCard({ onAddMember }: ProfileCardProps) {
   const incomingRequest = useFriendStore((s) =>
     otherUserId ? s.getIncomingRequestByUserId(otherUserId) : undefined
   );
-  const loadingFriendship = useFriendStore((s) => s.loadingFriends || s.loadingPending || s.loadingSent);
+  const loadingFriendship = useFriendStore((s) => s.loadingFriends || s.loadingPending || s.loadingSent || s.loadingBlocked);
   const sendingRequest = useFriendStore((s) => s.sendingRequest);
   const sendFriendRequest = useFriendStore((s) => s.sendFriendRequest);
   const acceptFriendRequest = useFriendStore((s) => s.acceptFriendRequest);
   const [acceptingRequest, setAcceptingRequest] = useState(false);
-  const showAddFriend = !isGroup && Boolean(otherUserId) && otherUserId !== currentUserId && relationStatus !== "friend";
+  const isBlocked = useFriendStore(s => s.blockedUsers.some(user => user.id === otherUserId));
+  const showAddFriend = !isGroup && Boolean(otherUserId) && otherUserId !== currentUserId && relationStatus !== "friend" && !isBlocked;
   const friendActionLabel = t(
     relationStatus === "outgoing" ? "FRIEND.REQUEST_SENT"
       : relationStatus === "incoming" ? "FRIEND.ACCEPT"

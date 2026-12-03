@@ -9,6 +9,7 @@ import PeopleIcon from "@mui/icons-material/People";
 import GroupsIcon from "@mui/icons-material/Groups";
 import PersonAddIcon from "@mui/icons-material/PersonAdd";
 import SendIcon from "@mui/icons-material/Send";
+import BlockOutlinedIcon from "@mui/icons-material/BlockOutlined";
 
 const FunctionList = styled(List)({
   padding: 0,
@@ -41,7 +42,7 @@ const StyledListItemText = styled(ListItemText)({
   },
 });
 
-export type ContactView = "friends" | "groups" | "friendRequests" | "sentRequests";
+export type ContactView = "friends" | "groups" | "friendRequests" | "sentRequests" | "blocked";
 
 interface ContactFunctionListProps {
   value: ContactView;
@@ -71,6 +72,11 @@ const ContactFunctionList: React.FC<ContactFunctionListProps> = ({ value, onChan
       key: "sentRequests" as ContactView,
       label: t("CONTACT.SENT_REQUESTS"),
       icon: <SendIcon sx={{ fontSize: 20 }} />,
+    },
+    {
+      key: "blocked" as ContactView,
+      label: t("FRIEND.BLOCKED_TITLE"),
+      icon: <BlockOutlinedIcon sx={{ fontSize: 20 }} />,
     },
   ];
 

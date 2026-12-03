@@ -27,6 +27,7 @@ export const API = {
 
     /* ================= FRIENDS ================= */
     API_FRIENDS_LIST: "/api/friends",
+    API_FRIENDS_BLOCKED: "/api/friends/blocked",
     API_FRIENDS_PENDING: "/api/friends/requests/pending",
     API_FRIENDS_SENT: "/api/friends/requests/sent",
     API_FRIENDS_SEND_REQUEST: "/api/friends/requests",

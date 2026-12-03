@@ -35,6 +35,7 @@ import { useTrans } from "@/src/common/utilities/hook/trans";
 import { ContactView } from "./ContactFunctionList";
 import FriendList from "./FriendList";
 import GroupList from "./GroupList";
+import BlockUserButton from "./BlockUserButton";
 
 import {
   friendService,
@@ -241,6 +242,9 @@ const ContactContentPanel: React.FC<
   const rejectFriendRequest = useFriendStore((s) => s.rejectFriendRequest);
   const cancelFriendRequest = useFriendStore((s) => s.cancelFriendRequest);
   const removeFriend = useFriendStore((s) => s.removeFriend);
+  const blockedUsers = useFriendStore((s) => s.blockedUsers);
+  const blockedUsersLoaded = useFriendStore((s) => s.blockedUsersLoaded);
+  const fetchBlockedUsers = useFriendStore((s) => s.fetchBlockedUsers);
   const [friendToRemove, setFriendToRemove] = useState<FriendUser | null>(null);
   const [removingFriend, setRemovingFriend] = useState(false);
   const [removeError, setRemoveError] = useState<string | null>(null);
@@ -296,6 +300,10 @@ const ContactContentPanel: React.FC<
         await fetchSentRequests();
       }
 
+      if (view === "blocked") {
+        await fetchBlockedUsers();
+      }
+
       if (view === "groups") {
         await fetchListConversation({
           page: 1,
@@ -311,7 +319,7 @@ const ContactContentPanel: React.FC<
     } finally {
       setLoading(false);
     }
-  }, [view, fetchPendingRequests, fetchSentRequests, fetchListConversation]);
+  }, [view, fetchPendingRequests, fetchSentRequests, fetchListConversation, fetchBlockedUsers]);
 
   useEffect(() => {
     fetchData();
@@ -452,6 +460,35 @@ const ContactContentPanel: React.FC<
     }
 
     switch (view) {
+      case "blocked":
+        if (!blockedUsersLoaded) return (
+          <Content>
+            <Alert severity="error">{t("FRIEND.BLOCKED_LOAD_FAILED")}</Alert>
+            <Button onClick={fetchData}>{t("PROFILE.RETRY")}</Button>
+          </Content>
+        );
+        return blockedUsers.length === 0
+          ? renderEmpty(t("FRIEND.BLOCKED_EMPTY"), t("FRIEND.BLOCKED_HINT"))
+          : (
+            <Content>
+              <Stack spacing={1.5}>
+                {blockedUsers.map(user => (
+                  <RequestCard key={user.id}>
+                    <CardContent>
+                      <Stack direction="row" alignItems="center" spacing={2}>
+                        <UserAvatar src={user.avatarUrl ?? undefined}>{user.fullName.charAt(0)}</UserAvatar>
+                        <Box flex={1} minWidth={0}>
+                          <UserName sx={{ overflowWrap: "anywhere" }}>{user.fullName || t("FRIEND.UNKNOWN_USER")}</UserName>
+                        </Box>
+                        <BlockUserButton userId={user.id} name={user.fullName} />
+                      </Stack>
+                    </CardContent>
+                  </RequestCard>
+                ))}
+              </Stack>
+            </Content>
+          );
+
       case "friends":
         return (
           <FriendList
@@ -692,6 +729,7 @@ const ContactContentPanel: React.FC<
 
           {view === "sentRequests" &&
             t("FRIEND.SENT_TITLE")}
+          {view === "blocked" && t("FRIEND.BLOCKED_TITLE")}
         </HeaderTitle>
       </Header>
 
