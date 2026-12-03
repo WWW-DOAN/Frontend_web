@@ -20,6 +20,7 @@ import NotificationsOffOutlinedIcon from "@mui/icons-material/NotificationsOffOu
 import PushPinOutlinedIcon from "@mui/icons-material/PushPinOutlined";
 import PushPinRoundedIcon from "@mui/icons-material/PushPinRounded";
 import GroupAddOutlinedIcon from "@mui/icons-material/GroupAddOutlined";
+import PersonAddAltOutlinedIcon from "@mui/icons-material/PersonAddAltOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import CameraAltOutlinedIcon from "@mui/icons-material/CameraAltOutlined";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
@@ -30,6 +31,7 @@ import { resolveMediaUrl } from "@/src/common/helpers/displayMedia.helpers";
 import { chatService } from "@/src/common/service/chat-service";
 import { uploadMedia } from "@/src/common/service/media-service";
 import { useChatStore } from "@/src/common/store/useChatStore";
+import { useFriendStore } from "@/src/common/store/useFriendStore";
 import AppAvatar from "@/src/shared/component/Avatar";
 import CropDialog from "@/src/shared/component/CropDialog";
 import { getCroppedImgFile } from "@/src/common/helpers/cropImage";
@@ -225,6 +227,23 @@ export default function ProfileCard({ onAddMember }: ProfileCardProps) {
     ? members.find((m: any) => (m.userId || m.id || m.user_id) !== currentUserId)
     : null;
   const otherUserId = otherMember?.userId || (otherMember as any)?.id || (otherMember as any)?.user_id;
+  const relationStatus = useFriendStore((s) =>
+    otherUserId ? s.getRelationStatus(otherUserId) : "self"
+  );
+  const incomingRequest = useFriendStore((s) =>
+    otherUserId ? s.getIncomingRequestByUserId(otherUserId) : undefined
+  );
+  const loadingFriendship = useFriendStore((s) => s.loadingFriends || s.loadingPending || s.loadingSent);
+  const sendingRequest = useFriendStore((s) => s.sendingRequest);
+  const sendFriendRequest = useFriendStore((s) => s.sendFriendRequest);
+  const acceptFriendRequest = useFriendStore((s) => s.acceptFriendRequest);
+  const [acceptingRequest, setAcceptingRequest] = useState(false);
+  const showAddFriend = !isGroup && Boolean(otherUserId) && otherUserId !== currentUserId && relationStatus !== "friend";
+  const friendActionLabel = t(
+    relationStatus === "outgoing" ? "FRIEND.REQUEST_SENT"
+      : relationStatus === "incoming" ? "FRIEND.ACCEPT"
+        : "FRIEND.ADD_FRIEND"
+  );
   const currentUserMember = members.find(
     (m: any) => m.userId === currentUserId
   );
@@ -234,6 +253,25 @@ export default function ProfileCard({ onAddMember }: ProfileCardProps) {
   const canEdit = isGroup && (currentUserRole === "OWNER" || currentUserRole === "ADMIN" || canUpdateGroupInfo);
 
   const refresh = () => fetchListConversation({ page: 1, limit: 20 });
+
+  const handleAddFriend = async () => {
+    if (!showAddFriend || loadingFriendship || sendingRequest || acceptingRequest || relationStatus === "outgoing") return;
+
+    if (relationStatus === "incoming") {
+      if (!incomingRequest) return;
+      setAcceptingRequest(true);
+      try {
+        const accepted = await acceptFriendRequest(incomingRequest.id);
+        if (!accepted) toast.error(useFriendStore.getState().error);
+      } finally {
+        setAcceptingRequest(false);
+      }
+      return;
+    }
+
+    const sent = await sendFriendRequest(otherUserId);
+    if (!sent) toast.error(useFriendStore.getState().error);
+  };
 
   const handleToggleMute = async () => {
     if (!activeConversationId) return;
@@ -432,7 +470,7 @@ export default function ProfileCard({ onAddMember }: ProfileCardProps) {
           )}
         </NameRow>
 
-        <ActionsRow>
+        <ActionsRow sx={{ gridTemplateColumns: `repeat(${isGroup || showAddFriend ? 3 : 2}, 1fr)` }}>
           <ActionItem>
             <ActionIcon aria-label={t("CHAT.TURN_OFF_NOTIFICATION")} onClick={handleToggleMute}>
               {isMuted ? (
@@ -455,16 +493,31 @@ export default function ProfileCard({ onAddMember }: ProfileCardProps) {
             <ActionText>{isPinned ? t("CHAT.UNPIN") : t("CHAT.PIN_CONVERSATION")}</ActionText>
           </ActionItem>
 
-          <ActionItem>
-            <ActionIcon
-              aria-label={t("CONVO.ADD_MEMBER")}
-              onClick={onAddMember}
-              sx={onAddMember ? {} : { opacity: 0.4, cursor: "not-allowed" }}
-            >
-              <GroupAddOutlinedIcon sx={{ fontSize: 20 }} />
-            </ActionIcon>
-            <ActionText>{t("CONVO.ADD_MEMBER")}</ActionText>
-          </ActionItem>
+          {isGroup && (
+            <ActionItem>
+              <ActionIcon
+                aria-label={t("CONVO.ADD_MEMBER")}
+                onClick={onAddMember}
+                disabled={!onAddMember}
+              >
+                <GroupAddOutlinedIcon sx={{ fontSize: 20 }} />
+              </ActionIcon>
+              <ActionText>{t("CONVO.ADD_MEMBER")}</ActionText>
+            </ActionItem>
+          )}
+
+          {showAddFriend && (
+            <ActionItem>
+              <ActionIcon
+                aria-label={friendActionLabel}
+                onClick={handleAddFriend}
+                disabled={loadingFriendship || sendingRequest || acceptingRequest || relationStatus === "outgoing"}
+              >
+                <PersonAddAltOutlinedIcon sx={{ fontSize: 20 }} />
+              </ActionIcon>
+              <ActionText>{friendActionLabel}</ActionText>
+            </ActionItem>
+          )}
         </ActionsRow>
       </TopInfo>
 

@@ -141,10 +141,11 @@ export const useFriendStore = create<FriendState>((set, get) => ({
         try {
             set({ sendingRequest: true, error: null });
 
-            await friendService.sendRequest({
+            const res = await friendService.sendRequest({
                 userId,
                 message: message?.trim() || "Hi, I would like to add you as a friend!",
             });
+            if (!res.ok) throw new Error(res.payload?.message || "Gửi lời mời kết bạn thất bại");
 
             await get().fetchSentRequests();
             return true;
@@ -165,7 +166,8 @@ export const useFriendStore = create<FriendState>((set, get) => ({
         try {
             set({ error: null });
 
-            await friendService.respondRequest(requestId, { action: "accepted" });
+            const res = await friendService.respondRequest(requestId, { action: "accepted" });
+            if (!res.ok) throw new Error(res.payload?.message || "Chấp nhận lời mời thất bại");
 
             await Promise.all([
                 get().fetchPendingRequests(),
