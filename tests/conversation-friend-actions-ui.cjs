@@ -136,6 +136,7 @@ async function main() {
 
     await open('Friend Test Group');
     assert.equal(await button('Chặn').count(), 0, 'groups must not offer user blocking');
+    assert.equal(await page.getByPlaceholder('Nhập tin nhắn...', { exact: true }).isEnabled(), true, 'group composer remains available');
     await button('Thêm thành viên').first().click();
     await page.getByRole('dialog', { name: 'Thêm thành viên', exact: true }).waitFor();
     assert.equal(await button('Thêm bạn').count(), 0);
@@ -218,6 +219,8 @@ async function main() {
     await page.reload();
     await open(stranger.displayName);
     await button('Bỏ chặn').waitFor();
+    await page.getByText('Bạn đã chặn người này. Hãy bỏ chặn để gửi tin nhắn.', { exact: true }).waitFor();
+    assert.equal(await page.getByPlaceholder('Nhập tin nhắn...', { exact: true }).count(), 0, 'blocked direct chats must have no composer');
     assert.equal(await button('Thêm bạn').count(), 0, 'blocked state must survive a reload');
     await button('Bỏ chặn').click();
     await unblockDialog().getByRole('button', { name: 'Hủy', exact: true }).click();
@@ -231,12 +234,15 @@ async function main() {
     await unblockDialog().getByRole('button', { name: 'Bỏ chặn', exact: true }).click();
     await unblockDialog().waitFor({ state: 'hidden' });
     await button('Thêm bạn').waitFor();
+    assert.equal(await page.getByPlaceholder('Nhập tin nhắn...', { exact: true }).isEnabled(), true, 'unblocking restores the composer');
     assert.equal(friends.some(item => item.id === stranger.id), false, 'unblocking must not restore a friendship');
 
     await button('Chặn').click();
     await blockDialog().getByRole('button', { name: 'Chặn', exact: true }).click();
     await blockDialog().waitFor({ state: 'hidden' });
     await button('Bỏ chặn').waitFor();
+    await page.getByText('Bạn đã chặn người này. Hãy bỏ chặn để gửi tin nhắn.', { exact: true }).waitFor();
+    assert.equal(await page.getByPlaceholder('Nhập tin nhắn...', { exact: true }).count(), 0, 'blocking an open chat must remove its composer immediately');
     await page.getByTestId('ContactsOutlinedIcon').click();
     await button('Người đã chặn').click();
     await strangerCard().getByRole('button', { name: 'Bỏ chặn', exact: true }).click();

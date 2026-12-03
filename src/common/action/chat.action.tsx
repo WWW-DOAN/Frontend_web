@@ -15,6 +15,8 @@ import { toast } from "react-toastify";
 import { canReadConversation, isUnreadMessage } from "../helpers/readState";
 import { buildSystemMessageText } from "../helpers/systemMessage.helpers";
 import { v4 as uuidv4 } from "uuid";
+import { useFriendStore } from "../store/useFriendStore";
+import { isDirectConversationBlocked } from "../helpers/messageBlock.helpers";
 
 const lastReadMessages = new Map<string, string>();
 
@@ -782,6 +784,15 @@ export const sendMessageHttp = async (
   const state = useChatStore.getState();
   const currentUserId = state.currentUserId;
   const displayBody = cleanMessageBody(body);
+
+  const conversation = state.conversationDetailById[conversationId]
+    || state.listConversation.find(item => item.id === conversationId);
+  if (isDirectConversationBlocked(conversation, currentUserId, useFriendStore.getState().blockedUsers)) {
+    const message = "Bạn đã chặn người này. Hãy bỏ chặn để gửi tin nhắn.";
+    state.setError(message);
+    toast.error(message, { toastId: "message-send-error" });
+    return;
+  }
 
   if (!displayBody && attachments.length === 0) {
     state.setError("Nội dung tin nhắn không được để trống");
