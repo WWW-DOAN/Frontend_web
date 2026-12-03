@@ -16,6 +16,7 @@ import { styled } from "@mui/material/styles";
 import SearchIcon from "@mui/icons-material/Search";
 import PersonRemoveOutlinedIcon from "@mui/icons-material/PersonRemoveOutlined";
 import PeopleAltIcon from "@mui/icons-material/PeopleAlt";
+import BlockUserButton from "./BlockUserButton";
 
 const Root = styled(Box)({
   height: "100%",
@@ -277,6 +278,7 @@ const FriendList: React.FC<FriendListProps> = ({
                           : t("CHAT.INACTIVE")}
                       </FriendStatus>
                     </Box>
+                    <BlockUserButton userId={friend.id} name={friend.name} />
                     <RemoveButton
                       size="small"
                       startIcon={

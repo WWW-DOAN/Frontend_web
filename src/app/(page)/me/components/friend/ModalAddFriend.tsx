@@ -32,6 +32,8 @@ import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 
 import { useDebounce } from "@/src/common/utilities/hook/debounce";
 import { useAuthStore } from "@/src/common/store/useAuthStore";
+import { useFriendStore } from "@/src/common/store/useFriendStore";
+import BlockUserButton from "./BlockUserButton";
 
 interface User {
   id: string;
@@ -161,6 +163,7 @@ const ModalAddFriend: React.FC<ModalAddFriendProps> = ({
   const [searchError, setSearchError] = useState<string | null>(null);
   const [showResults, setShowResults] = useState(false);
   const { authData } = useAuthStore();
+  const blockedUsers = useFriendStore(s => s.blockedUsers);
   const currentUserId = authData?.data?.user?.id;
 
   const debouncedSearch = useDebounce(searchValue, 300);
@@ -333,6 +336,9 @@ const ModalAddFriend: React.FC<ModalAddFriendProps> = ({
   };
 
   const getActionButton = (user: User) => {
+    if (blockedUsers.some(blocked => blocked.id === user.id)) {
+      return <BlockUserButton userId={user.id} name={user.name} />;
+    }
     switch (user.friendshipStatus) {
       case "friend":
         return (
