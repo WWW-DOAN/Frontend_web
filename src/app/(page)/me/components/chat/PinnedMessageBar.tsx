@@ -20,13 +20,13 @@ const PinnedBar = styled(Box)({
   alignItems: "center",
   gap: 8,
   padding: "6px 12px",
-  background: "linear-gradient(90deg, #E3F2FD 0%, #BBDEFB 100%)",
+  background: "var(--app-item-active)",
   minHeight: 36,
   flexShrink: 0,
   cursor: "pointer",
   position: "relative",
   "&:hover": {
-    background: "linear-gradient(90deg, #BBDEFB 0%, #90CAF9 100%)",
+    background: "var(--app-surface-hover)",
   },
 });
 
@@ -73,16 +73,16 @@ const DropdownContainer = styled(Paper)({
   overflow: "auto",
   zIndex: 1000,
   boxShadow: "0 4px 12px rgba(25, 118, 210, 0.2)",
-  background: "#fff",
+  background: "var(--app-surface)",
   borderRadius: "0 0 8px 8px",
 });
 
 const DropdownItem = styled(ListItem)({
   padding: "8px 12px",
-  borderBottom: "1px solid #E3F2FD",
+  borderBottom: "1px solid var(--app-border)",
   cursor: "pointer",
   "&:hover": {
-    background: "#F5F9FF",
+    background: "var(--app-surface-2)",
   },
 });
 
@@ -238,7 +238,7 @@ export default function PinnedMessageBar({
       return (
         <Box sx={{ display: "flex", alignItems: "center", gap: 0.8, minWidth: 0 }}>
           <AlarmIcon sx={{ fontSize: 16, color: "#D97706", flexShrink: 0 }} />
-          <PinnedText sx={{ color: "#B45309", fontWeight: 600 }}>
+          <PinnedText sx={{ color: "var(--app-warning-text)", fontWeight: 600 }}>
             Nhắc hẹn: {meta.title || reminder.name || text} {meta.dateTime ? `(${meta.dateTime})` : ""}
           </PinnedText>
         </Box>
@@ -316,7 +316,7 @@ export default function PinnedMessageBar({
 
       {isOpen && messages.length > 1 && (
         <DropdownContainer>
-          <Box sx={{ padding: "6px 12px", borderBottom: "1px solid #E3F2FD", background: "#F5F9FF" }}>
+          <Box sx={{ padding: "6px 12px", borderBottom: "1px solid var(--app-border)", background: "var(--app-surface-2)" }}>
             <Typography sx={{ fontSize: 12, fontWeight: 600, color: "#1565C0" }}>
               {t("CHAT.PINNED_HEADER", { count: messages.length })}
             </Typography>
@@ -344,7 +344,7 @@ export default function PinnedMessageBar({
                   primary={
                     <Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
                       {renderAttachmentPreview(getAttachments(msg), t) || (
-                        <Typography sx={{ fontSize: 13, color: "#212121", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                        <Typography sx={{ fontSize: 13, color: "var(--app-text)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                           {msg.content || msg.body || msg.message?.body || t("CHAT.PINNED_MESSAGE")}
                         </Typography>
                       )}

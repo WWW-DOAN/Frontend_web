@@ -12,7 +12,7 @@ interface GroupMemberBlockProps {
 }
 
 const Root = styled(Box)({
-  background: "#fff",
+  background: "var(--app-surface)",
   padding: "16px 18px",
   borderTop: "8px solid #F3F5F7",
   borderBottom: "8px solid #F3F5F7",
@@ -29,7 +29,7 @@ const Header = styled(Box)({
 const Title = styled(Typography)({
   fontSize: 16,
   fontWeight: 600,
-  color: "#0F172A",
+  color: "var(--app-text)",
 });
 
 const Row = styled(Box)({
@@ -40,7 +40,7 @@ const Row = styled(Box)({
 
 const Text = styled(Typography)({
   fontSize: 16,
-  color: "#0F172A",
+  color: "var(--app-text)",
 });
 
 export default function GroupMemberBlock({

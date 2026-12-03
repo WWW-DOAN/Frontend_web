@@ -108,16 +108,16 @@ export default function LoginOtpTab({ onGoRegister }: LoginOtpTabProps) {
   };
 
   return (
-    <Stack spacing={2.5} sx={{ padding: { xs: "16px 24px", sm: "20px 48px" } }}>
+    <Stack spacing={3} sx={{ padding: { xs: "20px", sm: "28px 40px 28px" } }}>
       {error && (
-        <Alert severity="error" sx={{ fontSize: 13 }}>
+        <Alert severity="error" sx={{ fontSize: 14 }}>
           {error}
         </Alert>
       )}
 
       {step === 1 ? (
         <>
-          <Typography variant="body2" color="text.secondary" sx={{ textAlign: "center" }}>
+          <Typography color="text.secondary" sx={{ textAlign: "center", fontSize: 15, lineHeight: 1.6 }}>
             Đăng nhập nhanh mà không cần mật khẩu. Chúng tôi sẽ gửi một mã OTP 6 số đến email của bạn.
           </Typography>
 
@@ -137,8 +137,19 @@ export default function LoginOtpTab({ onGoRegister }: LoginOtpTabProps) {
             }}
             InputProps={{
               startAdornment: (
-                <EmailRoundedIcon color="action" sx={{ mr: 1, fontSize: 20 }} />
+                <EmailRoundedIcon color="action" sx={{ mr: 1.25, fontSize: 20 }} />
               ),
+            }}
+            sx={{
+              "& .MuiOutlinedInput-root": {
+                minHeight: 58,
+                borderRadius: "14px",
+                fontSize: 16,
+                bgcolor: "var(--app-surface)",
+                "& fieldset": { borderColor: "var(--app-border)", borderWidth: "1.5px" },
+                "&:hover fieldset": { borderColor: "var(--app-text-muted)" },
+                "&.Mui-focused fieldset": { borderColor: "var(--app-accent)", borderWidth: "1.5px" },
+              },
             }}
           />
 
@@ -150,11 +161,11 @@ export default function LoginOtpTab({ onGoRegister }: LoginOtpTabProps) {
             disabled={loading || !email.trim()}
             endIcon={loading ? <CircularProgress size={18} color="inherit" /> : <SendRoundedIcon />}
             sx={{
-              py: 1.2,
-              borderRadius: "8px",
+              py: 1.6,
+              borderRadius: "14px",
               fontWeight: 600,
               textTransform: "none",
-              fontSize: 15,
+              fontSize: 16,
             }}
           >
             {loading ? "Đang gửi mã..." : "Gửi mã đăng nhập"}
@@ -163,10 +174,10 @@ export default function LoginOtpTab({ onGoRegister }: LoginOtpTabProps) {
       ) : (
         <>
           <Box sx={{ textAlign: "center" }}>
-            <Typography variant="body2" color="text.secondary">
+            <Typography color="text.secondary" fontSize={15}>
               Mã xác thực 6 số đã được gửi tới:
             </Typography>
-            <Typography variant="subtitle1" fontWeight={700} color="primary.main">
+            <Typography fontSize={17} fontWeight={700} color="primary.main">
               {email}
             </Typography>
           </Box>
@@ -188,11 +199,11 @@ export default function LoginOtpTab({ onGoRegister }: LoginOtpTabProps) {
             disabled={loading || otp.length < 6}
             startIcon={loading ? <CircularProgress size={18} color="inherit" /> : <CheckCircleRoundedIcon />}
             sx={{
-              py: 1.2,
-              borderRadius: "8px",
+              py: 1.6,
+              borderRadius: "14px",
               fontWeight: 600,
               textTransform: "none",
-              fontSize: 15,
+              fontSize: 16,
             }}
           >
             {loading ? "Đang xác thực..." : "Xác nhận & Đăng nhập"}
@@ -222,14 +233,14 @@ export default function LoginOtpTab({ onGoRegister }: LoginOtpTabProps) {
         </>
       )}
 
-      <Box sx={{ textAlign: "center", pt: 2, borderTop: "1px solid #F1F5F9" }}>
-        <Typography variant="body2" color="text.secondary">
+      <Box sx={{ textAlign: "center", pt: 2, borderTop: "1px solid var(--app-border)" }}>
+        <Typography color="text.secondary" fontSize={15}>
           Bạn chưa có tài khoản?{" "}
           <Box
             component="span"
             onClick={onGoRegister}
             sx={{
-              color: "#0068FF",
+              color: "var(--app-accent)",
               fontWeight: 600,
               cursor: "pointer",
               "&:hover": { textDecoration: "underline" },

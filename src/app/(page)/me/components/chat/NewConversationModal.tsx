@@ -39,7 +39,7 @@ const StyledDialog = styled(Dialog)({
 const SearchField = styled(TextField)({
   "& .MuiOutlinedInput-root": {
     borderRadius: 8,
-    backgroundColor: "#F3F4F6",
+    backgroundColor: "var(--app-surface-3)",
   },
 });
 
@@ -48,15 +48,15 @@ const UserItem = styled(ListItem)({
   marginBottom: 4,
   cursor: "pointer",
   "&:hover": {
-    backgroundColor: "#F3F4F6",
+    backgroundColor: "var(--app-surface-3)",
   },
 });
 
 const StatusChip = styled(Chip)<{ isonline?: number }>(({ isonline }) => ({
   height: 20,
   fontSize: 11,
-  backgroundColor: isonline ? "#DCFCE7" : "#F3F4F6",
-  color: isonline ? "#166534" : "#6B7280",
+  backgroundColor: isonline ? "var(--app-success-bg)" : "var(--app-surface-3)",
+  color: isonline ? "var(--app-success-text)" : "var(--app-text-secondary)",
   "& .MuiChip-label": {
     padding: "0 8px",
   },
@@ -191,7 +191,7 @@ const NewConversationModal: React.FC<NewConversationModalProps> = ({
           InputProps={{
             startAdornment: (
               <InputAdornment position="start">
-                <SearchIcon sx={{ color: "#9CA3AF" }} />
+                <SearchIcon sx={{ color: "var(--app-text-muted)" }} />
               </InputAdornment>
             ),
             endAdornment: searchQuery ? (

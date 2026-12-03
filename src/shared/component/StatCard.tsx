@@ -31,14 +31,14 @@ export const SubTitleText = styled(Typography)(({ theme }) => ({
     paddingBottom:"32px"
 }))
 export const TextSatistics = styled(Typography)({
-    color: "#0068FF",
+    color: "var(--app-accent)",
     fontSize: "64px",
     margin: 0,
     lineHeight: 1,
 })
 export const StatBox = styled(Box)({
     height: "100%",
-    backgroundColor: "#fff",
+    backgroundColor: "var(--app-surface)",
     textAlign: "left",
     padding:"0px 32px",
 })

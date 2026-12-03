@@ -26,12 +26,12 @@ const SecurityLeft = styled(Box)({
 
 const SecurityTitle = styled(Typography)({
   fontSize: 15,
-  color: "#0F172A",
+  color: "var(--app-text)",
 });
 
 const SecuritySub = styled(Typography)({
   fontSize: 13,
-  color: "#64748B",
+  color: "var(--app-text-secondary)",
   marginTop: 2,
 });
 

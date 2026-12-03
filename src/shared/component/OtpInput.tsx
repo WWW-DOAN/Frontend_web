@@ -140,17 +140,17 @@ export default function OtpInput({
             border: "1.5px solid",
             borderColor: digits[index] ? "#0068FF" : "#D1D5DB",
             bgcolor: digits[index] ? "#F0F7FF" : "#F9FAFB",
-            color: "#1E293B",
+            color: "var(--app-text)",
             outline: "none",
             transition: "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
             "&:focus": {
               borderColor: "#0068FF",
-              bgcolor: "#FFFFFF",
+              bgcolor: "var(--app-surface)",
               boxShadow: "0 0 0 3px rgba(0, 104, 255, 0.18)",
             },
             "&:disabled": {
-              bgcolor: "#F3F4F6",
-              borderColor: "#E5E7EB",
+              bgcolor: "var(--app-surface-3)",
+              borderColor: "var(--app-border)",
               cursor: "not-allowed",
             },
           }}

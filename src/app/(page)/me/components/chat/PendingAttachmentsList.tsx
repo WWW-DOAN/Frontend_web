@@ -25,9 +25,9 @@ const PendingItem = styled(Box)({
   height: 72,
   borderRadius: 8,
   overflow: "hidden",
-  background: "#F1F5F9",
+  background: "var(--app-surface-hover)",
   flexShrink: 0,
-  border: "1px solid #E2E8F0",
+  border: "1px solid var(--app-border)",
 });
 
 const PreviewImage = styled("img")({
@@ -69,13 +69,13 @@ const FilePreview = styled(Box)({
   justifyContent: "center",
   gap: 2,
   padding: 6,
-  background: "#FFFFFF",
+  background: "var(--app-surface)",
 });
 
 const FileName = styled(Typography)({
   fontSize: 9,
   lineHeight: 1.2,
-  color: "#334155",
+  color: "var(--app-text-secondary)",
   textAlign: "center",
   display: "-webkit-box",
   WebkitLineClamp: 2,
@@ -157,7 +157,7 @@ export default function PendingAttachmentList({
             ) : (
               <FilePreview>
                 <InsertDriveFileOutlinedIcon
-                  sx={{ fontSize: 22, color: "#64748B" }}
+                  sx={{ fontSize: 22, color: "var(--app-text-secondary)" }}
                 />
                 <FileExt>{fileExt}</FileExt>
                 <FileName>{item.name || "Tệp"}</FileName>

@@ -42,10 +42,13 @@ import InsertDriveFileOutlinedIcon from "@mui/icons-material/InsertDriveFileOutl
 import ReplyOutlinedIcon from "@mui/icons-material/ReplyOutlined";
 import ForwardOutlinedIcon from "@mui/icons-material/ForwardOutlined";
 import PushPinOutlinedIcon from "@mui/icons-material/PushPinOutlined";
+import BookmarkBorderIcon from "@mui/icons-material/BookmarkBorder";
+import BookmarkIcon from "@mui/icons-material/Bookmark";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import SmartToyOutlinedIcon from "@mui/icons-material/SmartToyOutlined";
 import ReactMarkdown from "react-markdown";
 import MoreHorizOutlinedIcon from "@mui/icons-material/MoreHorizOutlined";
+import CheckBoxOutlinedIcon from "@mui/icons-material/CheckBoxOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import DoneAllRoundedIcon from "@mui/icons-material/DoneAllRounded";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
@@ -113,8 +116,12 @@ interface MessageItemProps {
   reactions?: ReactionDto[];
   onReply?: () => void;
   onForward?: () => void;
+  onSelect?: () => void;
   onPin?: () => void;
   onUnpin?: () => void;
+  isSaved?: boolean;
+  onSave?: () => void;
+  onUnsave?: () => void;
   onDelete?: () => void;
   onDeleteForMe?: () => void;
   onEdit?: (newContent: string) => void;
@@ -256,9 +263,9 @@ const Bubble = styled(Box, {
     minWidth: 70,
     padding: "9px 12px",
     borderRadius,
-    background: mine ? "#E5EFFF" : "#ffffff",
-    border: mine ? "1px solid #C7D9F8" : "1px solid #E5E7EB",
-    color: "#111827",
+    background: mine ? "var(--app-bubble-mine)" : "var(--app-bubble-other)",
+    border: mine ? "1px solid var(--app-bubble-mine-border)" : "1px solid var(--app-bubble-other-border)",
+    color: "var(--app-text)",
     boxShadow: "0 1px 2px rgba(0,0,0,0.06)",
     opacity: isDeleted ? 0.6 : 1,
     fontStyle: isDeleted ? "italic" : "normal",
@@ -293,7 +300,7 @@ const MetaRow = styled(Box)({
 
 const MetaText = styled(Typography)({
   fontSize: 11,
-  color: "#94A3B8",
+  color: "var(--app-text-muted)",
   lineHeight: 1,
 });
 
@@ -309,8 +316,8 @@ const ActionBar = styled(Box, {
   alignItems: "center",
   gap: 2,
 
-  background: "#fff",
-  border: "1px solid #E5E7EB",
+  background: "var(--app-surface)",
+  border: "1px solid var(--app-border)",
   borderRadius: 999,
   padding: "2px 4px",
 
@@ -327,11 +334,11 @@ const ActionBar = styled(Box, {
 const ActionBtn = styled(IconButton)({
   width: 28,
   height: 28,
-  color: "#64748B",
+  color: "var(--app-text-secondary)",
 
   "&:hover": {
-    background: "#F1F5F9",
-    color: "#0068FF",
+    background: "var(--app-surface-hover)",
+    color: "var(--app-accent)",
   },
 });
 
@@ -344,8 +351,8 @@ const ReactionWrap = styled(Box)({
   alignItems: "center",
   gap: 1,
 
-  background: "#fff",
-  border: "1px solid #E5E7EB",
+  background: "var(--app-surface)",
+  border: "1px solid var(--app-border)",
   borderRadius: 999,
   padding: "1px 4px",
 
@@ -368,7 +375,7 @@ const ReactionEmoji = styled(Box)({
 const ReactionCount = styled(Typography)({
   fontSize: 11,
   fontWeight: 500,
-  color: "#4B5563",
+  color: "var(--app-text-secondary)",
   marginLeft: 0.5,
   lineHeight: 1,
 });
@@ -407,7 +414,7 @@ const ReplyPreviewBox = styled(Box, {
 const ReplySenderName = styled(Box)({
   fontSize: 12,
   fontWeight: 600,
-  color: "#0068FF",
+  color: "var(--app-accent)",
   marginBottom: 2,
   whiteSpace: "nowrap",
   overflow: "hidden",
@@ -416,7 +423,7 @@ const ReplySenderName = styled(Box)({
 
 const ReplyContent = styled(Box)({
   fontSize: 12,
-  color: "#4B5563",
+  color: "var(--app-text-secondary)",
   whiteSpace: "nowrap",
   overflow: "hidden",
   textOverflow: "ellipsis",
@@ -548,7 +555,7 @@ const VoicePlayer: React.FC<{ url: string; isOwn?: boolean; initialDuration?: nu
         py: 1,
         px: 1.5,
         borderRadius: 3,
-        bgcolor: isOwn ? "#F0F7FF" : "#F8FAFC",
+         bgcolor: isOwn ? "var(--app-item-active)" : "var(--app-surface-2)",
         border: "1px solid",
         borderColor: isOwn ? "#D0E2FF" : "#E2E8F0",
         boxShadow: "0 1px 3px rgba(0,0,0,0.04)",
@@ -571,10 +578,10 @@ const VoicePlayer: React.FC<{ url: string; isOwn?: boolean; initialDuration?: nu
       <IconButton
         onClick={togglePlay}
         sx={{
-          bgcolor: "#0068FF",
+          bgcolor: "var(--app-accent)",
           color: "#FFFFFF",
           "&:hover": {
-            bgcolor: "#0052CC",
+            bgcolor: "var(--app-accent)",
           },
           width: 36,
           height: 36,
@@ -608,7 +615,7 @@ const VoicePlayer: React.FC<{ url: string; isOwn?: boolean; initialDuration?: nu
             setCurrentTime(newTime);
           }}
           sx={{
-            color: "#0068FF",
+            color: "var(--app-accent)",
             height: 4,
             padding: "8px 0 !important",
             "& .MuiSlider-thumb": {
@@ -644,7 +651,7 @@ const VoicePlayer: React.FC<{ url: string; isOwn?: boolean; initialDuration?: nu
             sx={{
               fontSize: 11,
               fontWeight: 600,
-              color: "#0068FF",
+              color: "var(--app-accent)",
               fontVariantNumeric: "tabular-nums",
               lineHeight: 1,
             }}
@@ -655,7 +662,7 @@ const VoicePlayer: React.FC<{ url: string; isOwn?: boolean; initialDuration?: nu
             sx={{
               fontSize: 11,
               fontWeight: 500,
-              color: "#64748B",
+              color: "var(--app-text-secondary)",
               fontVariantNumeric: "tabular-nums",
               lineHeight: 1,
             }}
@@ -693,7 +700,7 @@ const renderMessageTextWithMentions = (text: string, memberNames: string[] = [])
           component="span"
           key={index}
           sx={{
-            color: isZai ? "#7C3AED" : isAll ? "#D97706" : "#005AE0",
+            color: isZai ? "var(--app-purple-text)" : isAll ? "var(--app-warning-text)" : "var(--app-accent)",
             fontWeight: 600,
             bgcolor: isZai
               ? "rgba(124, 58, 237, 0.12)"
@@ -736,8 +743,12 @@ const MessageItem: React.FC<MessageItemProps> = ({
   reactions = [],
   onReply,
   onForward,
+  onSelect,
   onPin,
   onUnpin,
+  isSaved = false,
+  onSave,
+  onUnsave,
   onDelete,
   onDeleteForMe,
   onEdit,
@@ -848,7 +859,7 @@ const MessageItem: React.FC<MessageItemProps> = ({
           <ScheduleRoundedIcon
             sx={{
               fontSize: 14,
-              color: "#94A3B8",
+              color: "var(--app-text-muted)",
             }}
           />
         );
@@ -858,7 +869,7 @@ const MessageItem: React.FC<MessageItemProps> = ({
           <CheckRoundedIcon
             sx={{
               fontSize: 14,
-              color: "#94A3B8",
+              color: "var(--app-text-muted)",
             }}
           />
         );
@@ -868,7 +879,7 @@ const MessageItem: React.FC<MessageItemProps> = ({
           <DoneAllRoundedIcon
             sx={{
               fontSize: 14,
-              color: "#94A3B8",
+              color: "var(--app-text-muted)",
             }}
           />
         );
@@ -878,7 +889,7 @@ const MessageItem: React.FC<MessageItemProps> = ({
           <DoneAllRoundedIcon
             sx={{
               fontSize: 14,
-              color: "#0068FF",
+              color: "var(--app-accent)",
             }}
           />
         );
@@ -992,7 +1003,7 @@ const MessageItem: React.FC<MessageItemProps> = ({
                   width: 15,
                   height: 15,
                   borderRadius: "50%",
-                  bgcolor: "#FEF3C7",
+                   bgcolor: "var(--app-warning-bg)",
                   border: "1.5px solid #FFFFFF",
                   display: "flex",
                   alignItems: "center",
@@ -1014,7 +1025,7 @@ const MessageItem: React.FC<MessageItemProps> = ({
                   width: 15,
                   height: 15,
                   borderRadius: "50%",
-                  bgcolor: "#F1F5F9",
+                  bgcolor: "var(--app-surface-hover)",
                   border: "1.5px solid #FFFFFF",
                   display: "flex",
                   alignItems: "center",
@@ -1022,7 +1033,7 @@ const MessageItem: React.FC<MessageItemProps> = ({
                   boxShadow: "0 1px 2px rgba(0,0,0,0.15)",
                 }}
               >
-                <KeyIcon sx={{ fontSize: 9, color: "#64748B" }} />
+                <KeyIcon sx={{ fontSize: 9, color: "var(--app-text-secondary)" }} />
               </Box>
             </Tooltip>
           )}
@@ -1115,7 +1126,7 @@ const MessageItem: React.FC<MessageItemProps> = ({
           {!isOwn && (isFirstInGroup ?? !isGrouped) && sender && (
             <SenderName
               sx={{
-                color: isBotSender ? "#7C3AED" : getMemberColor(sender.id),
+                color: isBotSender ? "var(--app-purple-text)" : getMemberColor(sender.id),
                 display: "flex",
                 alignItems: "center",
                 gap: 0.6,
@@ -1172,7 +1183,7 @@ const MessageItem: React.FC<MessageItemProps> = ({
                 "& .MuiOutlinedInput-root": {
                   fontSize: 14,
                   borderRadius: 2,
-                  background: "#fff",
+                  background: "var(--app-surface)",
                 },
               }}
             />
@@ -1260,7 +1271,7 @@ const MessageItem: React.FC<MessageItemProps> = ({
                       )}
                       {!replyTo.isDeleted && !imageAttachment && !videoAttachment && fileAttachments.length > 0 && (
                         <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-                          <InsertDriveFileOutlinedIcon sx={{ fontSize: 18, color: "#64748B" }} />
+                          <InsertDriveFileOutlinedIcon sx={{ fontSize: 18, color: "var(--app-text-secondary)" }} />
                           <ReplyContent>
                             {fileCount === 1 ? fileAttachments[0].name : `${fileCount} files`}
                           </ReplyContent>
@@ -1277,9 +1288,9 @@ const MessageItem: React.FC<MessageItemProps> = ({
                     sx={{
                       fontSize: "0.875rem",
                       lineHeight: 1.6,
-                      color: "#1F2937",
+                      color: "var(--app-text)",
                       "& p": { margin: 0, marginBottom: "6px", "&:last-child": { marginBottom: 0 } },
-                      "& strong": { fontWeight: 700, color: "#111827" },
+                      "& strong": { fontWeight: 700, color: "var(--app-text)" },
                       "& em": { fontStyle: "italic" },
                       "& ul": { paddingLeft: "18px", margin: "4px 0" },
                       "& ol": { paddingLeft: "18px", margin: "4px 0" },
@@ -1304,7 +1315,7 @@ const MessageItem: React.FC<MessageItemProps> = ({
                         margin: "6px 0",
                         "& code": { backgroundColor: "transparent", padding: 0, color: "inherit" },
                       },
-                      "& hr": { border: "none", borderTop: "1px solid #E5E7EB", margin: "8px 0" },
+                      "& hr": { border: "none", borderTop: "1px solid var(--app-border)", margin: "8px 0" },
                     }}
                   >
                     <ReactMarkdown>{content}</ReactMarkdown>
@@ -1322,7 +1333,7 @@ const MessageItem: React.FC<MessageItemProps> = ({
                     mt: 1,
                     p: 1.25,
                     borderRadius: 2,
-                    bgcolor: isOwn ? "rgba(255, 255, 255, 0.9)" : "rgba(37, 99, 235, 0.05)",
+                     bgcolor: isOwn ? "var(--app-surface)" : "var(--app-item-active)",
                     border: "1px solid rgba(37, 99, 235, 0.15)",
                     borderLeft: "3px solid #2563EB",
                     maxWidth: 420,
@@ -1343,7 +1354,7 @@ const MessageItem: React.FC<MessageItemProps> = ({
                     </Typography>
                     <Typography
                       onClick={() => setShowTranslation(false)}
-                      sx={{ fontSize: 11, color: "#64748B", cursor: "pointer", "&:hover": { color: "#1E293B" } }}
+                      sx={{ fontSize: 11, color: "var(--app-text-secondary)", cursor: "pointer", "&:hover": { color: "var(--app-text)" } }}
                     >
                       Ẩn
                     </Typography>
@@ -1351,10 +1362,10 @@ const MessageItem: React.FC<MessageItemProps> = ({
                   {translating ? (
                     <Box sx={{ display: "flex", alignItems: "center", gap: 1, py: 0.5 }}>
                       <CircularProgress size={13} sx={{ color: "#2563EB" }} />
-                      <Typography sx={{ fontSize: 12, color: "#64748B" }}>Đang dịch...</Typography>
+                      <Typography sx={{ fontSize: 12, color: "var(--app-text-secondary)" }}>Đang dịch...</Typography>
                     </Box>
                   ) : (
-                    <Typography sx={{ fontSize: 13, color: "#1E293B", lineHeight: 1.45 }}>
+                    <Typography sx={{ fontSize: 13, color: "var(--app-text)", lineHeight: 1.45 }}>
                       {translation}
                     </Typography>
                   )}
@@ -1535,7 +1546,7 @@ const MessageItem: React.FC<MessageItemProps> = ({
                       key={att.key || index}
                       sx={{
                         p: 1.5,
-                        bgcolor: "#FFFFFF",
+                        bgcolor: "var(--app-surface)",
                         borderRadius: 2,
                         border: "1px solid #D0E2FF",
                         display: "flex",
@@ -1547,14 +1558,14 @@ const MessageItem: React.FC<MessageItemProps> = ({
                       }}
                     >
                       <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-                        <Avatar src={resolveMediaUrl(att.url) || undefined} sx={{ width: 44, height: 44, bgcolor: "#005AE0" }}>
+                        <Avatar src={resolveMediaUrl(att.url) || undefined} sx={{ width: 44, height: 44, bgcolor: "var(--app-accent)" }}>
                           {(att.name || "?")[0]?.toUpperCase()}
                         </Avatar>
                         <Box sx={{ overflow: "hidden", flex: 1 }}>
-                          <Typography sx={{ fontWeight: 600, fontSize: 14, color: "#111827", textOverflow: "ellipsis", overflow: "hidden", whiteSpace: "nowrap" }}>
+                          <Typography sx={{ fontWeight: 600, fontSize: 14, color: "var(--app-text)", textOverflow: "ellipsis", overflow: "hidden", whiteSpace: "nowrap" }}>
                             {att.name}
                           </Typography>
-                          <Typography sx={{ fontSize: 12, color: "#6B7280" }}>
+                          <Typography sx={{ fontSize: 12, color: "var(--app-text-secondary)" }}>
                             {att.size ? `SĐT: ${att.size}` : "Danh thiếp Zalo"}
                           </Typography>
                         </Box>
@@ -1568,8 +1579,8 @@ const MessageItem: React.FC<MessageItemProps> = ({
                           fontSize: 13,
                           borderRadius: 1.5,
                           borderColor: "#005AE0",
-                          color: "#005AE0",
-                          "&:hover": { bgcolor: "#F0F7FF", borderColor: "#005AE0" },
+                          color: "var(--app-accent)",
+                           "&:hover": { bgcolor: "var(--app-item-active)", borderColor: "var(--app-accent)" },
                         }}
                         onClick={async () => {
                           const targetUserId = att.key;
@@ -1616,9 +1627,9 @@ const MessageItem: React.FC<MessageItemProps> = ({
                         sx={{
                           borderRadius: 2,
                           overflow: "hidden",
-                          border: "1px solid #E5E7EB",
+                          border: "1px solid var(--app-border)",
                           maxWidth: 280,
-                          bgcolor: "#fff",
+                          bgcolor: "var(--app-surface)",
                         }}
                       >
                         <Box
@@ -1665,7 +1676,7 @@ const MessageItem: React.FC<MessageItemProps> = ({
                           p: 1.5,
                           borderRadius: 2,
                           border: "1px solid #FCD34D",
-                          bgcolor: "#FFFBEB",
+                           bgcolor: "var(--app-warning-bg)",
                           maxWidth: 300,
                           display: "flex",
                           flexDirection: "column",
@@ -1674,7 +1685,7 @@ const MessageItem: React.FC<MessageItemProps> = ({
                       >
                         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                           <AlarmIcon sx={{ color: "#D97706", fontSize: 20 }} />
-                          <Typography sx={{ fontWeight: 700, fontSize: 14, color: "#92400E" }}>
+                           <Typography sx={{ fontWeight: 700, fontSize: 14, color: "var(--app-warning-text)" }}>
                             {meta.title || att.name}
                           </Typography>
                         </Box>
@@ -1686,14 +1697,14 @@ const MessageItem: React.FC<MessageItemProps> = ({
                         </Box>
                         {meta.repeatLabel && meta.repeatLabel !== "Không lặp" && (
                           <Chip
-                            icon={<AutorenewIcon sx={{ fontSize: 13, color: "#B45309 !important" }} />}
+                             icon={<AutorenewIcon sx={{ fontSize: 13, color: "var(--app-warning-text) !important" }} />}
                             label={meta.repeatLabel}
                             size="small"
-                            sx={{ alignSelf: "flex-start", fontSize: 11, bgcolor: "#FEF3C7", color: "#B45309" }}
+                             sx={{ alignSelf: "flex-start", fontSize: 11, bgcolor: "var(--app-warning-bg)", color: "var(--app-warning-text)" }}
                           />
                         )}
                         {meta.note && (
-                          <Typography sx={{ fontSize: 12, color: "#6B7280", fontStyle: "italic" }}>
+                          <Typography sx={{ fontSize: 12, color: "var(--app-text-secondary)", fontStyle: "italic" }}>
                             {meta.note}
                           </Typography>
                         )}
@@ -1714,7 +1725,7 @@ const MessageItem: React.FC<MessageItemProps> = ({
                           p: 1.5,
                           borderRadius: 2,
                           border: "1px solid #BFDBFE",
-                          bgcolor: "#EFF6FF",
+                          bgcolor: "var(--app-item-active)",
                           maxWidth: 320,
                           display: "flex",
                           flexDirection: "column",
@@ -1724,7 +1735,7 @@ const MessageItem: React.FC<MessageItemProps> = ({
                         <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                             <DescriptionIcon sx={{ color: "#2563EB", fontSize: 20 }} />
-                            <Typography sx={{ fontWeight: 700, fontSize: 14, color: "#1E40AF" }}>
+                            <Typography sx={{ fontWeight: 700, fontSize: 14, color: "var(--app-accent)" }}>
                               {meta.title || att.name}
                             </Typography>
                           </Box>
@@ -1732,7 +1743,7 @@ const MessageItem: React.FC<MessageItemProps> = ({
                             <Chip label="Đã ghim" size="small" color="primary" sx={{ fontSize: 10, height: 18 }} />
                           )}
                         </Box>
-                        <Typography sx={{ fontSize: 13, color: "#1F2937", whiteSpace: "pre-wrap" }}>
+                        <Typography sx={{ fontSize: 13, color: "var(--app-text)", whiteSpace: "pre-wrap" }}>
                           {meta.content || ""}
                         </Typography>
                       </Box>
@@ -1752,7 +1763,7 @@ const MessageItem: React.FC<MessageItemProps> = ({
                           p: 1.5,
                           borderRadius: 2,
                           border: "1px solid #E0E7FF",
-                          bgcolor: "#F5F3FF",
+                          bgcolor: "var(--app-item-active)",
                           maxWidth: 300,
                           display: "flex",
                           flexDirection: "column",
@@ -1766,14 +1777,14 @@ const MessageItem: React.FC<MessageItemProps> = ({
                           </Typography>
                         </Box>
                         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                          <Typography sx={{ fontSize: 12, color: "#4B5563" }}>Giao cho:</Typography>
+                          <Typography sx={{ fontSize: 12, color: "var(--app-text-secondary)" }}>Giao cho:</Typography>
                           <Avatar
                             src={resolveMediaUrl(meta.assigneeAvatar) || undefined}
                             sx={{ width: 20, height: 20, fontSize: 10 }}
                           >
                             {(meta.assigneeName || "?")[0]?.toUpperCase()}
                           </Avatar>
-                          <Typography sx={{ fontSize: 12, fontWeight: 600, color: "#111827" }}>
+                          <Typography sx={{ fontSize: 12, fontWeight: 600, color: "var(--app-text)" }}>
                             {meta.assigneeName || "Thành viên"}
                           </Typography>
                         </Box>
@@ -1784,7 +1795,7 @@ const MessageItem: React.FC<MessageItemProps> = ({
                           </Typography>
                         </Box>
                         {meta.description && (
-                          <Typography sx={{ fontSize: 12, color: "#6B7280" }}>
+                          <Typography sx={{ fontSize: 12, color: "var(--app-text-secondary)" }}>
                             {meta.description}
                           </Typography>
                         )}
@@ -1819,8 +1830,8 @@ const MessageItem: React.FC<MessageItemProps> = ({
                         sx={{
                           p: 1.5,
                           borderRadius: 2.5,
-                          border: "1px solid #E2E8F0",
-                          bgcolor: "#F8FAFC",
+                          border: "1px solid var(--app-border)",
+                          bgcolor: "var(--app-surface-2)",
                           minWidth: 240,
                           maxWidth: 320,
                           display: "flex",
@@ -1828,12 +1839,12 @@ const MessageItem: React.FC<MessageItemProps> = ({
                           gap: 1,
                         }}
                       >
-                        <PollOutlinedIcon sx={{ color: "#94A3B8", fontSize: 20 }} />
+                        <PollOutlinedIcon sx={{ color: "var(--app-text-muted)", fontSize: 20 }} />
                         <Box sx={{ minWidth: 0 }}>
-                          <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: "#475569" }}>
+                          <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: "var(--app-text-secondary)" }}>
                             {att.name || "Cuộc bình chọn"}
                           </Typography>
-                          <Typography sx={{ fontSize: 11.5, color: "#94A3B8" }}>
+                          <Typography sx={{ fontSize: 11.5, color: "var(--app-text-muted)" }}>
                             Bình chọn không còn tồn tại hoặc đang tải...
                           </Typography>
                         </Box>
@@ -1859,7 +1870,7 @@ const MessageItem: React.FC<MessageItemProps> = ({
                     </Box>
                   }
                   placement="top"
-                  componentsProps={{ tooltip: { sx: { bgcolor: "#1F2937", fontSize: 12 } } }}
+                  componentsProps={{ tooltip: { sx: { bgcolor: "var(--app-text)", fontSize: 12 } } }}
                 >
                   <ReactionEmoji>
                     {r.emoji}
@@ -1888,8 +1899,8 @@ const MessageItem: React.FC<MessageItemProps> = ({
                   right: isOwn ? 8 : -8,
                   width: 22,
                   height: 22,
-                  bgcolor: "#FFFFFF",
-                  border: "1px solid #E5E7EB",
+                  bgcolor: "var(--app-surface)",
+                  border: "1px solid var(--app-border)",
                   borderRadius: "50%",
                   boxShadow: "0 1px 3px rgba(0,0,0,0.15)",
                   opacity: 0,
@@ -1897,7 +1908,7 @@ const MessageItem: React.FC<MessageItemProps> = ({
                   transition: "all 0.15s ease",
                   p: 0,
                   zIndex: 2,
-                  "&:hover": { bgcolor: "#F8FAFC", transform: "scale(1.15)" },
+                  "&:hover": { bgcolor: "var(--app-surface-2)", transform: "scale(1.15)" },
                 }}
               >
                 <FavoriteRoundedIcon sx={{ fontSize: 13, color: "#EF4444" }} />
@@ -1926,7 +1937,7 @@ const MessageItem: React.FC<MessageItemProps> = ({
             <PushPinOutlinedIcon
               sx={{
                 fontSize: 12,
-                color: "#94A3B8",
+                color: "var(--app-text-muted)",
               }}
             />
           )}
@@ -1944,7 +1955,7 @@ const MessageItem: React.FC<MessageItemProps> = ({
               minWidth: 180,
               borderRadius: 3,
               mt: 1,
-              border: "1px solid #E5E7EB",
+              border: "1px solid var(--app-border)",
             },
           }}
         >
@@ -1973,6 +1984,42 @@ const MessageItem: React.FC<MessageItemProps> = ({
                   sx={{ mr: 1.2, fontSize: 18 }}
                 />
                 {t("CHAT.ACTION_FORWARD")}
+              </MenuItem>
+            ) : null,
+            onSelect ? (
+              <MenuItem
+                key="select"
+                onClick={() => {
+                  setAnchorEl(null);
+                  onSelect();
+                }}
+              >
+                <CheckBoxOutlinedIcon sx={{ mr: 1.2, fontSize: 18 }} />
+                Chọn nhiều tin nhắn
+              </MenuItem>
+            ) : null,
+            onSave && !isSaved ? (
+              <MenuItem
+                key="save"
+                onClick={() => {
+                  setAnchorEl(null);
+                  onSave();
+                }}
+              >
+                <BookmarkBorderIcon sx={{ mr: 1.2, fontSize: 18, color: "var(--app-accent)" }} />
+                Lưu tin nhắn
+              </MenuItem>
+            ) : null,
+            onUnsave && isSaved ? (
+              <MenuItem
+                key="unsave"
+                onClick={() => {
+                  setAnchorEl(null);
+                  onUnsave();
+                }}
+              >
+                <BookmarkIcon sx={{ mr: 1.2, fontSize: 18, color: "var(--app-accent)" }} />
+                Bỏ lưu tin nhắn
               </MenuItem>
             ) : null,
             onPin && !isPinned ? (
@@ -2034,7 +2081,7 @@ const MessageItem: React.FC<MessageItemProps> = ({
               <MenuItem
                 key="deleteForMe"
                 sx={{
-                  color: "#6B7280",
+                  color: "var(--app-text-secondary)",
                 }}
                 onClick={() => {
                   setAnchorEl(null);
@@ -2079,7 +2126,7 @@ const MessageItem: React.FC<MessageItemProps> = ({
                   const name = resolveUserName(uid);
                   return (
                     <Box key={`${uid}-${r.emoji}`} sx={{ display: "flex", alignItems: "center", gap: 1.5, py: 0.6 }}>
-                      <Avatar sx={{ width: 28, height: 28, fontSize: 12, bgcolor: "#E5E7EB", color: "#4B5563" }}>
+                      <Avatar sx={{ width: 28, height: 28, fontSize: 12, bgcolor: "var(--app-surface-3)", color: "var(--app-text-secondary)" }}>
                         {name.charAt(0).toUpperCase()}
                       </Avatar>
                       <Typography sx={{ fontSize: 14, flex: 1 }}>{name}</Typography>

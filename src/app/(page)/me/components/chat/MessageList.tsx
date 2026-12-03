@@ -1,13 +1,13 @@
 "use client";
 
-import { Box, CircularProgress, Typography, Avatar, Tooltip } from "@mui/material";
+import { Box, Checkbox, CircularProgress, Typography, Avatar, Tooltip } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import { useMemo } from "react";
 import { PaginationState, UiMessage, AttachmentDto } from "@/src/common/interface/chat-interface";
 import type { ConversationPoll } from "@/src/common/interface/conversation-interface";
 import { useChatStore } from "@/src/common/store/useChatStore";
 import type { TypingUser } from "@/src/common/store/useChatStore";
-import { pinMessage, toggleReaction, unpinMessage, deleteMessageForMe } from "@/src/common/action/chat.action";
+import { pinMessage, toggleReaction, unpinMessage } from "@/src/common/action/chat.action";
 import { resolveMediaUrl } from "@/src/common/helpers/displayMedia.helpers";
 import MessageItem from "./MessageItem";
 import SystemMessageBanner from "./message-system/SystemMessageBanner";
@@ -27,15 +27,29 @@ interface MessageListProps {
   pagination?: PaginationState;
   onLoadMore: (conversationId: string) => void;
   onDeleteMessage: (conversationId: string, messageId: string) => void;
+  onDeleteForMe: (messageId: string) => void;
   onScroll: () => void;
   showScrollbar: boolean;
   onForwardMessage?: (messageId: string, conversationId: string) => void;
+  selectedMessageIds?: ReadonlySet<string>;
+  selectionBusy?: boolean;
+  onSelectMessage?: (messageId: string) => void;
   onEditMessage?: (conversationId: string, messageId: string, newBody: string, createdAt: number) => void;
   onImageClick?: (url: string, mediaList: AttachmentDto[], index: number) => void;
+  savedMessageIds?: Set<string>;
+  onSaveMessage?: (messageId: string) => void;
+  onUnsaveMessage?: (messageId: string) => void;
+  focusedMessageId?: string | null;
   polls?: ConversationPoll[];
   onRefreshPolls?: () => void;
   onEditPoll?: (poll: ConversationPoll) => void;
   onOpenPoll?: (pollId: string) => void;
+}
+
+export function canSelectMessage(message: UiMessage) {
+  return !message.isDeleted && !message.pending && !message.failed &&
+    message.type !== "system" && message.message_type !== "system" &&
+    message.system_event_type !== POLL_CARD_EVENT;
 }
 
 const MessagesWrap = styled(Box, {
@@ -43,7 +57,7 @@ const MessagesWrap = styled(Box, {
 })<{ showScrollbar: boolean }>(({ showScrollbar }) => ({
   flex: 1,
   overflowY: "auto",
-  backgroundColor: "#E2E9F1",
+  backgroundColor: "var(--app-chat-bg)",
   padding: "10px 0",
   display: "flex",
   flexDirection: "column",
@@ -79,8 +93,8 @@ const EmptyState = styled(Box)({
   gap: 8,
 });
 
-const EmptyTitle = styled(Typography)({ fontSize: 16, fontWeight: 600, color: "#111827" });
-const EmptyDesc = styled(Typography)({ fontSize: 13, color: "#6B7280", textAlign: "center" });
+const EmptyTitle = styled(Typography)({ fontSize: 16, fontWeight: 600, color: "var(--app-text)" });
+const EmptyDesc = styled(Typography)({ fontSize: 13, color: "var(--app-text-secondary)", textAlign: "center" });
 
 const DateSeparator = styled(Box)({
   display: "flex",
@@ -92,8 +106,8 @@ const DateSeparator = styled(Box)({
 const DateLabel = styled(Typography)({
   fontSize: 12,
   fontWeight: 500,
-  color: "#475569",
-  background: "#CBD5E1",
+  color: "var(--app-text-secondary)",
+  background: "var(--app-date-pill)",
   padding: "3px 14px",
   borderRadius: 12,
   boxShadow: "0 1px 2px rgba(0,0,0,0.06)",
@@ -135,11 +149,19 @@ export default function MessageList({
   onReplyMessage,
   pagination,
   onDeleteMessage,
+  onDeleteForMe,
   onScroll,
   showScrollbar,
   onForwardMessage,
+  selectedMessageIds,
+  selectionBusy,
+  onSelectMessage,
   onEditMessage,
   onImageClick,
+  savedMessageIds,
+  onSaveMessage,
+  onUnsaveMessage,
+  focusedMessageId,
   polls,
   onRefreshPolls,
   onEditPoll,
@@ -323,61 +345,109 @@ export default function MessageList({
             const grouping = getGroupingInfo(msg, index);
             const isLastMessage = index === messages.length - 1;
             const readers = messageReaders(msg, currentUserId, otherMembers, readReceipts);
+            const selectable = canSelectMessage(msg);
+            const selecting = selectedMessageIds !== undefined;
+            const selected = selectedMessageIds?.has(msg.messageId) ?? false;
+            const canToggle = selecting && selectable && !selectionBusy;
 
             return (
-              <Box key={msg.messageId} id={`msg-${msg.messageId}`}>
+              <Box
+                key={msg.messageId}
+                id={`msg-${msg.messageId}`}
+                sx={
+                  focusedMessageId === msg.messageId
+                    ? {
+                        backgroundColor: "var(--app-message-highlight)",
+                        outline: "2px solid #FCD34D",
+                        borderRadius: "8px",
+                        transition: "background-color 0.25s ease, outline 0.25s ease",
+                      }
+                    : undefined
+                }
+              >
                 {shouldShowDateSeparator(msg, index) && (
                   <DateSeparator>
                     <DateLabel>{formatDateLabel(msg.createdAt)}</DateLabel>
                   </DateSeparator>
                 )}
-                <MessageItem
-                  id={msg.messageId}
-                  content={msg.isDeleted ? t("CHAT.MESSAGE_DELETED") : msg.body}
-                  sender={
-                    mine ? undefined : {
-                      id: msg.senderId,
-                      name: resolveSenderName(msg),
-                      avatar: (() => {
-                        if (isZaiBotMessage(msg)) {
-                          return "https://res.cloudinary.com/dokskn4kz/image/upload/v1794724426/zalo-chat/zai_bot_avatar.png";
+                <Box
+                   onClick={canToggle ? () => onSelectMessage?.(msg.messageId) : undefined}
+                   sx={selecting ? {
+                     display: "flex",
+                     alignItems: "center",
+                     borderRadius: 1,
+                     bgcolor: selected ? "var(--app-item-active)" : undefined,
+                     cursor: canToggle ? "pointer" : undefined,
+                     "&:hover": canToggle && !selected ? { bgcolor: "var(--app-item-hover)" } : undefined,
+                   } : undefined}
+                 >
+                   {selecting && (
+                     <Checkbox
+                       size="small"
+                       checked={selected}
+                       disabled={!canToggle}
+                       onClick={(event) => event.stopPropagation()}
+                       onChange={() => onSelectMessage?.(msg.messageId)}
+                       slotProps={{ input: {
+                         "aria-label": `Chọn tin nhắn: ${msg.body?.trim().slice(0, 80) || "tệp đính kèm"}`,
+                       } }}
+                       sx={{ ml: 0.5, flexShrink: 0 }}
+                     />
+                   )}
+                  <Box inert={selecting} sx={{ flex: 1, minWidth: 0 }}>
+                    <MessageItem
+                      id={msg.messageId}
+                      content={msg.isDeleted ? t("CHAT.MESSAGE_DELETED") : msg.body}
+                      sender={
+                        mine ? undefined : {
+                          id: msg.senderId,
+                          name: resolveSenderName(msg),
+                          avatar: (() => {
+                            if (isZaiBotMessage(msg)) {
+                              return "https://res.cloudinary.com/dokskn4kz/image/upload/v1794724426/zalo-chat/zai_bot_avatar.png";
+                            }
+                            const member = members?.find((m) => m.userId === msg.senderId);
+                            return resolveMediaUrl(member?.avatarUrl) || undefined;
+                          })(),
                         }
-                        const member = members?.find((m) => m.userId === msg.senderId);
-                        return resolveMediaUrl(member?.avatarUrl) || undefined;
-                      })(),
-                    }
-                  }
-                  timestamp={new Date(msg.createdAt).toLocaleTimeString("vi-VN", {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                  isOwn={mine}
-                  isDeleted={msg.isDeleted}
-                  isPinned={isMessagePinned(msg.messageId)}
-                  isEdited={Boolean(msg.editedAt)}
-                  isGrouped={grouping.isGrouped}
-                  isFirstInGroup={grouping.isFirstInGroup}
-                  isMiddleInGroup={grouping.isMiddleInGroup}
-                  isLastInGroup={grouping.isLastInGroup}
-                  senderRole={memberRolesMap.get(msg.senderId)}
-                  deliveryStatus={messageDeliveryStatus(msg, currentUserId, readReceipts)}
-                  replyTo={msg.replyTo || null}
-                  attachments={msg.attachments}
-                  reactions={reactionsForConv[msg.messageId] || []}
-                  onReply={() => onReplyMessage(msg)}
-                  onForward={() => onForwardMessage?.(msg.messageId, conversationId)}
-                  onPin={canPinMessage ? () => pinMessage(conversationId, msg.messageId, msg.createdAt) : undefined}
-                  onUnpin={canPinMessage ? () => unpinMessage(conversationId, msg.messageId, msg.createdAt) : undefined}
-                  onEdit={(newContent) => onEditMessage?.(conversationId, msg.messageId, newContent, msg.createdAt)}
-                  onReact={(emoji) => toggleReaction(conversationId, msg.messageId, msg.createdAt, emoji)}
-                  onImageClick={(url, mediaList, index) => onImageClick?.(url, (mediaList || msg.attachments) as AttachmentDto[], index || 0)}
-                  onDelete={() => onDeleteMessage(conversationId, msg.messageId)}
-                  onDeleteForMe={() => deleteMessageForMe(conversationId, msg.messageId)}
-                  conversationId={conversationId}
-                  polls={polls}
-                  onRefreshPolls={onRefreshPolls}
-                  onEditPoll={onEditPoll}
-                />
+                      }
+                      timestamp={new Date(msg.createdAt).toLocaleTimeString("vi-VN", {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                      isOwn={mine}
+                      isDeleted={msg.isDeleted}
+                      isPinned={isMessagePinned(msg.messageId)}
+                      isEdited={Boolean(msg.editedAt)}
+                      isGrouped={grouping.isGrouped}
+                      isFirstInGroup={grouping.isFirstInGroup}
+                      isMiddleInGroup={grouping.isMiddleInGroup}
+                      isLastInGroup={grouping.isLastInGroup}
+                      senderRole={memberRolesMap.get(msg.senderId)}
+                      deliveryStatus={messageDeliveryStatus(msg, currentUserId, readReceipts)}
+                      replyTo={msg.replyTo || null}
+                      attachments={msg.attachments}
+                      reactions={reactionsForConv[msg.messageId] || []}
+                      onReply={() => onReplyMessage(msg)}
+                      onForward={() => onForwardMessage?.(msg.messageId, conversationId)}
+                      onSelect={selectable && !selecting && onSelectMessage ? () => onSelectMessage(msg.messageId) : undefined}
+                      isSaved={savedMessageIds?.has(msg.messageId)}
+                      onSave={onSaveMessage ? () => onSaveMessage(msg.messageId) : undefined}
+                      onUnsave={onUnsaveMessage ? () => onUnsaveMessage(msg.messageId) : undefined}
+                      onPin={canPinMessage ? () => pinMessage(conversationId, msg.messageId, msg.createdAt) : undefined}
+                      onUnpin={canPinMessage ? () => unpinMessage(conversationId, msg.messageId, msg.createdAt) : undefined}
+                      onEdit={(newContent) => onEditMessage?.(conversationId, msg.messageId, newContent, msg.createdAt)}
+                      onReact={(emoji) => toggleReaction(conversationId, msg.messageId, msg.createdAt, emoji)}
+                      onImageClick={(url, mediaList, index) => onImageClick?.(url, (mediaList || msg.attachments) as AttachmentDto[], index || 0)}
+                      onDelete={() => onDeleteMessage(conversationId, msg.messageId)}
+                      onDeleteForMe={() => onDeleteForMe(msg.messageId)}
+                      conversationId={conversationId}
+                      polls={polls}
+                      onRefreshPolls={onRefreshPolls}
+                      onEditPoll={onEditPoll}
+                    />
+                  </Box>
+                </Box>
 
                 {isLastMessage && mine && readers.length > 0 && (
                   <Box
@@ -392,7 +462,7 @@ export default function MessageList({
                       gap: 0.5,
                     }}
                   >
-                    <Typography sx={{ fontSize: 11, color: "#64748B", fontWeight: 500, mr: 0.5 }}>
+                    <Typography sx={{ fontSize: 11, color: "var(--app-text-secondary)", fontWeight: 500, mr: 0.5 }}>
                       {t("CHAT.SEEN")}
                     </Typography>
                     <Box sx={{ display: "flex", alignItems: "center" }}>
@@ -409,7 +479,7 @@ export default function MessageList({
                                 border: "1.5px solid #FFFFFF",
                                 ml: idx > 0 ? "-4px" : 0,
                                 boxShadow: "0 1px 2px rgba(0,0,0,0.15)",
-                                bgcolor: "#0068FF",
+                                bgcolor: "var(--app-accent)",
                                 color: "#FFFFFF",
                               }}
                             >
@@ -419,7 +489,7 @@ export default function MessageList({
                         );
                       })}
                       {readers.length > 5 && (
-                        <Typography sx={{ fontSize: 10, color: "#64748B", ml: 0.5, fontWeight: 600 }}>
+                        <Typography sx={{ fontSize: 10, color: "var(--app-text-secondary)", ml: 0.5, fontWeight: 600 }}>
                           +{readers.length - 5}
                         </Typography>
                       )}

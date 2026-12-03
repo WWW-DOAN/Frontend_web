@@ -56,7 +56,7 @@ const Container = styled(Box)({
   display: "flex",
   height: "100%",
   width: "100%",
-  backgroundColor: "#FFFFFF",
+  backgroundColor: "var(--app-surface)",
 });
 
 const SidebarSection = styled(Box)({
@@ -65,7 +65,7 @@ const SidebarSection = styled(Box)({
   borderRight: "1px solid #EEF1F4",
   display: "flex",
   flexDirection: "column",
-  backgroundColor: "#FFFFFF",
+  backgroundColor: "var(--app-surface)",
   "@media (max-width: 767px)": {
     width: "100%",
     minWidth: "unset",
@@ -87,7 +87,7 @@ const ContentSection = styled(Box)({
   flex: 1,
   display: "flex",
   flexDirection: "column",
-  backgroundColor: "#F4F6F8",
+  backgroundColor: "var(--app-bg)",
   minWidth: 0,
   overflow: "hidden",
   "@media (max-width: 767px)": {
@@ -100,7 +100,7 @@ const ContentHeader = styled(Box)({
   height: 68,
   minHeight: 68,
   borderBottom: "1px solid #EEF1F4",
-  backgroundColor: "#FFFFFF",
+  backgroundColor: "var(--app-surface)",
   display: "flex",
   alignItems: "center",
   justifyContent: "space-between",
@@ -128,14 +128,14 @@ const UploadZone = styled(Paper)<{ isDragActive?: boolean }>(({ isDragActive }) 
   padding: "24px 16px",
   textAlign: "center",
   cursor: "pointer",
-  backgroundColor: isDragActive ? "#E3F2FD" : "#FFFFFF",
+  backgroundColor: isDragActive ? "var(--app-item-active)" : "var(--app-surface)",
   transition: "background-color 0.2s, border-color 0.2s",
   display: "flex",
   flexDirection: "column",
   alignItems: "center",
   gap: "12px",
   "&:hover": {
-    backgroundColor: "#F5F9FF",
+    backgroundColor: "var(--app-surface-2)",
     borderColor: "#0048CC",
   },
 }));
@@ -144,7 +144,7 @@ const FolderCard = styled(Card)({
   cursor: "pointer",
   borderRadius: "12px",
   boxShadow: "none",
-  border: "1px solid #E5E7EB",
+  border: "1px solid var(--app-border)",
   transition: "transform 0.2s, box-shadow 0.2s",
   "&:hover": {
     transform: "translateY(-2px)",
@@ -436,12 +436,12 @@ export default function CloudPanel({ defaultView = "all" }: CloudPanelProps) {
                       px: "16px",
                       borderRadius: "10px",
                       cursor: "pointer",
-                      backgroundColor: isSelected ? "#E3F2FD" : "transparent",
-                      color: isSelected ? "#0068FF" : "#5B6575",
+                       backgroundColor: isSelected ? "var(--app-item-active)" : "transparent",
+                       color: isSelected ? "var(--app-accent)" : "var(--app-text-secondary)",
                       fontWeight: isSelected ? 700 : 500,
                       transition: "all 0.2s ease",
                       "&:hover": {
-                        backgroundColor: isSelected ? "#E3F2FD" : "#F3F5F7",
+                         backgroundColor: isSelected ? "var(--app-item-active)" : "var(--app-surface-hover)",
                       }
                     }}
                   >
@@ -456,7 +456,7 @@ export default function CloudPanel({ defaultView = "all" }: CloudPanelProps) {
                         color: "#E11D48",
                         padding: 0.5,
                         opacity: 0.4,
-                        "&:hover": { opacity: 1, backgroundColor: "#FFF1F2" }
+                          "&:hover": { opacity: 1, backgroundColor: "var(--app-danger-bg)" }
                       }}
                     >
                       <DeleteIcon sx={{ fontSize: 16 }} />
@@ -479,12 +479,12 @@ export default function CloudPanel({ defaultView = "all" }: CloudPanelProps) {
                 borderRadius: "10px",
                 border: "1px dashed #0068FF",
                 cursor: "pointer",
-                color: "#0068FF",
+                color: "var(--app-accent)",
                 fontWeight: 700,
                 mt: 1.5,
                 transition: "all 0.2s ease",
                 "&:hover": {
-                  backgroundColor: "#F0F6FF",
+                  backgroundColor: "var(--app-surface-2)",
                 }
               }}
             >
@@ -504,7 +504,7 @@ export default function CloudPanel({ defaultView = "all" }: CloudPanelProps) {
               sx={{
                 height: 8,
                 borderRadius: 4,
-                backgroundColor: "#EEF1F4",
+                backgroundColor: "var(--app-surface-3)",
                 "& .MuiLinearProgress-bar": { backgroundColor: "#0068FF", borderRadius: 4 },
               }}
             />
@@ -603,7 +603,7 @@ export default function CloudPanel({ defaultView = "all" }: CloudPanelProps) {
                       px: { xs: 2, md: 4 },
                       border: "1px solid #EEF1F4",
                       borderRadius: "16px",
-                      backgroundColor: "#FFFFFF",
+                      backgroundColor: "var(--app-surface)",
                       textAlign: "center",
                       gap: 2,
                       boxShadow: "0 8px 32px rgba(0, 0, 0, 0.04)",
@@ -614,7 +614,7 @@ export default function CloudPanel({ defaultView = "all" }: CloudPanelProps) {
                         width: { xs: 60, md: 80 },
                         height: { xs: 60, md: 80 },
                         borderRadius: "50%",
-                        backgroundColor: "#FFF9DB",
+                             backgroundColor: "var(--app-warning-bg)",
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
@@ -633,7 +633,7 @@ export default function CloudPanel({ defaultView = "all" }: CloudPanelProps) {
                                 ) : files.length === 0 ? (
                   // Selected Folder is Empty UI: Drag & Drop upload zone
                   <UploadZone onClick={() => fileInputRef.current?.click()} sx={{ py: { xs: 4, md: 10 }, border: "2px dashed #0068FF" }}>
-                    <CloudUploadIcon sx={{ fontSize: 48, color: "#0068FF" }} />
+                    <CloudUploadIcon sx={{ fontSize: 48, color: "var(--app-accent)" }} />
                     <Typography variant="body1" fontWeight={700} color="#081B3A">
                       {t("CLOUD.UPLOAD_TO_FOLDER", { name: currentFolder.name })}
                     </Typography>
@@ -644,7 +644,7 @@ export default function CloudPanel({ defaultView = "all" }: CloudPanelProps) {
                 ) : (
                   <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: "16px", border: "1px solid #EEF1F4", boxShadow: "0 8px 32px rgba(0,0,0,0.02)", overflow: "hidden", width: "100%" }}>
                     <Table sx={{ width: "100%", minWidth: { xs: 350, md: 500 } }}>
-                      <TableHead sx={{ backgroundColor: "#F7F9FB" }}>
+                      <TableHead sx={{ backgroundColor: "var(--app-surface-2)" }}>
                         <TableRow>
                           <TableCell sx={{ fontWeight: 700, color: "#081B3A", width: "100%" }}>{t("CLOUD.COL_NAME")}</TableCell>
                           <TableCell sx={{ fontWeight: 700, color: "#081B3A", whiteSpace: "nowrap" }}>{t("CLOUD.COL_TYPE")}</TableCell>
@@ -653,7 +653,7 @@ export default function CloudPanel({ defaultView = "all" }: CloudPanelProps) {
                           <TableCell align="center" sx={{ fontWeight: 700, color: "#081B3A", whiteSpace: "nowrap" }}>{t("CLOUD.COL_ACTIONS")}</TableCell>
                         </TableRow>
                       </TableHead>
-                      <TableBody sx={{ backgroundColor: "#FFFFFF" }}>
+                      <TableBody sx={{ backgroundColor: "var(--app-surface)" }}>
                         {files.map((file) => (
                           <TableRow key={file.id} hover>
                             <TableCell sx={{ py: "14px", width: "100%", maxWidth: 0 }}>
@@ -686,7 +686,7 @@ export default function CloudPanel({ defaultView = "all" }: CloudPanelProps) {
                                   size="small"
                                   title={t("CLOUD.DOWNLOAD")}
                                   onClick={() => window.open(file.url, "_blank", "noopener,noreferrer")}
-                                  sx={{ color: "#005AE0", "&:hover": { backgroundColor: "#E3F2FD" } }}
+                                  sx={{ color: "var(--app-accent)", "&:hover": { backgroundColor: "var(--app-item-active)" } }}
                                 >
                                   <DownloadIcon fontSize="small" />
                                 </IconButton>
@@ -712,7 +712,7 @@ export default function CloudPanel({ defaultView = "all" }: CloudPanelProps) {
                                 <IconButton
                                   size="small"
                                   onClick={(e) => handleMenuOpen(e, file)}
-                                  sx={{ color: "#5B6575", "&:hover": { backgroundColor: "#F3F5F7" } }}
+                                  sx={{ color: "var(--app-text-secondary)", "&:hover": { backgroundColor: "var(--app-surface-3)" } }}
                                 >
                                   <MoreHorizIcon fontSize="small" />
                                 </IconButton>
@@ -748,7 +748,7 @@ export default function CloudPanel({ defaultView = "all" }: CloudPanelProps) {
           />
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button onClick={() => setOpenNewFolder(false)} sx={{ color: "#5B6575", fontWeight: 700 }}>
+          <Button onClick={() => setOpenNewFolder(false)} sx={{ color: "var(--app-text-secondary)", fontWeight: 700 }}>
             {t("CLOUD.CANCEL")}
           </Button>
           <Button onClick={handleCreateFolder} variant="contained" sx={{ backgroundColor: "#0068FF", borderRadius: "10px", fontWeight: 700, boxShadow: "none", "&:hover": { backgroundColor: "#0052CC", boxShadow: "none" } }}>
@@ -829,7 +829,7 @@ export default function CloudPanel({ defaultView = "all" }: CloudPanelProps) {
           />
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button onClick={() => setOpenRename(false)} sx={{ color: "#5B6575", fontWeight: 700 }}>
+          <Button onClick={() => setOpenRename(false)} sx={{ color: "var(--app-text-secondary)", fontWeight: 700 }}>
             {t("CLOUD.CANCEL")}
           </Button>
           <Button onClick={handleRenameSubmit} variant="contained" sx={{ backgroundColor: "#0068FF", borderRadius: "10px", fontWeight: 700, boxShadow: "none", "&:hover": { backgroundColor: "#0052CC", boxShadow: "none" } }}>

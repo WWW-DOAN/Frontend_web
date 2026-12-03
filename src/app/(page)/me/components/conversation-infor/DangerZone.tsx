@@ -16,7 +16,7 @@ import { useChatStore } from "@/src/common/store/useChatStore";
 import BlockUserButton from "../friend/BlockUserButton";
 
 const Card = styled(Box)({
-  background: "#fff",
+  background: "var(--app-surface)",
   marginBottom: 8,
   borderRadius: 8,
 });
@@ -29,11 +29,11 @@ const DangerRow = styled(Box, {
   display: "flex",
   alignItems: "center",
   gap: 12,
-  color: danger ? "#DB0000" : "#000000",
+  color: danger ? "var(--app-danger-text)" : "var(--app-text)",
   cursor: "pointer",
 
   "&:hover": {
-    background: "#F7F7F8",
+    background: "var(--app-surface-2)",
   },
 }));
 
@@ -53,7 +53,7 @@ const StyledDialog = styled(Dialog)({
 const DialogTitleStyled = styled(DialogTitle)({
   fontSize: 18,
   fontWeight: 600,
-  color: "#000000",
+  color: "var(--app-text)",
   padding: "20px 24px 16px",
 });
 
@@ -74,15 +74,15 @@ const DialogActionsStyled = styled(DialogActions)({
 const CancelButton = styled(Button)({
   height: 40,
   borderRadius: 8,
-  background: "#F7F7F8",
-  color: "#000000",
+  background: "var(--app-surface-2)",
+  color: "var(--app-text)",
   fontSize: 14,
   fontWeight: 500,
   textTransform: "none",
   boxShadow: "none",
   padding: "0 16px",
   "&:hover": {
-    background: "#F1F2F4",
+    background: "var(--app-surface-3)",
     boxShadow: "none",
   },
 });
@@ -118,7 +118,7 @@ const WarningBox = styled(Box)({
   alignItems: "flex-start",
   gap: 12,
   padding: "12px 16px",
-  background: "#FFF7ED",
+  background: "var(--app-warning-bg)",
   borderRadius: 8,
   border: "1px solid #FED7AA",
   marginBottom: 8,
@@ -126,7 +126,7 @@ const WarningBox = styled(Box)({
 
 const WarningText = styled(Typography)({
   fontSize: 13,
-  color: "#C2410C",
+  color: "var(--app-warning-text)",
   lineHeight: 1.5,
 });
 

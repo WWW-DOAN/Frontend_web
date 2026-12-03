@@ -35,12 +35,12 @@ const UserInfo = styled(Stack)({
 const UserName = styled(Typography)({
   fontSize: 18,
   fontWeight: 600,
-  color: "#0F172A",
+  color: "var(--app-text)",
 });
 
 const UserMessage = styled(Typography)({
   fontSize: 14,
-  color: "#64748B",
+  color: "var(--app-text-secondary)",
   textAlign: "center",
   maxWidth: 300,
 });
@@ -48,7 +48,7 @@ const UserMessage = styled(Typography)({
 const Banner = styled(Box)(({ theme }) => ({
   height: 180,
   width: "100%",
-  background: "linear-gradient(135deg, #DCEBFF 0%, #F8E7D8 50%, #E8F1D4 100%)",
+  background: "linear-gradient(135deg, var(--app-item-active), var(--app-warning-bg), var(--app-success-bg))",
   overflow: "hidden",
   position: "relative",
 }));
@@ -154,7 +154,7 @@ const FriendRequestConfirmModal: React.FC<FriendRequestConfirmModalProps> = ({
     >
       <Box
         sx={{
-          backgroundColor: "#FFFFFF",
+          backgroundColor: "var(--app-surface)",
           borderRadius: 16,
           width: { xs: "90%", sm: 400 },
           maxHeight: "80vh",
@@ -164,9 +164,9 @@ const FriendRequestConfirmModal: React.FC<FriendRequestConfirmModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <Box sx={{ p: 3, borderBottom: "1px solid #E5E7EB" }}>
+        <Box sx={{ p: 3, borderBottom: "1px solid var(--app-border)" }}>
           <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-            <Typography variant="h6" sx={{ fontSize: 18, fontWeight: 600, color: "#0F172A" }}>
+            <Typography variant="h6" sx={{ fontSize: 18, fontWeight: 600, color: "var(--app-text)" }}>
               {t("FRIEND.REQUEST_CONFIRM_TITLE")}
             </Typography>
             <IconButton onClick={onClose} sx={{ p: 1 }}>
@@ -195,7 +195,7 @@ const FriendRequestConfirmModal: React.FC<FriendRequestConfirmModalProps> = ({
                 {displayName}
               </Typography>
               {user?.phone && (
-                <Typography variant="body2" sx={{ color: "#64748B" }}>
+                <Typography variant="body2" sx={{ color: "var(--app-text-secondary)" }}>
                   {user.phone}
                 </Typography>
               )}
@@ -204,8 +204,8 @@ const FriendRequestConfirmModal: React.FC<FriendRequestConfirmModalProps> = ({
 
           {/* User Message */}
           {user?.message && (
-            <Box sx={{ mt: 2, p: 2, backgroundColor: "#F8FAFC", borderRadius: 8 }}>
-              <Typography variant="body2" sx={{ color: "#64748B", fontStyle: "italic" }}>
+            <Box sx={{ mt: 2, p: 2, backgroundColor: "var(--app-surface-2)", borderRadius: 8 }}>
+              <Typography variant="body2" sx={{ color: "var(--app-text-secondary)", fontStyle: "italic" }}>
                 &quot;{user.message}&quot;
               </Typography>
             </Box>
@@ -234,7 +234,7 @@ const FriendRequestConfirmModal: React.FC<FriendRequestConfirmModalProps> = ({
 
           {/* Privacy Options */}
           <Box sx={{ mt: 2, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-            <Typography variant="body2" sx={{ color: "#64748B" }}>
+            <Typography variant="body2" sx={{ color: "var(--app-text-secondary)" }}>
               {t("FRIEND.ALLOW_DIARY")}
             </Typography>
             <Switch

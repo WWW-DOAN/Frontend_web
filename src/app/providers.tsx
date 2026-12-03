@@ -8,9 +8,12 @@ import { useAuthStore } from "@/src/common/store/useAuthStore";
 import { ToastContainer, toast } from "react-toastify";
 import http, { clearSessionAndRedirect, refreshAccessToken } from "@/src/common/api/http";
 import { disconnectSocket, updateSocketToken } from "@/src/common/socket/socket";
+import { useResolvedThemeMode } from "@/src/common/theme/appTheme";
 import "react-toastify/dist/ReactToastify.css";
 
 export default function Providers({ children }: { children: React.ReactNode }) {
+  const { resolved } = useResolvedThemeMode();
+
   useEffect(() => {
     const notice = sessionStorage.getItem("auth:notice");
     if (notice) {
@@ -85,7 +88,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
           pauseOnFocusLoss={false}
           draggable
           pauseOnHover
-          theme="colored"
+          theme={resolved === "dark" ? "dark" : "colored"}
         />
       </LanguageProvider>
     </EmotionRegistry>

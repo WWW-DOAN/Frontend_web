@@ -19,12 +19,12 @@ export const ContentSection = styled(Stack)({
     padding: "24px"
 });
 export const HeadingSection = styled(Typography)({
-    color: '#292929',
+    color: 'var(--app-text)',
     alignItems: 'center',
     justifyItems: 'center',
 })
 export const SubHeadingSection = styled(Typography)({
-    color: '#292929',
+    color: 'var(--app-text)',
     lineHeight: 1.25,
     fontWeight: 500,
 });
@@ -77,7 +77,7 @@ export const ImageSubTitle = styled(Typography)(({ theme }) => ({
     paddingTop: "16px"
 }));
 const ContentTrustSection = styled(ContentSection)({
-    backgroundColor: "#F6F7F9",
+    backgroundColor: "var(--app-surface-2)",
     minHeight: "300px",
     padding: "114px 24px"
 })
@@ -126,7 +126,7 @@ const HomeTab = () => {
                         }}
                     >
                         Phát triển{" "}
-                        <span style={{ color: "#2563eb" }}>Internet</span>,<br />
+                         <span style={{ color: "var(--app-accent)" }}>Internet</span>,<br />
                         thay đổi{" "}
                         <span style={{ color: "#14b8a6" }}>cuộc sống</span> người Việt Nam
                     </Typography>

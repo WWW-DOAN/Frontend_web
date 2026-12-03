@@ -30,16 +30,16 @@ const PopoverContent = styled(Box)({
 
 const MenuRow = styled(Box, {
     shouldForwardProp: (prop) => prop !== "danger",
-})<{ danger?: boolean }>(({ danger }) => ({
+})<{ danger?: boolean }>(({ danger, theme }) => ({
     minHeight: 36,
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
     padding: "0px 16px",
     cursor: "pointer",
-    color: danger ? "#E53935" : "#212121",
+    color: danger ? theme.palette.error.main : theme.palette.text.primary,
     "&:hover": {
-        backgroundColor: "#F5F7FB",
+        backgroundColor: "var(--app-surface-hover)",
     },
 }));
 

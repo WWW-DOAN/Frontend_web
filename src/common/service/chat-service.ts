@@ -11,6 +11,16 @@ import type {
   ConversationMemberDto,
 } from "../interface/chat-interface";
 
+export type ScheduledMessageStatus = "PENDING" | "SENT" | "CANCELLED" | "FAILED";
+
+export interface ScheduledMessageDto {
+  id: string;
+  content: string;
+  scheduledAt: string;
+  status: ScheduledMessageStatus;
+  sentAt: string | null;
+}
+
 type RawConversationMember = {
   userId: string;
   username?: string;
@@ -68,6 +78,7 @@ const normalizeConversation = (item: RawConversation): ConversationDto => {
   const members = item.members?.map((m: RawConversationMember) => ({
     userId: m.userId,
     displayName: m.displayName,
+    nickname: (m as any).nickname ?? null,
     avatarUrl: m.avatarUrl ?? null,
     role: m.role
   })) || (item.memberIds?.map((id: string) => ({
@@ -124,6 +135,38 @@ const normalizeMessage = (item: RawMessage, conversationId: string): UiMessage =
   deletedAt: item.deletedAt ? toMillis(item.deletedAt) : undefined,
   isDeleted: Boolean(item.isDeleted),
 });
+
+export interface SavedConversationDto {
+  id: string;
+  type: string;
+  title: string | null;
+  avatarUrl: string | null;
+}
+
+export interface SavedMessageDto {
+  id: string;
+  messageId: string;
+  conversationId: string;
+  savedAt: number;
+  conversation: SavedConversationDto | null;
+  message: (UiMessage & { senderName?: string; contentType?: string }) | null;
+  available: boolean;
+}
+
+export interface SavedMessagePageDto {
+  items: SavedMessageDto[];
+  nextCursor: string | null;
+  hasMore: boolean;
+  total: number;
+}
+
+export interface SavedMessageMutationDto {
+  id: string;
+  messageId: string;
+  conversationId: string;
+  savedAt: number;
+  duplicated: boolean;
+}
 
 // Types for new conversation features
 export interface CreateGroupRequest {
@@ -241,6 +284,35 @@ export const chatService = {
     );
   },
 
+  fetchSavedMessages(params: { cursor?: string | null; limit?: number } = {}) {
+    const urlParams = new URLSearchParams();
+    if (params.cursor) urlParams.set("cursor", params.cursor);
+    if (params.limit) urlParams.set("limit", String(params.limit));
+    const query = urlParams.toString();
+    return http.get<IApiResponse<SavedMessagePageDto>>(
+      `${API.API_SAVED_MESSAGES}${query ? `?${query}` : ""}`
+    );
+  },
+
+  saveMessage(messageId: string) {
+    return http.post<IApiResponse<SavedMessageMutationDto>>(
+      API.API_SAVED_MESSAGES,
+      { messageId }
+    );
+  },
+
+  unsaveMessage(messageId: string) {
+    return http.delete<IApiResponse<{ messageId: string; removed: boolean }>>(
+      API.API_SAVED_MESSAGE(messageId)
+    );
+  },
+
+  fetchSavedMessageStatus(messageId: string) {
+    return http.get<IApiResponse<{ messageId: string; saved: boolean; savedAt: number | null }>>(
+      API.API_SAVED_MESSAGE_STATUS(messageId)
+    );
+  },
+
 
   fetchMessageDetail(
     conversationId: string,
@@ -296,6 +368,39 @@ export const chatService = {
     targets: Array<{ message_id: string; conversation_id: string }>;
   }) {
     return http.post<IApiResponse<any>>(API.API_MESSAGES_FORWARD, data);
+  },
+
+  forwardMessages(requests: Array<{
+    forward_id: string;
+    source_message_id: string;
+    targets: Array<{ message_id: string; conversation_id: string }>;
+  }>) {
+    return http.post<IApiResponse<{ completed: string[] }>>(API.API_MESSAGES_FORWARD_BATCH, { requests });
+  },
+
+  hideMessages(conversationId: string, messageIds: string[]) {
+    return http.post<IApiResponse<{ messageIds: string[] }>>(API.API_MESSAGES_HIDE(conversationId), { messageIds });
+  },
+
+  scheduleMessage(conversationId: string, content: string, scheduledAt: string, requestId: string) {
+    return http.post<IApiResponse<ScheduledMessageDto>>(
+      API.API_SCHEDULED_MESSAGES(conversationId),
+      { content, scheduledAt },
+      { headers: { "Idempotency-Key": requestId } },
+    );
+  },
+
+  listScheduledMessages(conversationId: string, offset: number, limit: number, status?: ScheduledMessageStatus) {
+    const query = new URLSearchParams({ offset: String(offset), limit: String(limit) });
+    if (status) query.set("status", status);
+    return http.get<IApiResponse<{ items: ScheduledMessageDto[]; nextOffset: number | null }>>(
+      `${API.API_SCHEDULED_MESSAGES(conversationId)}?${query}`,
+      { cache: "no-store" },
+    );
+  },
+
+  cancelScheduledMessage(conversationId: string, id: string) {
+    return http.delete<IApiResponse<ScheduledMessageDto>>(`${API.API_SCHEDULED_MESSAGES(conversationId)}/${id}`);
   },
 
   pinMessage(conversationId: string, createdAt: number, messageId: string) {

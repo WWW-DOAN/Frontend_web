@@ -88,7 +88,7 @@ export default function ShareContactModal({
           justifyContent: "space-between",
           fontWeight: 600,
           fontSize: 16,
-          borderBottom: "1px solid #E5E7EB",
+          borderBottom: "1px solid var(--app-border)",
           py: 1.5,
           px: 2.5,
         }}
@@ -115,7 +115,7 @@ export default function ShareContactModal({
           InputProps={{
             startAdornment: (
               <InputAdornment position="start">
-                <SearchIcon fontSize="small" sx={{ color: "#9CA3AF" }} />
+                <SearchIcon fontSize="small" sx={{ color: "var(--app-text-muted)" }} />
               </InputAdornment>
             ),
           }}
@@ -126,7 +126,7 @@ export default function ShareContactModal({
             <CircularProgress size={28} />
           </Box>
         ) : filteredFriends.length === 0 ? (
-          <Typography sx={{ textAlign: "center", color: "#6B7280", py: 4, fontSize: 14 }}>
+          <Typography sx={{ textAlign: "center", color: "var(--app-text-secondary)", py: 4, fontSize: 14 }}>
             {search ? "Không tìm thấy bạn bè phù hợp" : "Danh sách bạn bè trống"}
           </Typography>
         ) : (
@@ -139,8 +139,8 @@ export default function ShareContactModal({
                   borderRadius: 2,
                   mb: 0.5,
                   cursor: "pointer",
-                  bgcolor: selectedId === friend.id ? "#EBF5FF" : "transparent",
-                  "&:hover": { bgcolor: selectedId === friend.id ? "#EBF5FF" : "#F3F4F6" },
+                  bgcolor: selectedId === friend.id ? "var(--app-item-active)" : "transparent",
+                  "&:hover": { bgcolor: selectedId === friend.id ? "var(--app-item-active)" : "var(--app-surface-hover)" },
                 }}
               >
                 <ListItemAvatar>
@@ -150,12 +150,12 @@ export default function ShareContactModal({
                 </ListItemAvatar>
                 <ListItemText
                   primary={
-                    <Typography sx={{ fontSize: 14, fontWeight: 600, color: "#111827" }}>
+                    <Typography sx={{ fontSize: 14, fontWeight: 600, color: "var(--app-text)" }}>
                       {friend.displayName || friend.fullName}
                     </Typography>
                   }
                   secondary={
-                    <Typography sx={{ fontSize: 12, color: "#6B7280" }}>
+                    <Typography sx={{ fontSize: 12, color: "var(--app-text-secondary)" }}>
                       {friend.phone || `@${friend.fullName || "zalo"}`}
                     </Typography>
                   }
@@ -172,7 +172,7 @@ export default function ShareContactModal({
         )}
       </DialogContent>
 
-      <DialogActions sx={{ px: 2.5, py: 1.5, borderTop: "1px solid #E5E7EB" }}>
+      <DialogActions sx={{ px: 2.5, py: 1.5, borderTop: "1px solid var(--app-border)" }}>
         <Button onClick={onClose} sx={{ textTransform: "none" }}>
           Hủy
         </Button>

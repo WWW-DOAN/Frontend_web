@@ -7,6 +7,7 @@ import AppAvatar from "@/src/shared/component/Avatar";
 import { resolveMediaUrl } from "@/src/common/helpers/displayMedia.helpers";
 import type { ConversationDto } from "@/src/common/interface/chat-interface";
 import { getConversationLastMessageText } from "@/src/common/helpers/conversation.helpers";
+import { getDirectConversationName } from "@/src/common/helpers/chat.helpers";
 import PushPinOutlinedIcon from "@mui/icons-material/PushPinOutlined";
 import MoreHorizOutlinedIcon from "@mui/icons-material/MoreHorizOutlined";
 import GroupsIcon from "@mui/icons-material/Groups";
@@ -34,10 +35,10 @@ const Item = styled(Box, {
   cursor: "pointer",
   borderRadius: "8px",
   marginBottom: 2,
-  background: active ? "#eaf3ff" : "#fff",
+  background: active ? "var(--app-item-active)" : "var(--app-surface)",
   transition: "background 0.2s ease",
   "&:hover": {
-    background: active ? "#eaf3ff" : "#f4f6f8",
+    background: active ? "var(--app-item-active)" : "var(--app-item-hover)",
   },
 }));
 
@@ -72,8 +73,8 @@ const GroupBadge = styled(Box)({
   display: "flex",
   alignItems: "center",
   gap: 2,
-  background: "#E8F5E9",
-  color: "#2E7D32",
+  background: "var(--app-success-bg)",
+  color: "var(--app-success-text)",
   padding: "2px 6px",
   borderRadius: 4,
   fontSize: 11,
@@ -85,7 +86,7 @@ const Name = styled(Typography, {
 })<{ isGroup?: boolean }>(({ isGroup }: { isGroup?: boolean }) => ({
   fontSize: 14,
   fontWeight: isGroup ? 500 : 600,
-  color: "#252a31",
+  color: "var(--app-text)",
   whiteSpace: "nowrap",
   overflow: "hidden",
   textOverflow: "ellipsis",
@@ -94,7 +95,7 @@ const Name = styled(Typography, {
 
 const LastMessage = styled(Typography)({
   fontSize: 12,
-  color: "#737e8a",
+  color: "var(--app-text-secondary)",
   marginTop: 4,
   whiteSpace: "nowrap",
   overflow: "hidden",
@@ -172,7 +173,7 @@ function ConversationListItem({
 
   const displayName = isGroup
     ? item.title
-    : otherMember?.nickname || otherMember?.fullName || otherMember?.displayName || item.title;
+    : getDirectConversationName(item.members, currentUserId, item.title);
 
   const displaySrc = isGroup
     ? resolveMediaUrl(item.avatarUrl) || undefined
@@ -216,7 +217,7 @@ function ConversationListItem({
                 {isGroup && (
                   <GroupsIcon sx={{ fontSize: 16, color: "#1565C0", flexShrink: 0 }} />
                 )}
-                <Name isGroup={isGroup}>{item.title}</Name>
+                <Name isGroup={isGroup}>{displayName}</Name>
                 {isGroup && item.memberCount && (
                   <GroupBadge>
                     {t("CHAT.MEMBER_COUNT", { count: item.memberCount })}
@@ -248,7 +249,7 @@ function ConversationListItem({
           <Stack direction="row" alignItems="center" spacing={0.5}>
             {item.isPinned && (
               <PushPinOutlinedIcon
-                sx={{ fontSize: 14, color: "#6B7280", rotate: "45deg" }}
+                sx={{ fontSize: 14, color: "var(--app-text-secondary)", rotate: "45deg" }}
               />
             )}
             {!!item.unreadCount && (

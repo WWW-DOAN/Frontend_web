@@ -37,14 +37,14 @@ const BoxSearchBar = styled(Box)({
     minWidth: 50,
     display: "flex",
     alignItems: "center",
-    backgroundColor: "#ebecf0",
+    backgroundColor: "var(--app-item-hover)",
     padding: "0px 8px",
     borderRadius: 5,
     transition: "all 0.2s ease",
     position: "relative",
 
     "&:hover": {
-        backgroundColor: "#e5e7eb",
+        backgroundColor: "var(--app-surface-3)",
     },
 
     "&:focus-within": {
@@ -64,14 +64,14 @@ const ActionBtn = styled(IconButton)({
     height: 32,
     borderRadius: "5px",
     "&:hover": {
-        backgroundColor: "#e5e7eb",
+        backgroundColor: "var(--app-surface-3)",
     },
 });
 
 const CloseSearch = styled(Typography)({
     minWidth: "68px",
     fontWeight: 600,
-    color: "#000000",
+    color: "var(--app-text)",
 });
 
 const GridSearch = styled(Grid)({
@@ -97,7 +97,7 @@ const SearchResultsContainer = styled(Paper)({
 const SearchResultItem = styled(ListItem)({
     cursor: "pointer",
     "&:hover": {
-        backgroundColor: "#f0f0f0",
+        backgroundColor: "var(--app-surface-hover)",
     },
 });
 interface SearchBarProps {

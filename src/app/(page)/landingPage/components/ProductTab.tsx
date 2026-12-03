@@ -4,7 +4,7 @@ import {  CardContent, CardMedia, Container, Grid, Stack, styled } from "@mui/ma
 import { BoxMedia, CardContentStyled, CardImageSection, CardMediaStyled, ContentSection, FILL_IMAGE_SIZES, HeadingSection, ImageSubTitle, ImageTextSection, ImageTitle, SubHeadingSection } from "./HomeTab";
 import Image from "next/image";
 const GridMedia = styled(Grid)({
-    border: "1px solid #F4F4F5",
+    border: "1px solid var(--app-border)",
     borderTopLeftRadius: "8px",
     borderTopRightRadius: "8px",
 });

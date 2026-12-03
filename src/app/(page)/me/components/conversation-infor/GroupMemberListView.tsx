@@ -27,7 +27,7 @@ import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
 import { useTrans } from "@/src/common/utilities/hook/trans";
 
 const Root = styled(Box)({
-  background: "#fff",
+  background: "var(--app-surface)",
   marginBottom: 8,
   borderRadius: 8,
 });
@@ -50,7 +50,7 @@ const HeaderLeft = styled(Box)({
 const Title = styled(Typography)({
   fontSize: 16,
   fontWeight: 600,
-  color: "#000000",
+  color: "var(--app-text)",
 });
 
 const Count = styled(Typography)({
@@ -78,7 +78,7 @@ const StyledSearch = styled(InputBase)({
   height: 36,
   padding: "0 12px",
   borderRadius: 8,
-  background: "#F7F7F8",
+  background: "var(--app-surface-2)",
   fontSize: 14,
   "& input::placeholder": {
     color: "#767A7F",
@@ -99,7 +99,7 @@ const MemberRow = styled(Box)({
   padding: "8px 10px",
   borderRadius: 8,
   "&:hover": {
-    background: "#F7F7F8",
+    background: "var(--app-surface-2)",
   },
 });
 
@@ -119,7 +119,7 @@ const MemberInfo = styled(Box)({
 const MemberName = styled(Typography)({
   fontSize: 14,
   fontWeight: 500,
-  color: "#000000",
+  color: "var(--app-text)",
   overflow: "hidden",
   textOverflow: "ellipsis",
   whiteSpace: "nowrap",
@@ -130,7 +130,7 @@ const OwnerBadge = styled(Box)({
   display: "inline-flex",
   alignItems: "center",
   gap: 3,
-  backgroundColor: "#FFFBEB",
+  backgroundColor: "var(--app-warning-bg)",
   color: "#FFB800",
   padding: "2px 8px",
   borderRadius: 10,
@@ -143,8 +143,8 @@ const AdminBadge = styled(Box)({
   display: "inline-flex",
   alignItems: "center",
   gap: 3,
-  backgroundColor: "#F5F3FF",
-  color: "#7C3AED",
+  backgroundColor: "var(--app-purple-bg)",
+  color: "var(--app-purple-text)",
   padding: "2px 8px",
   borderRadius: 10,
   fontSize: 11,
@@ -157,50 +157,50 @@ const ActionButton = styled(IconButton)({
   height: 32,
   color: "#767A7F",
   "&:hover": {
-    backgroundColor: "#F7F7F8",
+    backgroundColor: "var(--app-surface-2)",
   },
 });
 
 const PromoteButton = styled(ActionButton)({
   "&:hover": {
-    color: "#7C3AED",
-    backgroundColor: "#F5F3FF",
+    color: "var(--app-purple-text)",
+    backgroundColor: "var(--app-purple-bg)",
   },
 });
 
 const DemoteButton = styled(ActionButton)({
   "&:hover": {
     color: "#E05A00",
-    backgroundColor: "#FEF3C7",
+    backgroundColor: "var(--app-warning-bg)",
   },
 });
 
 const RemoveButton = styled(ActionButton)({
   "&:hover": {
     color: "#DB0000",
-    backgroundColor: "#FEE2E2",
+    backgroundColor: "var(--app-danger-bg)",
   },
 });
 
 const TransferButton = styled(ActionButton)({
   "&:hover": {
     color: "#FFB800",
-    backgroundColor: "#FFFBEB",
+    backgroundColor: "var(--app-warning-bg)",
   },
 });
 
 const ViewAllBtn = styled(Button)({
   height: 40,
   borderRadius: 8,
-  background: "#F7F7F8",
-  color: "#000000",
+  background: "var(--app-surface-2)",
+  color: "var(--app-text)",
   fontSize: 14,
   fontWeight: 500,
   textTransform: "none",
   boxShadow: "none",
   margin: "0 16px 16px",
   "&:hover": {
-    background: "#F1F2F4",
+    background: "var(--app-surface-3)",
     boxShadow: "none",
   },
 });
@@ -213,8 +213,8 @@ const AddMemberLine = styled(Box)({
   margin: "0 8px 8px",
   borderRadius: 8,
   cursor: "pointer",
-  color: "#0068FF",
-  background: "#E3F2FD",
+  color: "var(--app-accent)",
+  background: "var(--app-item-active)",
   "&:hover": {
     background: "#BBDEFB",
   },
@@ -230,7 +230,7 @@ const StyledDialog = styled(Dialog)({
 const DialogTitleStyled = styled(DialogTitle)({
   fontSize: 18,
   fontWeight: 600,
-  color: "#000000",
+  color: "var(--app-text)",
   padding: "20px 24px 16px",
 });
 
@@ -251,15 +251,15 @@ const DialogActionsStyled = styled(DialogActions)({
 const CancelButton = styled(Button)({
   height: 40,
   borderRadius: 8,
-  background: "#F7F7F8",
-  color: "#000000",
+  background: "var(--app-surface-2)",
+  color: "var(--app-text)",
   fontSize: 14,
   fontWeight: 500,
   textTransform: "none",
   boxShadow: "none",
   padding: "0 16px",
   "&:hover": {
-    background: "#F1F2F4",
+    background: "var(--app-surface-3)",
     boxShadow: "none",
   },
 });

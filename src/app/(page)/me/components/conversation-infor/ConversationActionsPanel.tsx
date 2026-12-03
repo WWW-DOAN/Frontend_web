@@ -61,18 +61,18 @@ const PrimaryButton = styled(ActionButton)({
     boxShadow: "none",
   },
   "&:disabled": {
-    background: "#E5E7EB",
-    color: "#94A3B8",
+    background: "var(--app-surface-3)",
+    color: "var(--app-text-muted)",
   },
 });
 
 const OutlinedButton = styled(ActionButton)({
   background: "transparent",
-  border: "1px solid #E5E7EB",
-  color: "#000000",
+  border: "1px solid var(--app-border)",
+  color: "var(--app-text)",
   "&:hover": {
-    background: "#F7F7F8",
-    border: "1px solid #E5E7EB",
+    background: "var(--app-surface-2)",
+    border: "1px solid var(--app-border)",
     boxShadow: "none",
   },
 });
@@ -87,7 +87,7 @@ const StyledTextField = styled(TextField)({
     padding: "10px 12px",
   },
   "& .MuiOutlinedInput-notchedOutline": {
-    borderColor: "#E5E7EB",
+    borderColor: "var(--app-border)",
   },
   "&:hover .MuiOutlinedInput-notchedOutline": {
     borderColor: "#0068FF",
@@ -111,7 +111,7 @@ const HelperText = styled(Typography)({
 const SwitchLabel = styled(Typography)({
   fontSize: 14,
   fontWeight: 500,
-  color: "#000000",
+  color: "var(--app-text)",
 });
 
 const parseIds = (value: string) =>
@@ -248,7 +248,7 @@ export default function ConversationActionsPanel({
                   onChange={(_, checked) => setMuted(checked)}
                   sx={{
                     "& .MuiSwitch-switchBase.Mui-checked": {
-                      color: "#0068FF",
+                      color: "var(--app-accent)",
                     },
                     "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": {
                       backgroundColor: "#0068FF",

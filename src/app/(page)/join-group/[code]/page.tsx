@@ -54,7 +54,7 @@ export default function JoinGroupPage() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: "#F3F4F6",
+        backgroundColor: "var(--app-bg)",
       }}
     >
       <Paper
@@ -107,7 +107,7 @@ export default function JoinGroupPage() {
                 width: 64,
                 height: 64,
                 borderRadius: "50%",
-                bgcolor: "#FEF3C7",
+                bgcolor: "var(--app-warning-bg)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -115,7 +115,7 @@ export default function JoinGroupPage() {
                 mb: 2,
               }}
             >
-              <HourglassEmpty sx={{ fontSize: 34, color: "#D97706" }} />
+              <HourglassEmpty sx={{ fontSize: 34, color: "var(--app-warning-text)" }} />
             </Box>
             <Typography variant="h6" fontWeight={600}>
               Đã gửi yêu cầu tham gia

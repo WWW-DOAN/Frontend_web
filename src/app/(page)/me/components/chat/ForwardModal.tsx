@@ -149,7 +149,7 @@ export default function ForwardModal({
 
       <DialogContent sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
         {/* Search Bar */}
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1, bgcolor: "#F3F4F6", borderRadius: 1, px: 2, py: 1 }}>
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1, bgcolor: "var(--app-surface-3)", borderRadius: 1, px: 2, py: 1 }}>
           <SearchIcon sx={{ color: "#8e8e93" }} />
           <TextField
             placeholder={t("FORWARD.PLACEHOLDER")}
@@ -208,7 +208,7 @@ export default function ForwardModal({
                 <Box
                   key={chat.id}
                   onClick={() => toggleSelection(chat.id)}
-                  sx={{ borderBottom: "1px solid #E5E7EB", cursor: "pointer" }}
+                  sx={{ borderBottom: "1px solid var(--app-border)", cursor: "pointer" }}
                 >
                   <ListItem sx={{ px: 2 }}>
                     <ListItemAvatar>
@@ -250,8 +250,8 @@ export default function ForwardModal({
             onClick={handleForward}
             disabled={selectedConversationIds.size === 0}
             sx={{
-              bgcolor: selectedConversationIds.size > 0 ? "#0068FF" : "#E5E7EB",
-              color: selectedConversationIds.size > 0 ? "#fff" : "#9CA3AF",
+               bgcolor: selectedConversationIds.size > 0 ? "#0068FF" : "var(--app-surface-3)",
+               color: selectedConversationIds.size > 0 ? "#fff" : "var(--app-text-muted)",
             }}
           >
             {t("FORWARD.SEND")}

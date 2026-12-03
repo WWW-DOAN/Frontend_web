@@ -4,7 +4,9 @@ import { useChatStore } from "@/src/common/store/useChatStore";
 import { useTrans } from "@/src/common/utilities/hook/trans";
 import AppAvatar from "@/src/shared/component/Avatar";
 import { resolveMediaUrl } from "@/src/common/helpers/displayMedia.helpers";
+import { getDirectConversationName } from "@/src/common/helpers/chat.helpers";
 import { Box, IconButton, Typography, useMediaQuery, Tooltip } from "@mui/material";
+import CheckBoxOutlinedIcon from "@mui/icons-material/CheckBoxOutlined";
 import { styled } from "@mui/material/styles";
 import PhoneIcon from "@mui/icons-material/Phone";
 import VideoCallIcon from "@mui/icons-material/VideoCall";
@@ -24,6 +26,8 @@ interface ChatHeaderProps {
   conversationId: string | null;
   onToggleSearch?: () => void;
   onToggleInfo?: () => void;
+  onSelectMessages?: () => void;
+  selectingMessages?: boolean;
   onBackClick?: () => void;
 }
 
@@ -33,8 +37,8 @@ const HeaderRoot = styled(Box)({
   alignItems: "center",
   justifyContent: "space-between",
   padding: "0 14px",
-  background: "#FFFFFF",
-  borderBottom: "1px solid #E5E7EB",
+  background: "var(--app-surface)",
+  borderBottom: "1px solid var(--app-border)",
 });
 
 const HeaderLeft = styled(Box)({
@@ -55,7 +59,7 @@ const ConvInfo = styled(Box)({
 const ConvName = styled(Typography)({
   fontSize: 16,
   fontWeight: 600,
-  color: "#111827",
+  color: "var(--app-text)",
   lineHeight: 1.3,
   overflow: "hidden",
   textOverflow: "ellipsis",
@@ -64,7 +68,7 @@ const ConvName = styled(Typography)({
 
 const ConvStatus = styled(Box)({
   fontSize: 12,
-  color: "#6B7280",
+  color: "var(--app-text-secondary)",
   lineHeight: 1.2,
   display: "flex",
   alignItems: "center",
@@ -91,10 +95,10 @@ const ActionBtn = styled(IconButton)({
   width: 34,
   height: 34,
   borderRadius: 8,
-  color: "#4B5563",
+  color: "var(--app-text-secondary)",
   "&:hover": {
-    backgroundColor: "#F3F4F6",
-    color: "#005AE0",
+    backgroundColor: "var(--app-surface-3)",
+    color: "var(--app-accent)",
   },
 });
 
@@ -102,7 +106,7 @@ const StyledAvatar = styled(Box)({
   width: 40,
   height: 40,
   borderRadius: "50%",
-  background: "#E0ECFF",
+  background: "var(--app-item-active)",
   color: "#0A56CC",
   fontWeight: 700,
   fontSize: 16,
@@ -117,6 +121,8 @@ export default function ChatHeader({
   conversationId,
   onToggleSearch,
   onToggleInfo,
+  onSelectMessages,
+  selectingMessages,
   onBackClick,
 }: ChatHeaderProps) {
   const isMobile = useMediaQuery('(max-width:767px)');
@@ -138,6 +144,9 @@ export default function ChatHeader({
     ? members.find((m: any) => (m.userId || m.id || m.user_id) !== currentUserId)
     : null;
   const otherUserId = otherMember?.userId || (otherMember as any)?.id || (otherMember as any)?.user_id;
+  const directName = isDirect
+    ? getDirectConversationName(members, currentUserId, conversation?.name)
+    : (conversation?.name || t("CHAT.DEFAULT_NAME"));
   const isOtherOnline = otherUserId ? onlineUserIds.includes(otherUserId) : false;
   const statusOnline = isDirect ? isOtherOnline : socketConnected;
 
@@ -161,7 +170,7 @@ export default function ChatHeader({
     <HeaderRoot>
       <HeaderLeft>
         {isMobile && onBackClick && (
-          <IconButton size="small" onClick={onBackClick} sx={{ color: "#4B5563", mr: 0.5 }}>
+          <IconButton size="small" onClick={onBackClick} sx={{ color: "var(--app-text-secondary)", mr: 0.5 }}>
             <ArrowBackIcon fontSize="small" />
           </IconButton>
         )}
@@ -183,7 +192,7 @@ export default function ChatHeader({
           >
             <AppAvatar
               src={resolveMediaUrl(otherMember?.avatarUrl || conversation?.avatarUrl) || undefined}
-              name={otherMember?.nickname || otherMember?.displayName || conversation?.name || "C"}
+              name={directName || "C"}
               size={40}
               isGroup={false}
             />
@@ -191,9 +200,7 @@ export default function ChatHeader({
         )}
         <ConvInfo>
           <ConvName>
-            {isDirect
-              ? (otherMember?.nickname || otherMember?.displayName || conversation?.name || t("CHAT.DEFAULT_NAME"))
-              : (conversation?.name || t("CHAT.DEFAULT_NAME"))}
+            {directName}
           </ConvName>
           <ConvStatus>
             {isTyping ? (
@@ -261,7 +268,14 @@ export default function ChatHeader({
             <ActionBtn aria-label="Gọi video nhóm" onClick={() => conversationId && startGroupCall(conversationId, "VIDEO")}><VideoCallIcon fontSize="small" /></ActionBtn>
           </>
         )}
-        <ActionBtn aria-label={t("CHAT.SEARCH")} onClick={onToggleSearch}><SearchIcon fontSize="small" /></ActionBtn>
+         {onSelectMessages && (
+           <Tooltip title="Chọn nhiều tin nhắn">
+             <ActionBtn aria-label="Chọn nhiều tin nhắn" aria-pressed={Boolean(selectingMessages)} onClick={onSelectMessages}>
+               <CheckBoxOutlinedIcon fontSize="small" />
+             </ActionBtn>
+           </Tooltip>
+         )}
+         <ActionBtn aria-label={t("CHAT.SEARCH")} onClick={onToggleSearch}><SearchIcon fontSize="small" /></ActionBtn>
         <ActionBtn aria-label={t("CHAT.INFO")} onClick={onToggleInfo}><ViewSidebarOutlinedIcon fontSize="small" /></ActionBtn>
       </Actions>
       {profileUserId && (

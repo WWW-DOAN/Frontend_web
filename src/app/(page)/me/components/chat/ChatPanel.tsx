@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback } from "react";
-import { Box, Typography, Button, ButtonBase, IconButton, Menu, MenuItem } from "@mui/material";
+import { Box, Typography, Button, ButtonBase, IconButton, Menu, MenuItem, Snackbar, Alert, Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import PollOutlinedIcon from "@mui/icons-material/PollOutlined";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
@@ -10,7 +10,7 @@ import PhoneInTalkIcon from "@mui/icons-material/PhoneInTalk";
 import VideocamIcon from "@mui/icons-material/Videocam";
 
 import ChatHeader from "./ChatHeader";
-import MessageList from "./MessageList";
+import MessageList, { canSelectMessage } from "./MessageList";
 import ChatInput from "./ChatInput";
 import PollsListDialog from "./PollsListDialog";
 import CreatePollModal from "./CreatePollModal";
@@ -29,6 +29,7 @@ import { markVisibleConversationRead } from "@/src/common/action/chat.action";
 import { handleIncomingGroupCall } from "@/src/common/action/call.action";
 import {
   deleteMessage,
+  deleteMessagesForMe,
   editMessage,
   loadMoreMessages,
   openConversation,
@@ -56,12 +57,13 @@ interface ChatPanelProps {
   onToggleSearch?: () => void;
   onToggleInfo?: () => void;
   onBackClick?: () => void;
+  focusRequest?: { conversationId: string; messageId: string; nonce?: number } | null;
 }
 
 const Root = styled(Box)({
   width: "100%",
   height: "100%",
-  background: "#f7f9fb",
+  background: "var(--app-chat-bg)",
   display: "flex",
   flexDirection: "column",
   overflow: "hidden",
@@ -73,8 +75,8 @@ const HeaderWrap = styled(Box)({
   minHeight: 70,
   maxHeight: 70,
   flexShrink: 0,
-  borderBottom: "1px solid #e6e9ee",
-  background: "#fff",
+  borderBottom: "1px solid var(--app-border)",
+  background: "var(--app-surface)",
 });
 
 const MessageListWrap = styled(Box)({
@@ -98,6 +100,7 @@ export default function ChatPanel({
   onToggleSearch,
   onToggleInfo,
   onBackClick,
+  focusRequest,
 }: ChatPanelProps) {
   const t = useTrans();
   const listRef = useRef<HTMLDivElement | null>(null);
@@ -114,11 +117,20 @@ export default function ChatPanel({
   const prevScrollHeightRef = useRef(0);
 
   const scrollIntentRef = useRef<"none" | "open" | "load-more">("none");
+  const consumedFocusRef = useRef<string | null>(null);
 
   const [showScrollbar, setShowScrollbar] = useState(false);
   const [replyMessageId, setReplyMessageId] = useState<string | null>(null);
   const [replyMessageData, setReplyMessageData] = useState<{ messageId: string; body: string; senderName?: string } | null>(null);
-  const [forwardTarget, setForwardTarget] = useState<{ messageId: string; conversationId: string } | null>(null);
+  const [forwardTarget, setForwardTarget] = useState<{
+    messageIds: string[];
+    conversationId: string;
+    fromSelection?: boolean;
+  } | null>(null);
+  const [selection, setSelection] = useState<{ conversationId: string; ids: Set<string> } | null>(null);
+  const [savingSelection, setSavingSelection] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<{ conversationId: string; ids: string[] } | null>(null);
+  const [deletingMessages, setDeletingMessages] = useState(false);
   const [mediaPreview, setMediaPreview] = useState<{ open: boolean; mediaList: MediaPreviewItem[]; initialIndex: number }>({
     open: false,
     mediaList: [],
@@ -137,6 +149,13 @@ export default function ChatPanel({
   const [showCreateNoteModal, setShowCreateNoteModal] = useState(false);
   const [showCreateTodoModal, setShowCreateTodoModal] = useState(false);
   const [activeGroupCall, setActiveGroupCall] = useState<ActiveGroupCall | null>(null);
+  const [savedMessageIds, setSavedMessageIds] = useState<Set<string>>(() => new Set());
+  const [saveToast, setSaveToast] = useState<{ open: boolean; message: string; severity: "success" | "error" }>({
+    open: false,
+    message: "",
+    severity: "success",
+  });
+  const [focusedMessageId, setFocusedMessageId] = useState<string | null>(null);
   const callActive = useCallStore((s) => s.active);
   const callStatus = useCallStore((s) => s.status);
 
@@ -286,6 +305,35 @@ export default function ChatPanel({
     () => buildPollTimeline(messagesByConversation[conversationId] || [], polls),
     [messagesByConversation, conversationId, polls]
   );
+  const activeSelection = selection?.conversationId === conversationId ? selection : null;
+  const eligibleMessages = useMemo(() => messages.filter(canSelectMessage), [messages]);
+  const selectedIds = activeSelection
+    ? new Set(eligibleMessages.filter((message) => activeSelection.ids.has(message.messageId)).map((message) => message.messageId))
+    : undefined;
+  const unsavedSelectedIds = [...(selectedIds ?? [])].filter((id) => !savedMessageIds.has(id));
+
+  useEffect(() => {
+    setSelection(null);
+    setForwardTarget(null);
+    setDeleteTarget(null);
+  }, [conversationId]);
+
+  const toggleMessageSelection = (messageId: string) => {
+    setSelection((previous) => {
+      const ids = new Set(previous?.conversationId === conversationId ? previous.ids : []);
+      if (ids.has(messageId)) ids.delete(messageId);
+      else ids.add(messageId);
+      return { conversationId, ids };
+    });
+  };
+
+  const removeCompletedSelection = (completed: ReadonlySet<string>) => {
+    setSelection((previous) => {
+      if (previous !== activeSelection || !previous) return previous;
+      const ids = new Set([...previous.ids].filter((id) => !completed.has(id)));
+      return { ...previous, ids };
+    });
+  };
 
   const pagination = paginationByConversation[conversationId];
   const loadingMore = pagination?.loadingMore;
@@ -303,7 +351,7 @@ export default function ChatPanel({
         const el = document.getElementById(`msg-${firstPinned.messageId}`);
         if (el) {
           el.scrollIntoView({ behavior: "smooth", block: "center" });
-          el.style.backgroundColor = "#FEF3C7";
+          el.style.backgroundColor = "var(--app-message-highlight)";
           setTimeout(() => {
             el.style.backgroundColor = "";
           }, 2000);
@@ -412,6 +460,137 @@ export default function ChatPanel({
     setReplyMessageData(null);
   };
 
+  const refreshSavedMessageIds = useCallback(async () => {
+    try {
+      const response = await chatService.fetchSavedMessages({ limit: 100 });
+      const page = (response.data as any)?.data ?? response.data;
+      const items = Array.isArray(page?.items) ? page.items : [];
+      setSavedMessageIds(new Set(items.map((item: any) => item.messageId)));
+    } catch (err) {
+      console.warn("[ChatPanel] Cannot load saved message ids:", err);
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshSavedMessageIds();
+  }, [refreshSavedMessageIds]);
+
+  const saveMessages = useCallback(async (messageIds: string[]) => {
+    const saved = new Set<string>();
+    for (const id of messageIds) {
+      try {
+        const response = await chatService.saveMessage(id);
+        if (response.ok) saved.add(id);
+      } catch {
+        // Keep failed messages selected so the user can retry.
+      }
+    }
+    const failed = messageIds.length - saved.size;
+    setSavedMessageIds((prev) => new Set([...prev, ...saved]));
+    setSaveToast({
+      open: true,
+      severity: failed ? "error" : "success",
+      message: failed
+        ? `Đã lưu ${saved.size}/${messageIds.length} tin nhắn. Vui lòng thử lại các tin chưa lưu.`
+        : `Đã lưu ${saved.size} tin nhắn`,
+    });
+    return saved;
+  }, []);
+
+  const handleSaveSelection = async () => {
+    if (savingSelection || unsavedSelectedIds.length === 0) return;
+    setSavingSelection(true);
+    try {
+      const saved = await saveMessages(unsavedSelectedIds);
+      if (saved.size === unsavedSelectedIds.length) {
+        setSelection((previous) => previous === activeSelection ? null : previous);
+      } else {
+        removeCompletedSelection(new Set([...saved, ...savedMessageIds]));
+      }
+    } finally {
+      setSavingSelection(false);
+    }
+  };
+
+  const confirmDeleteMessages = async () => {
+    if (!deleteTarget || deleteTarget.conversationId !== conversationId || deletingMessages) return;
+    setDeletingMessages(true);
+    try {
+      const hidden = await deleteMessagesForMe(conversationId, deleteTarget.ids);
+      const complete = hidden.size === deleteTarget.ids.length;
+      if (complete && activeSelection) {
+        setSelection((previous) => previous === activeSelection ? null : previous);
+      } else if (hidden.size) {
+        removeCompletedSelection(hidden);
+      }
+      if (replyMessageId && hidden.has(replyMessageId)) {
+        setReplyMessageId((previous) => previous === replyMessageId ? null : previous);
+        setReplyMessageData((previous) => previous?.messageId === replyMessageId ? null : previous);
+      }
+      setSaveToast({
+        open: true,
+        severity: complete ? "success" : "error",
+        message: complete
+          ? `Đã xóa ${hidden.size} tin nhắn ở phía bạn.`
+          : `Đã xóa ${hidden.size}/${deleteTarget.ids.length} tin nhắn. Vui lòng thử lại các tin chưa xóa.`,
+      });
+    } finally {
+      setDeleteTarget((previous) => previous === deleteTarget ? null : previous);
+      setDeletingMessages(false);
+    }
+  };
+
+  const handleUnsaveMessage = useCallback(async (messageId: string) => {
+    try {
+      const response = await chatService.unsaveMessage(messageId);
+      if (!response.ok) throw new Error("unsave failed");
+      setSavedMessageIds((prev) => {
+        const next = new Set(prev);
+        next.delete(messageId);
+        return next;
+      });
+      setSaveToast({ open: true, message: "Đã bỏ lưu tin nhắn", severity: "success" });
+    } catch (err) {
+      console.error("[ChatPanel] unsave message failed:", err);
+      setSaveToast({ open: true, message: "Không thể bỏ lưu tin nhắn. Vui lòng thử lại.", severity: "error" });
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!focusedMessageId) return;
+    const timer = setTimeout(() => setFocusedMessageId(null), 2400);
+    return () => clearTimeout(timer);
+  }, [focusedMessageId]);
+
+  useEffect(() => {
+    if (!focusRequest || focusRequest.conversationId !== conversationId) return;
+    const key = `${focusRequest.conversationId}:${focusRequest.messageId}:${focusRequest.nonce ?? ""}`;
+    if (consumedFocusRef.current === key) return;
+
+    let cancelled = false;
+    const attempt = () => {
+      const element = document.getElementById(`msg-${focusRequest.messageId}`);
+      if (!element) return false;
+      consumedFocusRef.current = key;
+      setFocusedMessageId(focusRequest.messageId);
+      element.scrollIntoView({ behavior: "smooth", block: "center" });
+      return true;
+    };
+
+    if (attempt()) return;
+
+    const timers = [250, 600, 1200, 2000].map((delay) =>
+      setTimeout(() => {
+        if (!cancelled) attempt();
+      }, delay)
+    );
+
+    return () => {
+      cancelled = true;
+      timers.forEach(clearTimeout);
+    };
+  }, [focusRequest, conversationId, messages]);
+
   useEffect(() => {
     if (!conversationId) return;
     prevConversationIdRef.current = conversationId;
@@ -494,6 +673,10 @@ export default function ChatPanel({
           error={error}
           onToggleSearch={onToggleSearch}
           onToggleInfo={onToggleInfo}
+          selectingMessages={Boolean(activeSelection)}
+          onSelectMessages={!savingSelection && (activeSelection || eligibleMessages.length)
+            ? () => setSelection(activeSelection ? null : { conversationId, ids: new Set() })
+            : undefined}
           onBackClick={onBackClick}
         />
       </HeaderWrap>
@@ -506,18 +689,18 @@ export default function ChatPanel({
             justifyContent: "space-between",
             px: 2,
             py: 1,
-            bgcolor: "#ECFDF5",
-            borderBottom: "1px solid #A7F3D0",
+            bgcolor: "var(--app-success-bg)",
+            borderBottom: "1px solid var(--app-border)",
             gap: 1.5,
           }}
         >
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
             {activeGroupCall.type === "VIDEO" ? (
-              <VideocamIcon sx={{ fontSize: 20, color: "#059669" }} />
+              <VideocamIcon sx={{ fontSize: 20, color: "var(--app-success-text)" }} />
             ) : (
-              <PhoneInTalkIcon sx={{ fontSize: 20, color: "#059669" }} />
+              <PhoneInTalkIcon sx={{ fontSize: 20, color: "var(--app-success-text)" }} />
             )}
-            <Typography sx={{ fontSize: 13, fontWeight: 600, color: "#065F46" }}>
+            <Typography sx={{ fontSize: 13, fontWeight: 600, color: "var(--app-success-text)" }}>
               {activeGroupCall.type === "VIDEO"
                 ? "Cuộc gọi video nhóm đang diễn ra"
                 : "Cuộc gọi thoại nhóm đang diễn ra"}
@@ -596,7 +779,7 @@ export default function ChatPanel({
             if (element) {
               element.scrollIntoView({ behavior: "smooth", block: "center" });
               element.style.transition = "background-color 0.3s ease";
-              element.style.backgroundColor = "#FFF3CD";
+              element.style.backgroundColor = "var(--app-message-highlight)";
               setTimeout(() => {
                 element.style.backgroundColor = "transparent";
               }, 1500);
@@ -609,7 +792,7 @@ export default function ChatPanel({
         <Box
           component="section"
           aria-label="Bình chọn đã ghim"
-          sx={{ display: "flex", alignItems: "center", gap: 1, flexShrink: 0, minWidth: 0, mx: 1, my: 0.75, px: 1.5, height: 62, boxSizing: "border-box", bgcolor: "#FFFFFF", border: "1px solid #E5E7EB", borderRadius: 1 }}
+          sx={{ display: "flex", alignItems: "center", gap: 1, flexShrink: 0, minWidth: 0, mx: 1, my: 0.75, px: 1.5, height: 62, boxSizing: "border-box", bgcolor: "var(--app-surface)", border: "1px solid var(--app-border)", borderRadius: 1 }}
         >
           <ButtonBase
             onClick={() => showPollInChat(pinnedPoll.id)}
@@ -618,8 +801,8 @@ export default function ChatPanel({
           >
             <PollOutlinedIcon sx={{ fontSize: 23, color: "#22C55E", flexShrink: 0 }} />
             <Box sx={{ minWidth: 0 }}>
-              <Typography sx={{ fontSize: 14, fontWeight: 600, color: "#1E293B" }}>Bình chọn</Typography>
-              <Typography noWrap sx={{ fontSize: 13, color: "#475569", mt: 0.25 }}>{pinnedPoll.question}</Typography>
+              <Typography sx={{ fontSize: 14, fontWeight: 600, color: "var(--app-text)" }}>Bình chọn</Typography>
+              <Typography noWrap sx={{ fontSize: 13, color: "var(--app-text-secondary)", mt: 0.25 }}>{pinnedPoll.question}</Typography>
             </Box>
           </ButtonBase>
           {activePolls.length > 1 && (
@@ -630,7 +813,7 @@ export default function ChatPanel({
               onClick={event => setPollMenuAnchor(event.currentTarget)}
               aria-haspopup="menu"
               aria-expanded={Boolean(pollMenuAnchor)}
-              sx={{ textTransform: "none", flexShrink: 0, color: "#334155", borderColor: "#CBD5E1", py: 0, px: 1, fontSize: 13 }}
+              sx={{ textTransform: "none", flexShrink: 0, color: "var(--app-text-secondary)", borderColor: "#CBD5E1", py: 0, px: 1, fontSize: 13 }}
             >
               +{activePolls.length - 1} ghim
             </Button>
@@ -661,9 +844,17 @@ export default function ChatPanel({
           onOpenPoll={showPollInChat}
           onLoadMore={loadMoreMessages}
           onDeleteMessage={(conversationId, messageId) => { const msg = messages.find((m) => m.messageId === messageId); return deleteMessage(conversationId, messageId, msg?.createdAt ?? Date.now()); }}
+          onDeleteForMe={(id) => setDeleteTarget({ conversationId, ids: [id] })}
           onScroll={handleScroll}
           showScrollbar={showScrollbar}
-          onForwardMessage={(msgId, convId) => setForwardTarget({ messageId: msgId, conversationId: convId })}
+          onForwardMessage={(msgId, convId) => setForwardTarget({ messageIds: [msgId], conversationId: convId })}
+          selectedMessageIds={selectedIds}
+          selectionBusy={savingSelection}
+          onSelectMessage={toggleMessageSelection}
+          savedMessageIds={savedMessageIds}
+          onSaveMessage={(id) => void saveMessages([id])}
+          onUnsaveMessage={handleUnsaveMessage}
+          focusedMessageId={focusedMessageId}
           onEditMessage={editMessage}
           onImageClick={(url, mediaList, index) => {
             const items: MediaPreviewItem[] = (mediaList || []).map((att) => {
@@ -699,7 +890,38 @@ export default function ChatPanel({
         />
       )}
 
-      <InputWrap>
+      {selectedIds && (
+        <Box
+          role="group"
+          aria-label="Thao tác với tin nhắn đã chọn"
+          sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1, p: 1.5, bgcolor: "background.paper", borderTop: 1, borderColor: "divider", flexShrink: 0 }}
+        >
+          <Typography role="status" variant="body2" sx={{ flexGrow: 1 }}>
+            Đã chọn {selectedIds.size} tin nhắn
+          </Typography>
+          <Button size="small" disabled={savingSelection} onClick={() => setSelection(null)}>Hủy chọn</Button>
+          <Button size="small" disabled={unsavedSelectedIds.length === 0 || savingSelection} onClick={handleSaveSelection}>
+            {savingSelection ? "Đang lưu…" : "Lưu"}
+          </Button>
+          <Button
+            size="small"
+            color="error"
+            disabled={selectedIds.size === 0 || savingSelection}
+            onClick={() => setDeleteTarget({ conversationId, ids: [...selectedIds] })}
+          >
+            Xóa ở phía tôi
+          </Button>
+          <Button
+            size="small"
+            variant="contained"
+            disabled={selectedIds.size === 0 || savingSelection}
+            onClick={() => setForwardTarget({ messageIds: [...selectedIds], conversationId, fromSelection: true })}
+          >
+            Chuyển tiếp
+          </Button>
+        </Box>
+      )}
+      <InputWrap sx={{ display: selectedIds ? "none" : undefined }}>
         {isBlocked ? (
           <Typography role="status" sx={{ p: 2, textAlign: "center", color: "text.secondary" }}>
             {t("CHAT.BLOCKED_BY_ME")}
@@ -726,12 +948,37 @@ export default function ChatPanel({
         />}
       </InputWrap>
 
-      {forwardTarget && (
+      <Dialog
+        open={deleteTarget?.conversationId === conversationId}
+        onClose={deletingMessages ? undefined : () => setDeleteTarget(null)}
+      >
+        <DialogTitle>Xóa {deleteTarget?.ids.length} tin nhắn ở phía tôi?</DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            Các tin nhắn sẽ bị xóa khỏi cuộc trò chuyện của bạn. Người khác trong cuộc trò chuyện vẫn xem được các tin này.
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button autoFocus disabled={deletingMessages} onClick={() => setDeleteTarget(null)}>Hủy</Button>
+          <Button color="error" variant="contained" disabled={deletingMessages} onClick={confirmDeleteMessages}>
+            {deletingMessages ? "Đang xóa…" : "Xóa"}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {forwardTarget?.conversationId === conversationId && (
         <ForwardMessageDialog
           open={true}
-          onClose={() => setForwardTarget(null)}
-          messageId={forwardTarget.messageId}
+          onClose={() => setForwardTarget((previous) => previous === forwardTarget ? null : previous)}
+          messageIds={forwardTarget.messageIds}
           conversationId={forwardTarget.conversationId}
+          onForwarded={forwardTarget.fromSelection ? (completed, done) => {
+            if (done) {
+              setSelection((previous) => previous === activeSelection ? null : previous);
+            } else {
+              removeCompletedSelection(completed);
+            }
+          } : undefined}
         />
       )}
 
@@ -806,6 +1053,22 @@ export default function ChatPanel({
         initialIndex={mediaPreview.initialIndex}
         onClose={() => setMediaPreview({ open: false, mediaList: [], initialIndex: 0 })}
       />
+
+      <Snackbar
+        open={saveToast.open}
+        autoHideDuration={2200}
+        onClose={() => setSaveToast((prev) => ({ ...prev, open: false }))}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      >
+        <Alert
+          severity={saveToast.severity}
+          variant="filled"
+          onClose={() => setSaveToast((prev) => ({ ...prev, open: false }))}
+          sx={{ borderRadius: 2 }}
+        >
+          {saveToast.message}
+        </Alert>
+      </Snackbar>
 
     </Root>
   );

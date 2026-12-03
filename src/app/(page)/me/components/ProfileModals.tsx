@@ -84,7 +84,7 @@ const AvatarEditBadge = styled(Box)({
   width: 28,
   height: 28,
   borderRadius: "50%",
-  backgroundColor: "#fff",
+  backgroundColor: "var(--app-surface)",
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
@@ -289,6 +289,19 @@ const ProfileModals = ({
           },
         },
       });
+
+      // Update chats, message avatars and the friend list right away; the
+      // backend socket broadcast keeps other clients in sync.
+      window.dispatchEvent(new CustomEvent("user:updated", {
+        detail: {
+          user_id: userId,
+          changes: {
+            displayName: mergedUser.displayName,
+            avatarUrl: mergedUser.avatarUrl ?? null,
+            bio: mergedUser.bio ?? null,
+          },
+        },
+      }));
 
       if (avatarPreview?.startsWith("blob:")) {
         URL.revokeObjectURL(avatarPreview);

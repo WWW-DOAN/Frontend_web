@@ -41,7 +41,7 @@ const TabLandingStyled = styled(TabList)({
     },
     "& .MuiTab-root": {
         fontSize: "16px",
-        color: "#262626",
+        color: "var(--app-text)",
         textTransform: "none",
         fontWeight: 500,
         minHeight: 48,
@@ -59,7 +59,7 @@ const TabLandingStyled = styled(TabList)({
     },
     "& .MuiTab-root.Mui-selected": {
         backgroundColor: "transparent",
-        color: "#262626",
+        color: "var(--app-text)",
     },
 });
 const BoxIcon = styled(Box)({
@@ -69,7 +69,7 @@ const BoxIcon = styled(Box)({
 });
 
 const StackAdress = styled(Stack)({
-    borderBottom: "1px solid #E5E7EB",
+    borderBottom: "1px solid var(--app-border)",
     paddingBottom: "24px",
 });
 
@@ -84,7 +84,7 @@ const LinkStyled = styled(Link)({
 
 const ContainerLink = styled(Container)({
     padding: "0px 54px",
-    backgroundColor: "#F6F7F9",
+    backgroundColor: "var(--app-surface-2)",
 });
 
 const LandingPageContent = () => {
@@ -162,7 +162,7 @@ const LandingPageContent = () => {
                 </Stack>
             </TabContext>
 
-            <Box bgcolor="#F6F7F9" padding="40px 0px">
+            <Box bgcolor="var(--app-surface-2)" padding="40px 0px">
                 <ContainerLink disableGutters>
                     <Stack spacing={3}>
                         <StackAdress spacing={2}>

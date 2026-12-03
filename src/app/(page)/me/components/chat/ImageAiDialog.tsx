@@ -137,18 +137,18 @@ export const ImageAiDialog: React.FC<ImageAiDialogProps> = ({
               maxHeight: 280,
               objectFit: "contain",
               borderRadius: 2,
-              border: "1px solid #E2E8F0",
-              bgcolor: "#F8FAFC",
+              border: "1px solid var(--app-border)",
+              bgcolor: "var(--app-surface-2)",
             }}
           />
-          <Typography sx={{ fontSize: 12, color: "#64748B", mt: 1, textAlign: "center" }}>
+          <Typography sx={{ fontSize: 12, color: "var(--app-text-secondary)", mt: 1, textAlign: "center" }}>
             {imageName || "Hình ảnh đã chọn"}
           </Typography>
         </Box>
 
         {/* Right Column: Interaction & Result */}
         <Box sx={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0 }}>
-          <Typography sx={{ fontSize: 13, fontWeight: 600, color: "#334155", mb: 1 }}>
+          <Typography sx={{ fontSize: 13, fontWeight: 600, color: "var(--app-text-secondary)", mb: 1 }}>
             Chọn tác vụ nhanh hoặc đặt câu hỏi tùy ý:
           </Typography>
 
@@ -164,10 +164,10 @@ export const ImageAiDialog: React.FC<ImageAiDialogProps> = ({
                 }}
                 disabled={loading}
                 sx={{
-                  bgcolor: "#F1F5F9",
+                  bgcolor: "var(--app-surface-hover)",
                   fontSize: 12,
                   fontWeight: 500,
-                  "&:hover": { bgcolor: "#E2E8F0" },
+                  "&:hover": { bgcolor: "var(--app-surface-3)" },
                 }}
               />
             ))}
@@ -213,23 +213,23 @@ export const ImageAiDialog: React.FC<ImageAiDialogProps> = ({
               minHeight: 200,
               maxHeight: 340,
               overflowY: "auto",
-              bgcolor: "#F8FAFC",
+              bgcolor: "var(--app-surface-2)",
               borderRadius: 2,
               p: 2,
-              border: "1px solid #E2E8F0",
+              border: "1px solid var(--app-border)",
               position: "relative",
             }}
           >
             {loading ? (
               <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%", gap: 1.5, py: 4 }}>
                 <CircularProgress size={32} sx={{ color: "#7C3AED" }} />
-                <Typography sx={{ fontSize: 13, color: "#64748B", fontWeight: 500 }}>
+                <Typography sx={{ fontSize: 13, color: "var(--app-text-secondary)", fontWeight: 500 }}>
                   ZAi đang quan sát và trích xuất thông tin ảnh...
                 </Typography>
               </Box>
             ) : result ? (
               <Box>
-                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1, pb: 0.5, borderBottom: "1px solid #E2E8F0" }}>
+                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1, pb: 0.5, borderBottom: "1px solid var(--app-border)" }}>
                   <Typography sx={{ fontSize: 12, fontWeight: 700, color: "#7C3AED" }}>
                     ✨ KẾT QUẢ TỪ TRỢ LÝ ZAi:
                   </Typography>
@@ -246,11 +246,11 @@ export const ImageAiDialog: React.FC<ImageAiDialogProps> = ({
                   sx={{
                     fontSize: 13.5,
                     lineHeight: 1.6,
-                    color: "#1E293B",
+                    color: "var(--app-text)",
                     "& table": { borderCollapse: "collapse", width: "100%", my: 1 },
                     "& th,& td": { border: "1px solid #CBD5E1", p: "4px 8px", fontSize: 12 },
-                    "& th": { bgcolor: "#E2E8F0", fontWeight: 600 },
-                    "& pre": { bgcolor: "#1E293B", color: "#F8FAFC", p: 1.5, borderRadius: 1.5, overflowX: "auto" },
+                    "& th": { bgcolor: "var(--app-surface-3)", fontWeight: 600 },
+                     "& pre": { bgcolor: "var(--app-chat-bg)", color: "var(--app-text)", p: 1.5, borderRadius: 1.5, overflowX: "auto" },
                     "& code": { fontFamily: "monospace", fontSize: 12 },
                   }}
                 >
@@ -258,7 +258,7 @@ export const ImageAiDialog: React.FC<ImageAiDialogProps> = ({
                 </Box>
               </Box>
             ) : (
-              <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%", py: 4, color: "#94A3B8" }}>
+              <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%", py: 4, color: "var(--app-text-muted)" }}>
                 <AutoAwesomeIcon sx={{ fontSize: 36, mb: 1, opacity: 0.5 }} />
                 <Typography sx={{ fontSize: 13 }}>
                   Bấm một tác vụ nhanh hoặc gõ câu hỏi để ZAi bắt đầu quét ảnh
@@ -269,8 +269,8 @@ export const ImageAiDialog: React.FC<ImageAiDialogProps> = ({
         </Box>
       </DialogContent>
 
-      <DialogActions sx={{ px: 2.5, py: 1.5, bgcolor: "#F8FAFC", borderTop: "1px solid #E2E8F0" }}>
-        <Button onClick={onClose} sx={{ color: "#64748B", textTransform: "none", fontWeight: 600 }}>
+      <DialogActions sx={{ px: 2.5, py: 1.5, bgcolor: "var(--app-surface-2)", borderTop: "1px solid var(--app-border)" }}>
+        <Button onClick={onClose} sx={{ color: "var(--app-text-secondary)", textTransform: "none", fontWeight: 600 }}>
           Đóng
         </Button>
       </DialogActions>

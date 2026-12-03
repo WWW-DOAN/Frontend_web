@@ -18,7 +18,7 @@ const EmptyHint = styled(Typography)({
     textAlign: "center",
     fontSize: 14,
     lineHeight: 1.6,
-    color: "#64748B",
+    color: "var(--app-text-secondary)",
 });
 
 const ItemList = styled(Box)({
@@ -34,7 +34,7 @@ const ItemRow = styled("a")({
     cursor: "pointer",
     "&:hover": {
         "& .file-title": {
-            color: "#0068FF",
+            color: "var(--app-accent)",
             textDecoration: "underline",
         }
     }
@@ -47,14 +47,14 @@ const ItemContent = styled(Box)({
 
 const ItemTitle = styled(Typography)({
     fontSize: 14,
-    color: "#0F172A",
+    color: "var(--app-text)",
     wordBreak: "break-word",
     fontFamily: "inherit",
 });
 
 const ItemSub = styled(Typography)({
     fontSize: 12,
-    color: "#64748B",
+    color: "var(--app-text-secondary)",
     marginTop: 2,
 });
 
@@ -72,7 +72,7 @@ export default function FileSection({ items, onViewAll }: FileSectionProps) {
                 <ItemList>
                     {items.slice(0, 6).map((file) => (
                         <ItemRow key={file.key || file.name} href={file.url} target="_blank" rel="noopener noreferrer">
-                            <DescriptionOutlinedIcon sx={{ color: "#0068FF", mt: "2px" }} />
+                            <DescriptionOutlinedIcon sx={{ color: "var(--app-accent)", mt: "2px" }} />
                             <ItemContent>
                                 <ItemTitle className="file-title">{file.name}</ItemTitle>
                                 <ItemSub>{formatFileSize(file.size)}</ItemSub>

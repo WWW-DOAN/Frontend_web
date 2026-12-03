@@ -33,13 +33,13 @@ const FileCard = styled(Box, {
   gap: 10,
   padding: "8px 12px",
   borderRadius: 10,
-  background: isOwn ? "rgba(0, 0, 0, 0.04)" : "#F8FAFC",
+  background: isOwn ? "var(--app-reply-mine)" : "var(--app-surface-2)",
   border: `1px solid ${isOwn ? "rgba(0, 0, 0, 0.08)" : "#E2E8F0"}`,
   cursor: "pointer",
   transition: "all 0.15s ease",
   maxWidth: 280,
   "&:hover": {
-    background: isOwn ? "rgba(0, 0, 0, 0.07)" : "#F1F5F9",
+    background: isOwn ? "var(--app-bubble-mine)" : "var(--app-surface-hover)",
   },
 }));
 
@@ -61,7 +61,7 @@ const FileInfo = styled(Box)({
 const FileName = styled(Typography)({
   fontSize: 13,
   fontWeight: 500,
-  color: "#1E293B",
+  color: "var(--app-text)",
   whiteSpace: "nowrap",
   overflow: "hidden",
   textOverflow: "ellipsis",
@@ -69,7 +69,7 @@ const FileName = styled(Typography)({
 
 const FileMeta = styled(Typography)({
   fontSize: 11,
-  color: "#94A3B8",
+  color: "var(--app-text-muted)",
   marginTop: 1,
 });
 
@@ -77,10 +77,10 @@ const DownloadBtn = styled(IconButton)({
   width: 28,
   height: 28,
   minWidth: 28,
-  color: "#64748B",
+  color: "var(--app-text-secondary)",
   "&:hover": {
     background: "rgba(0, 0, 0, 0.06)",
-    color: "#005AE0",
+    color: "var(--app-accent)",
   },
 });
 
@@ -106,7 +106,7 @@ const getFileIcon = (name: string, type: string, contentType?: string) => {
   if (type === "audio" || ct.startsWith("audio/")) {
     return { icon: <AudioFileOutlinedIcon sx={{ fontSize: 20, color: "#EC4899" }} />, bg: "#FDF2F8" };
   }
-  return { icon: <InsertDriveFileOutlinedIcon sx={{ fontSize: 20, color: "#64748B" }} />, bg: "#F1F5F9" };
+  return { icon: <InsertDriveFileOutlinedIcon sx={{ fontSize: 20, color: "var(--app-text-secondary)" }} />, bg: "#F1F5F9" };
 };
 
 const formatFileSize = (bytes: number): string => {

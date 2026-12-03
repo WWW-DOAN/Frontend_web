@@ -21,15 +21,15 @@ import { useTrans } from "@/src/common/utilities/hook/trans";
 
 const Root = styled(Box)({
   height: "100%",
-  background: "#F3F5F7",
+  background: "var(--app-surface-3)",
   display: "flex",
   flexDirection: "column",
 });
 
 const Header = styled(Box)({
   height: 76,
-  background: "#FFFFFF",
-  borderBottom: "1px solid #E5E7EB",
+  background: "var(--app-surface)",
+  borderBottom: "1px solid var(--app-border)",
   display: "flex",
   alignItems: "center",
   padding: "0 20px",
@@ -39,7 +39,7 @@ const Header = styled(Box)({
 const HeaderTitle = styled(Typography)({
   fontSize: 16,
   fontWeight: 600,
-  color: "#0F172A",
+  color: "var(--app-text)",
 });
 
 const Content = styled(Box)({
@@ -51,7 +51,7 @@ const Content = styled(Box)({
 const SectionTitle = styled(Typography)({
   fontSize: 16,
   fontWeight: 700,
-  color: "#0F172A",
+  color: "var(--app-text)",
   marginBottom: 14,
 });
 
@@ -60,7 +60,7 @@ const EmptyWrap = styled(Box)({
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
-  color: "#64748B",
+  color: "var(--app-text-secondary)",
 });
 
 function formatDate(value?: string) {
@@ -116,7 +116,7 @@ export default function SentFriendRequestList() {
             </Stack>
           </EmptyWrap>
         ) : sentRequests.length === 0 ? (
-          <Card sx={{ borderRadius: 3, border: "1px solid #E5E7EB", boxShadow: "none" }}>
+          <Card sx={{ borderRadius: 3, border: "1px solid var(--app-border)", boxShadow: "none" }}>
             <EmptyWrap>
               <Typography>{t("FRIEND.NO_SENT")}</Typography>
             </EmptyWrap>
@@ -131,7 +131,7 @@ export default function SentFriendRequestList() {
                   key={request.id}
                   sx={{
                     borderRadius: 3,
-                    border: "1px solid #E5E7EB",
+                    border: "1px solid var(--app-border)",
                     boxShadow: "none",
                   }}
                 >
@@ -155,7 +155,7 @@ export default function SentFriendRequestList() {
                       <Box>
                         <Stack direction="row" spacing={1} alignItems="center">
                           <Typography
-                            sx={{ fontSize: 16, fontWeight: 600, color: "#0F172A" }}
+                            sx={{ fontSize: 16, fontWeight: 600, color: "var(--app-text)" }}
                           >
                             {user?.fullName || "Người dùng"}
                           </Typography>
@@ -164,19 +164,19 @@ export default function SentFriendRequestList() {
                             label="Đã gửi"
                             size="small"
                             sx={{
-                              background: "#FFF7ED",
-                              color: "#C2410C",
+                              background: "var(--app-warning-bg)",
+                              color: "var(--app-warning-text)",
                               fontWeight: 600,
                             }}
                           />
                         </Stack>
 
-                        <Typography sx={{ fontSize: 13, color: "#64748B", mt: 0.5 }}>
+                        <Typography sx={{ fontSize: 13, color: "var(--app-text-secondary)", mt: 0.5 }}>
                           {user?.phone || `Gửi lúc ${formatDate(request.createdAt)}`}
                         </Typography>
 
                         {request.message ? (
-                          <Typography sx={{ fontSize: 13, color: "#475569", mt: 1 }}>
+                          <Typography sx={{ fontSize: 13, color: "var(--app-text-secondary)", mt: 1 }}>
                             {request.message}
                           </Typography>
                         ) : null}

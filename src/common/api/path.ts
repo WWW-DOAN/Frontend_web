@@ -46,7 +46,9 @@ export const API = {
     API_CONVERSATIONS_LIST: "/api/conversations",
     API_CONVERSATIONS_CREATE: "/api/conversations",
     API_CONVERSATIONS_DETAIL: (conversationId: string) =>
-        `/api/conversations/${conversationId}`,
+      `/api/conversations/${conversationId}`,
+    API_SCHEDULED_MESSAGES: (conversationId: string) =>
+      `/api/conversations/${conversationId}/scheduled-messages`,
     API_CONVERSATIONS_UPDATE: (conversationId: string) =>
         `/api/conversations/${conversationId}`,
     API_CONVERSATIONS_CREATE_GROUP: "/api/conversations/group",
@@ -159,12 +161,21 @@ export const API = {
     API_MESSAGES_SEARCH: (conversationId: string) =>
       `/api/messages/${conversationId}/search`,
     API_MESSAGES_FORWARD: "/api/messages/forward",
+    API_MESSAGES_FORWARD_BATCH: "/api/messages/forward/batch",
+    API_MESSAGES_HIDE: (conversationId: string) => `/api/messages/${conversationId}/hide`,
     API_MESSAGE_PIN: (conversationId: string, createdAt: number | string, messageId: string) =>
       `/api/messages/${conversationId}/${createdAt}/${messageId}/pin`,
     API_MESSAGE_PINS: (conversationId: string) =>
       `/api/messages/${conversationId}/pins`,
     API_MESSAGE_LOOKUP: (messageId: string) =>
       `/api/v1/messages/lookup/${messageId}`,
+
+    /* ================= SAVED MESSAGES ================= */
+    API_SAVED_MESSAGES: "/api/saved-messages",
+    API_SAVED_MESSAGE_STATUS: (messageId: string) =>
+      `/api/saved-messages/status/${messageId}`,
+    API_SAVED_MESSAGE: (messageId: string) =>
+      `/api/saved-messages/${messageId}`,
 
     /* ================= CLOUD ================= */
     API_CLOUD_FOLDERS: "/api/cloud/folders",

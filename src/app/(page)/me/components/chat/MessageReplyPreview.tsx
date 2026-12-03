@@ -19,18 +19,18 @@ interface MessageReplyPreviewProps {
 const ReplyBox = styled(Box, {
   shouldForwardProp: (prop) => prop !== "mine",
 })<{ mine?: boolean }>(({ mine }) => ({
-  backgroundColor: mine ? "#C7E0FF" : "#EBECF0",
+  backgroundColor: mine ? "var(--app-reply-mine)" : "var(--app-reply-other)",
   borderRadius: "0 3px 3px 0",
   padding: "8px 10px",
   marginBottom: 6,
   maxWidth: "100%",
   cursor: "pointer",
-  borderLeft: "3px solid #0068ff",
+  borderLeft: "3px solid var(--app-accent)",
 }));
 
 const ReplyText = styled(Typography)({
   fontSize: 12,
-  color: "#4B5563",
+  color: "var(--app-text-secondary)",
   whiteSpace: "pre-wrap",
   wordBreak: "break-word",
   lineHeight: 1.4,

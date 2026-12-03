@@ -11,7 +11,7 @@ import { ReactNode } from "react";
 const MainSiteStack = styled(Stack)({
     minHeight: "100vh",
     width: "100%", // ✅ tránh 100vw tràn ngang
-    backgroundColor: "#E0E8EF",
+    backgroundColor: "var(--app-chat-bg)",
 });
 
 const MenuAuth = styled(Typography)({
@@ -19,14 +19,14 @@ const MenuAuth = styled(Typography)({
     fontWeight: 600,
     cursor: "pointer",
     transition: "color 0.2s ease",
-    "&:hover": { color: "#008ff3" },
+    "&:hover": { color: "var(--app-accent)" },
 });
 
 const GridMenu = styled(Grid)({
     minHeight: "60px",
     alignItems: "center",
     boxShadow: "0 1px 1px rgba(0, 0, 0, 0.14)",
-    backgroundColor: "#ffffff",
+    backgroundColor: "var(--app-surface)",
 });
 
 const GridFooter = styled(Grid)({
@@ -36,7 +36,7 @@ const GridFooter = styled(Grid)({
     justifyContent: "center",
     width: "100%", // ✅ tránh 100vw
     fontSize: "14px",
-    backgroundColor: "#ffffff",
+    backgroundColor: "var(--app-surface)",
     textAlign: "center",
     padding: "0 16px",
 });
@@ -44,7 +44,7 @@ const GridFooter = styled(Grid)({
 const ContainerBox = styled(Box)({
     width: "65%",
     display: "flex",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "var(--app-surface)",
     borderRadius: "8px",
     padding: "50px 0px",
     paddingLeft: "5%",

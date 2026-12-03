@@ -7,7 +7,7 @@ import PersonOutlinedIcon from "@mui/icons-material/PersonOutlined";
 import { useChatStore } from "@/src/common/store/useChatStore";
 
 const Card = styled(Box)({
-  background: "#fff",
+  background: "var(--app-surface)",
   marginBottom: 8,
   borderRadius: 8,
 });
@@ -33,7 +33,7 @@ const IconWrapper = styled(Box)({
 const SimpleText = styled(Typography)({
   fontSize: 14,
   fontWeight: 500,
-  color: "#000000",
+  color: "var(--app-text)",
   lineHeight: 1.4,
 });
 
@@ -64,10 +64,10 @@ export default function OverviewCard() {
     <Card>
       <SimpleRow>
         <IconWrapper sx={{ 
-          background: isGroup ? "linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%)" : "#F7F7F8" 
+           background: isGroup ? "var(--app-item-active)" : "var(--app-surface-2)"
         }}>
           {isGroup ? (
-            <Groups2OutlinedIcon sx={{ fontSize: 22, color: "#0068FF" }} />
+            <Groups2OutlinedIcon sx={{ fontSize: 22, color: "var(--app-accent)" }} />
           ) : (
             <PersonOutlinedIcon sx={{ fontSize: 22, color: "#767A7F" }} />
           )}

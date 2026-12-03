@@ -90,14 +90,14 @@ export default function PollsListDialog({
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          borderBottom: "1px solid #E5E7EB",
+          borderBottom: "1px solid var(--app-border)",
           py: 1.5,
           px: 2.5,
         }}
       >
         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-          <PollOutlinedIcon sx={{ color: "#0068FF", fontSize: 22 }} />
-          <Typography sx={{ fontSize: 16, fontWeight: 700, color: "#111827" }}>
+          <PollOutlinedIcon sx={{ color: "var(--app-accent)", fontSize: 22 }} />
+          <Typography sx={{ fontSize: 16, fontWeight: 700, color: "var(--app-text)" }}>
             Bảng bình chọn nhóm
           </Typography>
         </Box>
@@ -116,8 +116,8 @@ export default function PollsListDialog({
                 fontSize: 12.5,
                 fontWeight: 600,
                 borderRadius: 2,
-                bgcolor: "#0068FF",
-                "&:hover": { bgcolor: "#0052CC" },
+                bgcolor: "var(--app-accent)",
+                "&:hover": { bgcolor: "var(--app-accent)" },
               }}
             >
               Tạo mới
@@ -133,8 +133,8 @@ export default function PollsListDialog({
         value={tab}
         onChange={(_, val) => setTab(val)}
         sx={{
-          bgcolor: "#FFFFFF",
-          borderBottom: "1px solid #E5E7EB",
+          bgcolor: "var(--app-surface)",
+          borderBottom: "1px solid var(--app-border)",
           minHeight: 42,
           px: 2,
           "& .MuiTab-root": {
@@ -149,11 +149,11 @@ export default function PollsListDialog({
         <Tab value="CLOSED" label={`Đã kết thúc (${closedPolls.length})`} />
       </Tabs>
 
-      <DialogContent sx={{ p: 2, bgcolor: "#F8FAFC" }}>
+      <DialogContent sx={{ p: 2, bgcolor: "var(--app-surface-2)" }}>
         {displayedPolls.length === 0 ? (
           <Box sx={{ py: 5, textAlign: "center" }}>
             <PollOutlinedIcon sx={{ fontSize: 42, color: "#CBD5E1", mb: 1 }} />
-            <Typography sx={{ fontSize: 14, fontWeight: 600, color: "#64748B" }}>
+            <Typography sx={{ fontSize: 14, fontWeight: 600, color: "var(--app-text-secondary)" }}>
               {tab === "OPEN"
                 ? "Chưa có cuộc bình chọn nào đang diễn ra"
                 : "Chưa có cuộc bình chọn nào đã kết thúc"}

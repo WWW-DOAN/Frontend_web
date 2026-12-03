@@ -23,6 +23,8 @@ import ContactsIcon from "@mui/icons-material/Contacts";
 import ContactsOutlinedIcon from "@mui/icons-material/ContactsOutlined";
 import SmartToyIcon from "@mui/icons-material/SmartToy";
 import SmartToyOutlinedIcon from "@mui/icons-material/SmartToyOutlined";
+import BookmarkIcon from "@mui/icons-material/Bookmark";
+import BookmarkBorderIcon from "@mui/icons-material/BookmarkBorder";
 import CloudOutlinedIcon from "@mui/icons-material/CloudOutlined";
 import BusinessCenterOutlinedIcon from "@mui/icons-material/BusinessCenterOutlined";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
@@ -48,6 +50,7 @@ import CreateGroupModal from "./components/chat/CreateGroupModal";
 import SettingsPanel from "./components/settings/SettingsPanel";
 import ChatbotPanel from "./components/chatbot/ChatbotPanel";
 import CloudPanel from "./components/cloud/CloudPanel";
+import SavedMessagesPanel from "./components/saved/SavedMessagesPanel";
 import IncomingCallDialog from "./components/call/IncomingCallDialog";
 import CallDialog from "./components/call/CallDialog";
 
@@ -75,9 +78,9 @@ const ConversationColumn = styled(Box)(() => ({
   height: "100dvh",
   display: "flex",
   flexDirection: "column",
-  borderRight: "1px solid #E5E7EB",
+  borderRight: "1px solid var(--app-border)",
   flexShrink: 0,
-  backgroundColor: "#fff",
+  backgroundColor: "var(--app-surface)",
 }));
 
 const ChatColumn = styled(Box)(() => ({
@@ -101,12 +104,12 @@ const Panel = styled(Box)(() => ({
 
 const WelcomeWrap = styled(Box)(() => ({
   padding: 16,
-  color: "#6B7280",
+  color: "var(--app-text-secondary)",
   height: "100%",
 }));
 
 export const ChatTabsWrapper = styled(Box)(() => ({
-  borderBottom: "1px solid #E5E7EB",
+  borderBottom: "1px solid var(--app-border)",
   padding: "0 16px",
   display: "flex",
   justifyContent: "space-between",
@@ -143,7 +146,7 @@ export const TabStyled = styled(Tab)(() => ({
 
   "&:hover": {
     backgroundColor: "transparent",
-    color: "#005AE0",
+    color: "var(--app-accent)",
   },
   "&.Mui-focusVisible": {
     backgroundColor: "transparent",
@@ -152,7 +155,7 @@ export const TabStyled = styled(Tab)(() => ({
     display: "none",
   },
   "&.Mui-selected": {
-    color: "#005AE0",
+    color: "var(--app-accent)",
   },
 }));
 
@@ -175,11 +178,11 @@ const CategoryFilterButton = styled(Button)(({ theme }) => ({
   color: theme.palette.text.primary,
 
   "&:hover": {
-    backgroundColor: "#EBECF0",
+    backgroundColor: "var(--app-item-hover)",
   },
   "&.active": {
-    backgroundColor: "#E5F1FF",
-    color: "#005ae0",
+    backgroundColor: "var(--app-item-active)",
+    color: "var(--app-accent)",
   },
 }));
 
@@ -196,7 +199,7 @@ export const StyledMoreIcon = styled(MoreHorizIcon)(() => ({
   transition: "background-color 0.2s ease",
 
   "&:hover": {
-    backgroundColor: "#EBECF0",
+    backgroundColor: "var(--app-item-hover)",
   },
 }));
 
@@ -204,7 +207,7 @@ const CancelIconStyled = styled(CancelIcon)(() => ({
   "&&": {
     fontSize: 16,
   },
-  color: "#005AE0",
+  color: "var(--app-accent)",
 }));
 
 const MobileLayout = styled(Box)({
@@ -233,7 +236,7 @@ const MobileBottomNav = styled(Paper)({
 
 /* ===================== types ===================== */
 
-type SidebarKey = "chat" | "contact" | "cloud" | "folder" | "chatbot" | "business" | "settings";
+type SidebarKey = "chat" | "contact" | "saved" | "cloud" | "folder" | "chatbot" | "business" | "settings";
 
 export type FilterCategoryKey =
   | "Customer"
@@ -266,6 +269,7 @@ const Me = () => {
   const [showCreateGroupModal, setShowCreateGroupModal] = useState(false);
   const [showFriendRequestModal, setShowFriendRequestModal] = useState(false);
   const [selectedFriendRequest, setSelectedFriendRequest] = useState<any>(null);
+  const [focusRequest, setFocusRequest] = useState<{ conversationId: string; messageId: string; nonce: number } | null>(null);
 
   const authData = useAuthStore((s) => s.authData);
   // console.log("SenderId", authData?.data?.user?.id)
@@ -323,6 +327,15 @@ const Me = () => {
     setMobileView("list");
   };
 
+  const handleOpenSavedConversation = (conversationId: string, messageId: string) => {
+    setFocusRequest({ conversationId, messageId, nonce: Date.now() });
+    setSelectedIcon("chat");
+    setActiveConversationId(conversationId);
+    if (isMobile) {
+      setMobileView("chat");
+    }
+  };
+
   const handleMobileInfoToggle = () => {
     setMobileInfoOpen((prev) => !prev);
   };
@@ -331,6 +344,7 @@ const Me = () => {
     { key: "chat", label: "Chat", icon: selectedIcon === "chat" ? <ChatIcon /> : <ChatOutlinedIcon /> },
     { key: "contact", label: "Contacts", icon: selectedIcon === "contact" ? <ContactsIcon /> : <ContactsOutlinedIcon /> },
     { key: "chatbot", label: "AI", icon: <SmartToyOutlinedIcon /> },
+    { key: "saved", label: "Đã lưu", icon: selectedIcon === "saved" ? <BookmarkIcon /> : <BookmarkBorderIcon /> },
     { key: "cloud", label: "Cloud", icon: <CloudOutlinedIcon /> },
     { key: "business", label: "Business", icon: <BusinessCenterOutlinedIcon /> },
     { key: "settings", label: "Settings", icon: <SettingsOutlinedIcon /> },
@@ -464,7 +478,7 @@ const Me = () => {
                         <DropdownWrapper>
                           <CategoryFilterButton
                             className={selectedCategories.length > 0 ? "active" : ""}
-                            sx={isSelectedCategory ? { backgroundColor: "#E5F1FF", color: "#005AE0" } : null}
+                            sx={isSelectedCategory ? { backgroundColor: "var(--app-item-active)", color: "var(--app-accent)" } : null}
                             endIcon={
                               selectedCategories.length > 0 ? (
                                 <CancelIconStyled
@@ -541,6 +555,7 @@ const Me = () => {
                       currentUserId={currentUserId}
                       conversationId={activeConversationId}
                       title={t("ME.MESSAGES")}
+                      focusRequest={focusRequest}
                       onToggleSearch={() => {
                         if (showRightPanel && rightPanelMode === "search") {
                           setShowRightPanel(false);
@@ -576,7 +591,7 @@ const Me = () => {
                             el.scrollIntoView({ behavior: "smooth", block: "center" });
                             setTimeout(() => {
                               el.style.transition = "background-color 0.3s ease, border-color 0.3s ease";
-                              el.style.backgroundColor = "#FFF3CD";
+                              el.style.backgroundColor = "var(--app-message-highlight)";
                               el.style.borderRadius = "8px";
                               el.style.outline = "2px solid #FCD34D";
                               setTimeout(() => {
@@ -602,8 +617,10 @@ const Me = () => {
               <ChatbotPanel />
             ) : selectedIcon === "cloud" ? (
               <CloudPanel />
+            ) : selectedIcon === "saved" ? (
+              <SavedMessagesPanel onOpenConversation={handleOpenSavedConversation} />
             ) : selectedIcon === "business" ? (
-              <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", color: "#6B7280", fontSize: 16 }}>
+              <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", color: "var(--app-text-secondary)", fontSize: 16 }}>
                 {t("ME.BUSINESS_DEVELOPING")}
               </Box>
             ) : null}
@@ -680,7 +697,7 @@ const Me = () => {
                         <DropdownWrapper>
                           <CategoryFilterButton
                             className={selectedCategories.length > 0 ? "active" : ""}
-                            sx={isSelectedCategory ? { backgroundColor: "#E5F1FF", color: "#005AE0" } : null}
+                            sx={isSelectedCategory ? { backgroundColor: "var(--app-item-active)", color: "var(--app-accent)" } : null}
                             endIcon={
                               selectedCategories.length > 0 ? (
                                 <CancelIconStyled onClick={(e) => { e.stopPropagation(); setSelectedCategories([]); }} />
@@ -726,6 +743,7 @@ const Me = () => {
               currentUserId={currentUserId}
               conversationId={activeConversationId!}
               title={t("ME.MESSAGES")}
+              focusRequest={focusRequest}
               onToggleSearch={() => setRightPanelMode((prev) => (prev === "search" ? "info" : "search"))}
               onToggleInfo={handleMobileInfoToggle}
               onBackClick={handleMobileBack}
@@ -736,8 +754,11 @@ const Me = () => {
         {!isChatSelected && selectedIcon === "settings" && <SettingsPanel />}
         {!isChatSelected && selectedIcon === "chatbot" && <ChatbotPanel />}
         {!isChatSelected && selectedIcon === "cloud" && <CloudPanel />}
+        {!isChatSelected && selectedIcon === "saved" && (
+          <SavedMessagesPanel onOpenConversation={handleOpenSavedConversation} />
+        )}
         {!isChatSelected && selectedIcon === "business" && (
-          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", color: "#6B7280", fontSize: 16 }}>
+          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", color: "var(--app-text-secondary)", fontSize: 16 }}>
             {t("ME.BUSINESS_DEVELOPING")}
           </Box>
         )}
@@ -759,8 +780,8 @@ const Me = () => {
               sx={{
                 minWidth: 0,
                 py: 0.5,
-                color: selectedIcon === item.key ? "#005AE0" : "rgba(0,0,0,0.6)",
-                "&.Mui-selected": { color: "#005AE0" },
+                color: selectedIcon === item.key ? "var(--app-accent)" : "var(--app-text-secondary)",
+                "&.Mui-selected": { color: "var(--app-accent)" },
               }}
             />
           ))}

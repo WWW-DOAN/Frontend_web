@@ -52,12 +52,12 @@ const PanelContainer = styled(Box)({
   display: "flex",
   flexDirection: "column",
   overflow: "hidden",
-  background: "#F7F9FB",
+  background: "var(--app-surface-2)",
 });
 
 const Header = styled(Box)({
   height: 68,
-  background: "#FFFFFF",
+  background: "var(--app-surface)",
   borderBottom: "1px solid #EEF1F4",
   display: "flex",
   alignItems: "center",
@@ -85,7 +85,7 @@ const Content = styled(Box)({
   },
 
   "&::-webkit-scrollbar-thumb": {
-    background: "#D7DDE5",
+    background: "var(--app-surface-3)",
     borderRadius: 999,
   },
   "@media (max-width: 767px)": {
@@ -107,7 +107,7 @@ const EmptyIcon = styled(Box)({
   width: 88,
   height: 88,
   borderRadius: "50%",
-  background: "#F1F5F9",
+  background: "var(--app-surface-hover)",
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
@@ -191,24 +191,25 @@ const AcceptButton = styled(Button)({
 const RejectButton = styled(Button)({
   height: 36,
   borderRadius: 10,
-  background: "#FFF1F2",
-  color: "#E11D48",
-  border: "1px solid #FFE4E6",
+  background: "var(--app-danger-bg)",
+  color: "var(--app-danger-text)",
+  border: "1px solid var(--app-border)",
   fontSize: 13,
   fontWeight: 700,
   textTransform: "none",
   padding: "0 16px",
 
   "&:hover": {
-    background: "#FFE4E6",
+    background: "var(--app-danger-bg)",
+    borderColor: "var(--app-danger-text)",
   },
 });
 
 const CancelButton = styled(Button)({
   height: 36,
   borderRadius: 10,
-  background: "#F3F5F7",
-  color: "#5B6575",
+  background: "var(--app-surface-3)",
+  color: "var(--app-text-secondary)",
   border: "1px solid #E5EAF0",
   fontSize: 13,
   fontWeight: 700,
@@ -216,7 +217,7 @@ const CancelButton = styled(Button)({
   padding: "0 16px",
 
   "&:hover": {
-    background: "#E8ECF1",
+    background: "var(--app-surface-3)",
   },
 });
 
@@ -431,7 +432,7 @@ const ContactContentPanel: React.FC<
         <MailOutlineIcon
           sx={{
             fontSize: 40,
-            color: "#94A3B8",
+            color: "var(--app-text-muted)",
           }}
         />
       </EmptyIcon>

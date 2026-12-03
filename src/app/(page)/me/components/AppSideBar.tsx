@@ -1,7 +1,7 @@
 "use client";
 
-import { Badge, Box, Stack, Grid } from "@mui/material";
-import { styled } from "@mui/material/styles";
+import { Badge, Box, IconButton, Stack, Grid } from "@mui/material";
+import { styled, useTheme } from "@mui/material/styles";
 import Avatar from "@mui/material/Avatar";
 import ChatIcon from "@mui/icons-material/Chat";
 import ChatOutlinedIcon from "@mui/icons-material/ChatOutlined";
@@ -9,6 +9,8 @@ import ContactsIcon from "@mui/icons-material/Contacts";
 import ContactsOutlinedIcon from "@mui/icons-material/ContactsOutlined";
 import CloudOutlinedIcon from "@mui/icons-material/CloudOutlined";
 import CloudIcon from "@mui/icons-material/Cloud";
+import BookmarkBorderIcon from "@mui/icons-material/BookmarkBorder";
+import BookmarkIcon from "@mui/icons-material/Bookmark";
 import FolderCopyOutlinedIcon from "@mui/icons-material/FolderCopyOutlined";
 import FolderCopyIcon from "@mui/icons-material/FolderCopy";
 import BusinessCenterIcon from "@mui/icons-material/BusinessCenter";
@@ -17,6 +19,8 @@ import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 import SettingsIcon from "@mui/icons-material/Settings";
 import SmartToyIcon from "@mui/icons-material/SmartToy";
 import SmartToyOutlinedIcon from "@mui/icons-material/SmartToyOutlined";
+import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
+import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
 
 import { useMemo, useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
@@ -25,6 +29,7 @@ import MenuPopover, { PopoverMenuItem } from "@/src/shared/component/MenuPopover
 import { SidebarKey } from "@/src/app/constant";
 import { useAuthStore } from "@/src/common/store/useAuthStore";
 import { useFriendStore } from "@/src/common/store/useFriendStore";
+import { useThemeStore } from "@/src/common/store/useThemeStore";
 import { authService } from "@/src/common/service/auth-service";
 import { clearAuthStorage, redirectToLogin } from "@/src/common/utilities/utils";
 import ProfileModals from "./ProfileModals";
@@ -68,6 +73,14 @@ const AppSidebarContent: React.FC<AppSidebarProps> = ({
   const { t } = useTranslation();
   const resetAuth = useAuthStore((s) => s.resetAuth);
   const pendingRequestCount = useFriendStore((s) => s.pendingRequests.length);
+  const setThemeMode = useThemeStore((s) => s.setMode);
+  const isDark = useTheme().palette.mode === "dark";
+  const themeToggleLabel = isDark
+    ? "Chuyển sang chế độ sáng"
+    : "Chuyển sang chế độ tối";
+  const handleToggleTheme = useCallback(() => {
+    setThemeMode(isDark ? "light" : "dark");
+  }, [isDark, setThemeMode]);
 
   const [menuAnchorEl, setMenuAnchorEl] = useState<HTMLElement | null>(null);
   const [activePopover, setActivePopover] = useState<"settings" | "avatar" | null>(null);
@@ -165,6 +178,11 @@ const AppSidebarContent: React.FC<AppSidebarProps> = ({
         onClick: handleOpenLanguageModal,
       },
       {
+        key: "theme",
+        label: isDark ? "Chế độ sáng" : "Chế độ tối",
+        onClick: handleMenuItemClick(handleToggleTheme),
+      },
+      {
         key: "support",
         label: t("COMMON.SUPPORT"),
       },
@@ -178,7 +196,7 @@ const AppSidebarContent: React.FC<AppSidebarProps> = ({
         },
       },
     ],
-    [t, onOpenProfile, onOpenSettings, handleOpenLanguageModal, handleLogout, handleMenuItemClick]
+    [t, onOpenProfile, onOpenSettings, handleOpenLanguageModal, isDark, handleToggleTheme, handleLogout, handleMenuItemClick]
   );
 
   const avatarItems = useMemo<PopoverMenuItem[]>(
@@ -283,6 +301,13 @@ const AppSidebarContent: React.FC<AppSidebarProps> = ({
                 selected={selectedIcon === "cloud"}
                 onClick={() => onSelect("cloud")}
               />
+
+              <BoxIcon
+                outlined={BookmarkBorderIcon}
+                filled={BookmarkIcon}
+                selected={selectedIcon === "saved"}
+                onClick={() => onSelect("saved")}
+              />
             </Stack>
 
             <Stack mb={2} spacing={1.25} alignItems="center" width="100%">
@@ -292,6 +317,21 @@ const AppSidebarContent: React.FC<AppSidebarProps> = ({
                 selected={selectedIcon === "business"}
                 onClick={() => onSelect("business")}
               />
+
+              <IconButton
+                aria-label={themeToggleLabel}
+                title={themeToggleLabel}
+                onClick={handleToggleTheme}
+                sx={{
+                  width: 48,
+                  height: 48,
+                  borderRadius: "10px",
+                  color: "#fff",
+                  "&:hover": { backgroundColor: "rgba(255,255,255,0.14)" },
+                }}
+              >
+                {isDark ? <LightModeOutlinedIcon /> : <DarkModeOutlinedIcon />}
+              </IconButton>
 
               <BoxIcon
                 outlined={SettingsOutlinedIcon}

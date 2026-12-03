@@ -39,7 +39,7 @@ const StyledDialog = styled(Dialog)({
     maxWidth: 500,
     borderRadius: 18,
     overflow: "hidden",
-    background: "#FFFFFF",
+    background: "var(--app-surface)",
     boxShadow: "0 12px 40px rgba(0,0,0,0.12)",
   },
 });
@@ -94,7 +94,7 @@ const StyledTextField = styled(TextField)({
   "& .MuiOutlinedInput-root": {
     borderRadius: 12,
     fontSize: 14,
-    background: "#F7F9FC",
+    background: "var(--app-surface-2)",
 
     "& fieldset": {
       borderColor: "#E5EAF0",
@@ -118,7 +118,7 @@ const StyledTextField = styled(TextField)({
 const SelectedSection = styled(Box)({
   padding: 14,
   borderRadius: 14,
-  background: "#F7F9FC",
+  background: "var(--app-surface-2)",
   border: "1px solid #EEF1F4",
 });
 
@@ -132,7 +132,7 @@ const SelectedHeader = styled(Box)({
 const SelectedCount = styled(Typography)({
   fontSize: 13,
   fontWeight: 700,
-  color: "#5B6575",
+  color: "var(--app-text-secondary)",
 });
 
 const SelectedChips = styled(Box)({
@@ -146,15 +146,15 @@ const SelectedChips = styled(Box)({
 const SelectedChip = styled(Chip)({
   height: 30,
   borderRadius: 999,
-  background: "#E8F1FF",
-  color: "#0068FF",
+  background: "var(--app-item-active)",
+  color: "var(--app-accent)",
   fontWeight: 600,
 
   "& .MuiChip-deleteIcon": {
-    color: "#0068FF",
+    color: "var(--app-accent)",
 
     "&:hover": {
-      color: "#0052CC",
+      color: "var(--app-accent)",
     },
   },
 });
@@ -164,14 +164,14 @@ const SearchWrapper = styled(Box)({
   alignItems: "center",
   height: 44,
   borderRadius: 12,
-  background: "#F3F5F7",
+  background: "var(--app-surface-3)",
   padding: "0 14px",
   border: "1px solid transparent",
   transition: "all 0.2s ease",
 
   "&:focus-within": {
     borderColor: "#0068FF",
-    background: "#FFFFFF",
+    background: "var(--app-surface)",
   },
 });
 
@@ -181,7 +181,7 @@ const StyledSearch = styled(InputBase)({
   fontSize: 14,
 
   "& input::placeholder": {
-    color: "#94A3B8",
+    color: "var(--app-text-muted)",
     opacity: 1,
   },
 });
@@ -197,7 +197,7 @@ const MembersSection = styled(Box)({
   },
 
   "&::-webkit-scrollbar-thumb": {
-    background: "#D7DDE5",
+    background: "var(--app-surface-3)",
     borderRadius: 999,
   },
 });
@@ -210,11 +210,11 @@ const MemberItem = styled(Box)({
   cursor: "pointer",
 
   "&:hover": {
-    background: "#F8FAFC",
+    background: "var(--app-surface-2)",
   },
 
   "&.selected": {
-    background: "#EEF5FF",
+    background: "var(--app-item-active)",
   },
 });
 
@@ -276,14 +276,14 @@ const CancelButton = styled(Button)({
   flex: 1,
   height: 42,
   borderRadius: 12,
-  background: "#F3F5F7",
+  background: "var(--app-surface-3)",
   color: "#081B3A",
   textTransform: "none",
   fontSize: 14,
   fontWeight: 700,
 
   "&:hover": {
-    background: "#E7EBEF",
+    background: "var(--app-surface-3)",
   },
 });
 
@@ -303,8 +303,8 @@ const CreateButton = styled(Button)({
   },
 
   "&:disabled": {
-    background: "#DDE3EA",
-    color: "#94A3B8",
+    background: "var(--app-surface-3)",
+    color: "var(--app-text-muted)",
   },
 });
 
@@ -436,10 +436,10 @@ const CreateGroupModal: React.FC<CreateGroupModalProps> = ({
           onClick={handleClose}
           size="small"
           sx={{
-            background: "#F3F5F7",
+            background: "var(--app-surface-3)",
 
             "&:hover": {
-              background: "#E8EBEF",
+              background: "var(--app-surface-3)",
             },
           }}
         >
@@ -526,7 +526,7 @@ const CreateGroupModal: React.FC<CreateGroupModalProps> = ({
             <SearchIcon
               sx={{
                 fontSize: 20,
-                color: "#94A3B8",
+                color: "var(--app-text-muted)",
               }}
             />
 

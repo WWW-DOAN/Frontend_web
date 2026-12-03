@@ -48,6 +48,15 @@ async function main() {
     if (method !== 'GET') mutations.push({ path, method, body: route.request().postData() ? route.request().postDataJSON() : null });
     if (path === '/users/me') return respond(route, viewer);
     if (path === '/auth/session') return respond(route, { userId: viewer.id, sessionId: 'friend-test' });
+    if (path === `/messages/direct-${stranger.id}`) return respond(route, {
+      success: true,
+      data: {
+        items: [{ messageId: 'friend-history-message', conversationId: `direct-${stranger.id}`,
+          senderId: stranger.id, senderName: stranger.displayName, body: 'Earlier direct message',
+          contentType: 'TEXT', createdAt: Date.now() - 60_000, attachments: [] }],
+        hasMore: false, nextCursor: null,
+      },
+    });
     if (path === '/conversations') return respond(route, { success: true, data: conversations, meta: { total: conversations.length, page: 1, hasNext: false } });
     const conversation = conversations.find(item => path === `/conversations/${item.id}`);
     if (conversation) return respond(route, { data: conversation });
@@ -225,6 +234,10 @@ async function main() {
     await page.getByText('Bạn đã chặn người này. Hãy bỏ chặn để gửi tin nhắn.', { exact: true }).waitFor();
     assert.ok(await button('Gọi thoại').isDisabled(), 'blocking disables audio calls after reload');
     assert.ok(await button('Gọi video').isDisabled(), 'blocking disables video calls after reload');
+    await button('Chọn nhiều tin nhắn').click();
+    await page.getByRole('group', { name: 'Thao tác với tin nhắn đã chọn', exact: true }).waitFor();
+    await button('Hủy chọn').click();
+    await page.getByText('Bạn đã chặn người này. Hãy bỏ chặn để gửi tin nhắn.', { exact: true }).waitFor();
     assert.equal(await page.getByPlaceholder('Nhập tin nhắn...', { exact: true }).count(), 0, 'blocked direct chats must have no composer');
     assert.equal(await button('Thêm bạn').count(), 0, 'blocked state must survive a reload');
     await button('Bỏ chặn').click();

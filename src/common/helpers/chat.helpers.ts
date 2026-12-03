@@ -52,6 +52,38 @@ export const uniqAttachments = <T extends Record<string, any>>(items: T[]) => {
 
 export const uniqStrings = (items: string[]) => Array.from(new Set(items));
 
+/**
+ * A direct conversation is labelled with the alias the *current* user saved for
+ * it (member.nickname). The backend stores that alias on the caller's own member
+ * row, so reading the other member's nickname would only show their self-chosen
+ * name and make "Đặt biệt danh" look broken.
+ */
+export const getDirectConversationName = (
+  members: any[] | undefined,
+  currentUserId: string | null | undefined,
+  fallback?: string | null,
+) => {
+  const list = Array.isArray(members) ? members : [];
+  const idOf = (m: any) => m?.userId ?? m?.id ?? m?.user_id;
+  const myMember = currentUserId
+    ? list.find((m) => idOf(m) === currentUserId)
+    : undefined;
+  const otherMember = currentUserId
+    ? list.find((m) => idOf(m) !== currentUserId)
+    : list[0];
+  const pick = (...values: Array<string | null | undefined>) =>
+    values.map((value) => value?.trim()).find(Boolean) || "";
+
+  return pick(
+    myMember?.nickname,
+    otherMember?.displayName,
+    otherMember?.fullName,
+    otherMember?.username,
+    otherMember?.nickname,
+    fallback,
+  ) || "Người dùng";
+};
+
 export const extractMediaFromMessage = (message: Partial<UiMessage>) => {
   const attachments = parseAttachments(message?.attachments);
   return attachments.filter(

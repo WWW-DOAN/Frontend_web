@@ -21,8 +21,8 @@ const Wrap = styled(Box)({
 
 const Banner = styled(Box)({
   maxWidth: "70%",
-  background: "#ffffffd9",
-  color: "#6B7280",
+  background: "var(--app-surface)",
+  color: "var(--app-text-secondary)",
   fontSize: 12,
   lineHeight: 1.4,
   padding: "6px 16px",
@@ -33,7 +33,7 @@ const Banner = styled(Box)({
 
 const Text = styled(Typography)({
   fontSize: 12,
-  color: "#6B7280",
+  color: "var(--app-text-secondary)",
   lineHeight: 1.4,
 });
 
@@ -49,7 +49,7 @@ export default function SystemMessageBanner({ message, onOpenPoll }: Props) {
         {isPollActivity && <PollOutlinedIcon sx={{ fontSize: 18, color: "#22C55E", flexShrink: 0 }} />}
         <Text>{buildSystemMessageText(message)}</Text>
         {isPollActivity && typeof pollId === "string" && onOpenPoll && (
-          <Button size="small" onClick={() => onOpenPoll(pollId)} sx={{ minWidth: 0, p: 0, fontSize: 12, textTransform: "none", color: "#0068FF" }}>Xem</Button>
+          <Button size="small" onClick={() => onOpenPoll(pollId)} sx={{ minWidth: 0, p: 0, fontSize: 12, textTransform: "none", color: "var(--app-accent)" }}>Xem</Button>
         )}
       </Banner>
     </Wrap>

@@ -14,17 +14,23 @@ import {
   Divider,
   Alert,
   CircularProgress,
+  ToggleButton,
+  ToggleButtonGroup,
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import { toast } from "react-toastify";
+import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
+import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
+import SettingsBrightnessOutlinedIcon from "@mui/icons-material/SettingsBrightnessOutlined";
 import { useTrans } from "@/src/common/utilities/hook/trans";
 import { useAuthStore } from "@/src/common/store/useAuthStore";
+import { useThemeStore, type ThemeMode } from "@/src/common/store/useThemeStore";
 import { authService } from "@/src/common/service/auth-service";
 import { getGenderLabel } from "@/src/common/helpers/gender";
 
 const Root = styled(Box)({
   height: "100%",
-  background: "#F3F5F7",
+  background: "var(--app-surface-3)",
   display: "flex",
   flexDirection: "column",
   overflowY: "auto",
@@ -32,8 +38,8 @@ const Root = styled(Box)({
 
 const Header = styled(Box)({
   height: 76,
-  background: "#FFFFFF",
-  borderBottom: "1px solid #E5E7EB",
+  background: "var(--app-surface)",
+  borderBottom: "1px solid var(--app-border)",
   display: "flex",
   alignItems: "center",
   padding: "0 20px",
@@ -42,7 +48,7 @@ const Header = styled(Box)({
 const HeaderTitle = styled(Typography)({
   fontSize: 24,
   fontWeight: 700,
-  color: "#0F172A",
+  color: "var(--app-text)",
 });
 
 const Content = styled(Box)({
@@ -51,9 +57,9 @@ const Content = styled(Box)({
 });
 
 const Section = styled(Box)({
-  background: "#fff",
+  background: "var(--app-surface)",
   borderRadius: 12,
-  border: "1px solid #E5E7EB",
+  border: "1px solid var(--app-border)",
   padding: 20,
   marginBottom: 16,
 });
@@ -61,7 +67,7 @@ const Section = styled(Box)({
 const SectionTitle = styled(Typography)({
   fontSize: 16,
   fontWeight: 700,
-  color: "#0F172A",
+  color: "var(--app-text)",
   marginBottom: 16,
 });
 
@@ -69,6 +75,8 @@ export default function SettingsPanel() {
   const t = useTrans();
   const authData = useAuthStore((s) => s.authData);
   const user = authData?.data?.user;
+  const themeMode = useThemeStore((s) => s.mode);
+  const setThemeMode = useThemeStore((s) => s.setMode);
 
   const [openPassword, setOpenPassword] = useState(false);
   const [oldPw, setOldPw] = useState("");
@@ -151,6 +159,52 @@ export default function SettingsPanel() {
               <Typography variant="body2">{getGenderLabel(user?.gender, t, t("SETTINGS.NOT_UPDATED"))}</Typography>
             </Box>
           </Box>
+        </Section>
+
+        <Section>
+          <SectionTitle>Giao diện</SectionTitle>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            Chọn chế độ hiển thị phù hợp với bạn. Lựa chọn được lưu lại cho lần
+            sau.
+          </Typography>
+          <ToggleButtonGroup
+            exclusive
+            value={themeMode}
+            onChange={(_, value: ThemeMode | null) => {
+              if (value) setThemeMode(value);
+            }}
+            size="small"
+            aria-label="Chọn chế độ hiển thị"
+            sx={{
+              flexWrap: "wrap",
+              gap: 1,
+              "& .MuiToggleButtonGroup-grouped": {
+                border: "1px solid",
+                borderColor: "divider",
+                borderRadius: "10px !important",
+                px: 2,
+                py: 0.75,
+                textTransform: "none",
+                gap: 0.75,
+              },
+            }}
+          >
+            <ToggleButton value="light">
+              <LightModeOutlinedIcon fontSize="small" sx={{ mr: 0.75 }} />
+              Sáng
+            </ToggleButton>
+            <ToggleButton value="dark">
+              <DarkModeOutlinedIcon fontSize="small" sx={{ mr: 0.75 }} />
+              Tối
+            </ToggleButton>
+            <ToggleButton value="system">
+              <SettingsBrightnessOutlinedIcon
+                fontSize="small"
+                sx={{ mr: 0.75 }}
+              />
+              Hệ thống
+            </ToggleButton>
+          </ToggleButtonGroup>
         </Section>
 
         <Section>

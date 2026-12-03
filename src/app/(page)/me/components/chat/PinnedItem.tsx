@@ -24,7 +24,7 @@ const Container = styled(Box)({
   cursor: "pointer",
   transition: "background-color 0.2s",
   "&:hover": {
-    backgroundColor: "#F0F2F5",
+    backgroundColor: "var(--app-surface-hover)",
   },
 });
 
@@ -47,13 +47,13 @@ const MessageIcon = styled(Box)({
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
-  color: "#005AE0",
+  color: "var(--app-accent)",
 });
 
 const Label = styled(Typography)({
   fontSize: 13,
   fontWeight: 500,
-  color: "#111827",
+  color: "var(--app-text)",
   whiteSpace: "nowrap",
 });
 
@@ -68,13 +68,13 @@ const Content = styled(Box)({
 const SenderName = styled(Typography)({
   fontSize: 13,
   fontWeight: 600,
-  color: "#111827",
+  color: "var(--app-text)",
   whiteSpace: "nowrap",
 });
 
 const MessagePreview = styled(Typography)({
   fontSize: 13,
-  color: "#6B7280",
+  color: "var(--app-text-secondary)",
   whiteSpace: "nowrap",
   overflow: "hidden",
   textOverflow: "ellipsis",
@@ -83,10 +83,10 @@ const MessagePreview = styled(Typography)({
 
 const MenuButton = styled(IconButton)({
   padding: 4,
-  color: "#6B7280",
+  color: "var(--app-text-secondary)",
   "&:hover": {
-    color: "#111827",
-    backgroundColor: "#E5E7EB",
+    color: "var(--app-text)",
+    backgroundColor: "var(--app-surface-3)",
   },
 });
 

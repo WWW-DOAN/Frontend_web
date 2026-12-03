@@ -12,7 +12,7 @@ interface SectionBlockProps {
 }
 
 const Root = styled(Box)({
-  background: "#fff",
+  background: "var(--app-surface)",
   marginBottom: 8,
 });
 
@@ -28,7 +28,7 @@ const Header = styled(Box)({
 const Title = styled(Typography)({
   fontSize: 16,
   fontWeight: 700,
-  color: "#0F172A",
+  color: "var(--app-text)",
 });
 
 const ArrowButton = styled(IconButton, {
@@ -36,7 +36,7 @@ const ArrowButton = styled(IconButton, {
 })<{ open?: boolean }>(({ open }) => ({
   width: 28,
   height: 28,
-  color: "#64748B",
+  color: "var(--app-text-secondary)",
   transform: open ? "rotate(180deg)" : "rotate(0deg)",
   transition: "transform 0.2s ease",
 }));

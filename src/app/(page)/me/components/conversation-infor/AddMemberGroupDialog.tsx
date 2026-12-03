@@ -31,7 +31,7 @@ const StyledDialog = styled(Dialog)({
     maxWidth: 460,
     borderRadius: 16,
     overflow: "hidden",
-    background: "#FFFFFF",
+    background: "var(--app-surface)",
     boxShadow: "0 8px 32px rgba(0,0,0,0.12)",
   },
 });
@@ -53,7 +53,7 @@ const SearchWrapper = styled(Box)({
   alignItems: "center",
   height: 42,
   borderRadius: 12,
-  background: "#F3F5F7",
+  background: "var(--app-surface-3)",
   padding: "0 14px",
   marginBottom: 16,
   border: "1px solid transparent",
@@ -61,7 +61,7 @@ const SearchWrapper = styled(Box)({
 
   "&:focus-within": {
     borderColor: "#0068FF",
-    background: "#FFFFFF",
+    background: "var(--app-surface)",
   },
 });
 
@@ -87,7 +87,7 @@ const MemberList = styled(List)({
   },
 
   "&::-webkit-scrollbar-thumb": {
-    background: "#D9DDE3",
+    background: "var(--app-surface-3)",
     borderRadius: 999,
   },
 });
@@ -98,7 +98,7 @@ const MemberItem = styled(ListItem)({
   transition: "all 0.2s ease",
 
   "&:hover": {
-    background: "#F5F7FA",
+    background: "var(--app-surface-2)",
   },
 });
 
@@ -121,8 +121,8 @@ const AddButton = styled(Button)({
   minWidth: 90,
   height: 34,
   borderRadius: 999,
-  background: "#EAF2FF",
-  color: "#0068FF",
+  background: "var(--app-item-active)",
+  color: "var(--app-accent)",
   textTransform: "none",
   fontSize: 13,
   fontWeight: 600,
@@ -148,7 +148,7 @@ const EmptyIcon = styled(Box)({
   width: 64,
   height: 64,
   borderRadius: "50%",
-  background: "#F3F5F7",
+  background: "var(--app-surface-3)",
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
@@ -164,14 +164,14 @@ const CloseButton = styled(Button)({
   width: "100%",
   height: 42,
   borderRadius: 12,
-  background: "#F3F5F7",
+  background: "var(--app-surface-3)",
   color: "#081B3A",
   fontSize: 14,
   fontWeight: 600,
   textTransform: "none",
 
   "&:hover": {
-    background: "#E8EBEF",
+    background: "var(--app-surface-3)",
   },
 });
 
@@ -221,10 +221,10 @@ const AddMemberGroupDialog: React.FC<AddMemberGroupDialogProps> = ({
           sx={{
             width: 32,
             height: 32,
-            background: "#F3F5F7",
+            background: "var(--app-surface-3)",
 
             "&:hover": {
-              background: "#E8EBEF",
+              background: "var(--app-surface-3)",
             },
           }}
         >
@@ -269,7 +269,7 @@ const AddMemberGroupDialog: React.FC<AddMemberGroupDialogProps> = ({
                         sx={{
                           width: 48,
                           height: 48,
-                          bgcolor: "#0068FF",
+                          bgcolor: "var(--app-accent)",
                           fontWeight: 700,
                           fontSize: 16,
                         }}

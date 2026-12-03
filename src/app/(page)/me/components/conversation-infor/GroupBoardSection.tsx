@@ -31,7 +31,7 @@ const BoardItem = styled(Box)({
   padding: "10px 20px",
   transition: "background-color 0.15s ease",
   "&:hover": {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "var(--app-surface-2)",
   },
 });
 
@@ -77,10 +77,10 @@ export default function GroupBoardSection({
               <PushPinOutlinedIcon sx={{ fontSize: 18 }} />
             </IconWrap>
             <Box>
-              <Typography sx={{ fontSize: 14, fontWeight: 600, color: "#1E293B" }}>
+              <Typography sx={{ fontSize: 14, fontWeight: 600, color: "var(--app-text)" }}>
                 Tin nhắn đã ghim
               </Typography>
-              <Typography sx={{ fontSize: 12, color: "#64748B" }}>
+              <Typography sx={{ fontSize: 12, color: "var(--app-text-secondary)" }}>
                 {pinnedCount > 0 ? `${pinnedCount} tin nhắn đã ghim` : "Chưa có tin ghim"}
               </Typography>
             </Box>
@@ -96,10 +96,10 @@ export default function GroupBoardSection({
               <PollOutlinedIcon sx={{ fontSize: 18 }} />
             </IconWrap>
             <Box>
-              <Typography sx={{ fontSize: 14, fontWeight: 600, color: "#1E293B" }}>
+              <Typography sx={{ fontSize: 14, fontWeight: 600, color: "var(--app-text)" }}>
                 Bình chọn
               </Typography>
-              <Typography sx={{ fontSize: 12, color: "#64748B" }}>
+              <Typography sx={{ fontSize: 12, color: "var(--app-text-secondary)" }}>
                 {pollsCount > 0 ? `${pollsCount} cuộc bình chọn` : "Chưa có bình chọn"}
               </Typography>
             </Box>
@@ -116,10 +116,10 @@ export default function GroupBoardSection({
                   py: 0.4,
                   px: 1.2,
                   borderRadius: 1.5,
-                  bgcolor: "#EEF2FF",
+                  bgcolor: "var(--app-item-active)",
                   color: "#4F46E5",
                   fontWeight: 600,
-                  "&:hover": { bgcolor: "#E0E7FF" },
+                  "&:hover": { bgcolor: "var(--app-item-hover)" },
                 }}
               >
                 Tạo
@@ -133,14 +133,14 @@ export default function GroupBoardSection({
         {/* Reminders */}
         <BoardItem>
           <ItemLeft>
-            <IconWrap bgcolor="#FEF3C7" textcolor="#D97706">
+            <IconWrap bgcolor="var(--app-warning-bg)" textcolor="var(--app-warning-text)">
               <AlarmOutlinedIcon sx={{ fontSize: 18 }} />
             </IconWrap>
             <Box>
-              <Typography sx={{ fontSize: 14, fontWeight: 600, color: "#1E293B" }}>
+              <Typography sx={{ fontSize: 14, fontWeight: 600, color: "var(--app-text)" }}>
                 Nhắc hẹn
               </Typography>
-              <Typography sx={{ fontSize: 12, color: "#64748B" }}>
+              <Typography sx={{ fontSize: 12, color: "var(--app-text-secondary)" }}>
                 {remindersCount > 0 ? `${remindersCount} lịch nhắc` : "Chưa có lịch hẹn"}
               </Typography>
             </Box>
@@ -157,10 +157,10 @@ export default function GroupBoardSection({
                   py: 0.4,
                   px: 1.2,
                   borderRadius: 1.5,
-                  bgcolor: "#FEF3C7",
-                  color: "#B45309",
+                  bgcolor: "var(--app-warning-bg)",
+                  color: "var(--app-warning-text)",
                   fontWeight: 600,
-                  "&:hover": { bgcolor: "#FDE68A" },
+                  "&:hover": { bgcolor: "var(--app-surface-hover)" },
                 }}
               >
                 Tạo
@@ -178,10 +178,10 @@ export default function GroupBoardSection({
               <DescriptionOutlinedIcon sx={{ fontSize: 18 }} />
             </IconWrap>
             <Box>
-              <Typography sx={{ fontSize: 14, fontWeight: 600, color: "#1E293B" }}>
+              <Typography sx={{ fontSize: 14, fontWeight: 600, color: "var(--app-text)" }}>
                 Ghi chú nhóm
               </Typography>
-              <Typography sx={{ fontSize: 12, color: "#64748B" }}>
+              <Typography sx={{ fontSize: 12, color: "var(--app-text-secondary)" }}>
                 {notesCount > 0 ? `${notesCount} bảng ghi chú` : "Chưa có ghi chú"}
               </Typography>
             </Box>
@@ -198,10 +198,10 @@ export default function GroupBoardSection({
                   py: 0.4,
                   px: 1.2,
                   borderRadius: 1.5,
-                  bgcolor: "#F0FDF4",
-                  color: "#15803D",
+                  bgcolor: "var(--app-success-bg)",
+                   color: "var(--app-success-text)",
                   fontWeight: 600,
-                  "&:hover": { bgcolor: "#DCFCE7" },
+                   "&:hover": { bgcolor: "var(--app-surface-hover)" },
                 }}
               >
                 Tạo
@@ -215,14 +215,14 @@ export default function GroupBoardSection({
         {/* To-Do */}
         <BoardItem>
           <ItemLeft>
-            <IconWrap bgcolor="#FAF5FF" textcolor="#9333EA">
+            <IconWrap bgcolor="var(--app-purple-bg)" textcolor="var(--app-purple-text)">
               <AssignmentTurnedInOutlinedIcon sx={{ fontSize: 18 }} />
             </IconWrap>
             <Box>
-              <Typography sx={{ fontSize: 14, fontWeight: 600, color: "#1E293B" }}>
+              <Typography sx={{ fontSize: 14, fontWeight: 600, color: "var(--app-text)" }}>
                 Giao việc (Zalo To-Do)
               </Typography>
-              <Typography sx={{ fontSize: 12, color: "#64748B" }}>
+              <Typography sx={{ fontSize: 12, color: "var(--app-text-secondary)" }}>
                 {todosCount > 0 ? `${todosCount} đầu việc` : "Chưa có công việc"}
               </Typography>
             </Box>
@@ -239,10 +239,10 @@ export default function GroupBoardSection({
                   py: 0.4,
                   px: 1.2,
                   borderRadius: 1.5,
-                  bgcolor: "#FAF5FF",
-                  color: "#7E22CE",
+                  bgcolor: "var(--app-purple-bg)",
+                   color: "var(--app-purple-text)",
                   fontWeight: 600,
-                  "&:hover": { bgcolor: "#F3E8FF" },
+                  "&:hover": { bgcolor: "var(--app-surface-hover)" },
                 }}
               >
                 Giao việc

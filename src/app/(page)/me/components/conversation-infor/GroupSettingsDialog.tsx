@@ -132,16 +132,16 @@ const StyledDialog = styled(Dialog)({
 });
 
 const SectionCard = styled(Box)({
-  border: "1px solid #E5E7EB",
+  border: "1px solid var(--app-border)",
   borderRadius: 12,
-  background: "#FFFFFF",
+  background: "var(--app-surface)",
   overflow: "hidden",
 });
 
 const SectionHeader = styled(Box)({
   padding: "10px 16px",
-  background: "#F9FAFB",
-  borderBottom: "1px solid #E5E7EB",
+  background: "var(--app-surface-2)",
+  borderBottom: "1px solid var(--app-border)",
   display: "flex",
   alignItems: "center",
   gap: 8,
@@ -224,8 +224,8 @@ function SwitchRow({
           </Box>
         )}
         <Box sx={{ minWidth: 0 }}>
-          <Typography sx={{ fontSize: 14, fontWeight: 600, color: "#111827" }}>{title}</Typography>
-          <Typography sx={{ fontSize: 12, color: "#6B7280", mt: 0.25, lineHeight: 1.5 }}>
+          <Typography sx={{ fontSize: 14, fontWeight: 600, color: "var(--app-text)" }}>{title}</Typography>
+          <Typography sx={{ fontSize: 12, color: "var(--app-text-secondary)", mt: 0.25, lineHeight: 1.5 }}>
             {description}
           </Typography>
         </Box>
@@ -547,14 +547,14 @@ export default function GroupSettingsDialog({
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            borderBottom: "1px solid #E5E7EB",
+            borderBottom: "1px solid var(--app-border)",
             py: 1.5,
             px: 2.5,
           }}
         >
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            <SettingsOutlinedIcon sx={{ color: "#0068FF" }} />
-            <Typography sx={{ fontSize: 16, fontWeight: 700, color: "#111827" }}>
+            <SettingsOutlinedIcon sx={{ color: "var(--app-accent)" }} />
+            <Typography sx={{ fontSize: 16, fontWeight: 700, color: "var(--app-text)" }}>
               Quản trị & Cài đặt nhóm
             </Typography>
           </Box>
@@ -563,7 +563,7 @@ export default function GroupSettingsDialog({
           </IconButton>
         </DialogTitle>
 
-        <DialogContent sx={{ p: 0, bgcolor: "#F7F8FA" }}>
+        <DialogContent sx={{ p: 0, bgcolor: "var(--app-surface-2)" }}>
           {/* Group identity */}
           <Box
             sx={{
@@ -572,13 +572,13 @@ export default function GroupSettingsDialog({
               gap: 1.5,
               px: 2.5,
               py: 1.75,
-              bgcolor: "#FFFFFF",
-              borderBottom: "1px solid #E5E7EB",
+              bgcolor: "var(--app-surface)",
+              borderBottom: "1px solid var(--app-border)",
             }}
           >
             <Avatar
               src={resolveMediaUrl(conversation?.avatarUrl) || undefined}
-              sx={{ width: 48, height: 48, bgcolor: "#0068FF", fontSize: 18 }}
+              sx={{ width: 48, height: 48, bgcolor: "var(--app-accent)", fontSize: 18 }}
             >
               {(conversation?.title || conversation?.name || "N")?.charAt(0)?.toUpperCase()}
             </Avatar>
@@ -587,7 +587,7 @@ export default function GroupSettingsDialog({
                 sx={{
                   fontSize: 15,
                   fontWeight: 700,
-                  color: "#111827",
+                  color: "var(--app-text)",
                   whiteSpace: "nowrap",
                   overflow: "hidden",
                   textOverflow: "ellipsis",
@@ -595,7 +595,7 @@ export default function GroupSettingsDialog({
               >
                 {conversation?.title || conversation?.name || "Nhóm"}
               </Typography>
-              <Typography sx={{ fontSize: 12.5, color: "#6B7280" }}>
+              <Typography sx={{ fontSize: 12.5, color: "var(--app-text-secondary)" }}>
                 {conversation?.memberCount ?? members.length} thành viên
               </Typography>
             </Box>
@@ -606,8 +606,8 @@ export default function GroupSettingsDialog({
               sx={{
                 fontWeight: 600,
                 fontSize: 12,
-                bgcolor: isOwner ? "#FEF3C7" : canManage ? "#E0F2FE" : "#F3F4F6",
-                color: isOwner ? "#92400E" : canManage ? "#075985" : "#4B5563",
+                 bgcolor: isOwner ? "var(--app-warning-bg)" : canManage ? "var(--app-item-active)" : "var(--app-surface-3)",
+                 color: isOwner ? "var(--app-warning-text)" : canManage ? "var(--app-accent)" : "text.secondary",
               }}
             />
           </Box>
@@ -618,8 +618,8 @@ export default function GroupSettingsDialog({
             variant="scrollable"
             scrollButtons={false}
             sx={{
-              bgcolor: "#FFFFFF",
-              borderBottom: "1px solid #E5E7EB",
+              bgcolor: "var(--app-surface)",
+              borderBottom: "1px solid var(--app-border)",
               minHeight: 44,
               px: 1,
               "& .MuiTab-root": {
@@ -669,11 +669,11 @@ export default function GroupSettingsDialog({
                   px: 1.5,
                   py: 1,
                   borderRadius: 2,
-                  bgcolor: "#FFFBEB",
-                  border: "1px solid #FDE68A",
+                   bgcolor: "var(--app-warning-bg)",
+                   border: "1px solid var(--app-border)",
                 }}
               >
-                <Typography sx={{ fontSize: 12.5, color: "#92400E" }}>
+                 <Typography sx={{ fontSize: 12.5, color: "var(--app-warning-text)" }}>
                   Bạn đang xem cài đặt ở chế độ chỉ đọc. Chỉ Trưởng nhóm và Phó nhóm mới có thể thay đổi.
                 </Typography>
               </Box>
@@ -683,7 +683,7 @@ export default function GroupSettingsDialog({
             {tab === 0 && (
               <SectionCard>
                 <SectionHeader>
-                  <Typography sx={{ fontSize: 13, fontWeight: 700, color: "#374151" }}>
+                  <Typography sx={{ fontSize: 13, fontWeight: 700, color: "var(--app-text-secondary)" }}>
                     Quyền của thành viên
                   </Typography>
                 </SectionHeader>
@@ -766,7 +766,7 @@ export default function GroupSettingsDialog({
               <>
                 <SectionCard>
                   <SectionHeader>
-                    <Typography sx={{ fontSize: 13, fontWeight: 700, color: "#374151" }}>
+                    <Typography sx={{ fontSize: 13, fontWeight: 700, color: "var(--app-text-secondary)" }}>
                       Phê duyệt thành viên
                     </Typography>
                   </SectionHeader>
@@ -785,7 +785,7 @@ export default function GroupSettingsDialog({
                     <>
                       <Divider />
                       <Box sx={{ px: 2, py: 1.5 }}>
-                        <Typography sx={{ fontSize: 12.5, fontWeight: 600, color: "#374151", mb: 1 }}>
+                        <Typography sx={{ fontSize: 12.5, fontWeight: 600, color: "var(--app-text-secondary)", mb: 1 }}>
                           Danh sách chờ duyệt
                         </Typography>
                         {requestsLoading ? (
@@ -793,7 +793,7 @@ export default function GroupSettingsDialog({
                             <CircularProgress size={18} />
                           </Box>
                         ) : requests.length === 0 ? (
-                          <Typography sx={{ fontSize: 12.5, color: "#9CA3AF" }}>
+                          <Typography sx={{ fontSize: 12.5, color: "var(--app-text-muted)" }}>
                             Không có yêu cầu nào đang chờ duyệt.
                           </Typography>
                         ) : (
@@ -807,8 +807,8 @@ export default function GroupSettingsDialog({
                                   gap: 1.25,
                                   p: 1,
                                   borderRadius: 2,
-                                  border: "1px solid #E5E7EB",
-                                  bgcolor: "#FFFFFF",
+                                  border: "1px solid var(--app-border)",
+                                  bgcolor: "var(--app-surface)",
                                 }}
                               >
                                 <Avatar
@@ -824,7 +824,7 @@ export default function GroupSettingsDialog({
                                     sx={{
                                       fontSize: 13,
                                       fontWeight: 600,
-                                      color: "#111827",
+                                      color: "var(--app-text)",
                                       whiteSpace: "nowrap",
                                       overflow: "hidden",
                                       textOverflow: "ellipsis",
@@ -832,7 +832,7 @@ export default function GroupSettingsDialog({
                                   >
                                     {request.displayName || request.username || request.userId}
                                   </Typography>
-                                  <Typography sx={{ fontSize: 11.5, color: "#9CA3AF" }}>
+                                  <Typography sx={{ fontSize: 11.5, color: "var(--app-text-muted)" }}>
                                     {formatRequestTime(request.createdAt)}
                                   </Typography>
                                 </Box>
@@ -871,7 +871,7 @@ export default function GroupSettingsDialog({
 
                 <SectionCard>
                   <SectionHeader>
-                    <Typography sx={{ fontSize: 13, fontWeight: 700, color: "#374151" }}>
+                    <Typography sx={{ fontSize: 13, fontWeight: 700, color: "var(--app-text-secondary)" }}>
                       Tham gia & liên kết mời
                     </Typography>
                   </SectionHeader>
@@ -895,10 +895,10 @@ export default function GroupSettingsDialog({
                           px: 1.25,
                           py: 0.9,
                           borderRadius: 2,
-                          bgcolor: "#F3F4F6",
-                          border: "1px solid #E5E7EB",
+                          bgcolor: "var(--app-surface-3)",
+                          border: "1px solid var(--app-border)",
                           fontSize: 12.5,
-                          color: "#374151",
+                          color: "var(--app-text-secondary)",
                           whiteSpace: "nowrap",
                           overflow: "hidden",
                           textOverflow: "ellipsis",
@@ -962,12 +962,12 @@ export default function GroupSettingsDialog({
             {tab === 2 && (
               <SectionCard>
                 <SectionHeader>
-                  <Typography sx={{ fontSize: 13, fontWeight: 700, color: "#374151" }}>
+                  <Typography sx={{ fontSize: 13, fontWeight: 700, color: "var(--app-text-secondary)" }}>
                     Trưởng nhóm & Phó nhóm
                   </Typography>
                 </SectionHeader>
                 {memberRows.length === 0 ? (
-                  <Typography sx={{ p: 2, fontSize: 12.5, color: "#9CA3AF" }}>
+                  <Typography sx={{ p: 2, fontSize: 12.5, color: "var(--app-text-muted)" }}>
                     Chưa tải được danh sách thành viên.
                   </Typography>
                 ) : (
@@ -998,7 +998,7 @@ export default function GroupSettingsDialog({
                               sx={{
                                 fontSize: 13,
                                 fontWeight: 600,
-                                color: "#111827",
+                                color: "var(--app-text)",
                                 whiteSpace: "nowrap",
                                 overflow: "hidden",
                                 textOverflow: "ellipsis",
@@ -1089,7 +1089,7 @@ export default function GroupSettingsDialog({
               <>
                 <SectionCard>
                   <SectionHeader>
-                    <Typography sx={{ fontSize: 13, fontWeight: 700, color: "#374151" }}>
+                    <Typography sx={{ fontSize: 13, fontWeight: 700, color: "var(--app-text-secondary)" }}>
                       Cài đặt nâng cao
                     </Typography>
                   </SectionHeader>
@@ -1100,8 +1100,8 @@ export default function GroupSettingsDialog({
                           width: 34,
                           height: 34,
                           borderRadius: 2,
-                          bgcolor: "#EFF6FF",
-                          color: "#0068FF",
+                          bgcolor: "var(--app-item-active)",
+                          color: "var(--app-accent)",
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
@@ -1112,10 +1112,10 @@ export default function GroupSettingsDialog({
                         <TimerOutlinedIcon sx={{ fontSize: 18 }} />
                       </Box>
                       <Box>
-                        <Typography sx={{ fontSize: 14, fontWeight: 600, color: "#111827" }}>
+                        <Typography sx={{ fontSize: 14, fontWeight: 600, color: "var(--app-text)" }}>
                           Tin nhắn tự xóa
                         </Typography>
-                        <Typography sx={{ fontSize: 12, color: "#6B7280", mt: 0.25 }}>
+                        <Typography sx={{ fontSize: 12, color: "var(--app-text-secondary)", mt: 0.25 }}>
                           Tự động xóa tin nhắn sau khoảng thời gian đã đặt
                         </Typography>
                       </Box>
@@ -1141,10 +1141,10 @@ export default function GroupSettingsDialog({
                 </SectionCard>
 
                 {isOwner && (
-                  <SectionCard sx={{ borderColor: "#FECACA" }}>
-                    <SectionHeader sx={{ bgcolor: "#FEF2F2", borderColor: "#FECACA" }}>
-                      <WarningAmberOutlinedIcon sx={{ fontSize: 17, color: "#B91C1C" }} />
-                      <Typography sx={{ fontSize: 13, fontWeight: 700, color: "#B91C1C" }}>
+                   <SectionCard sx={{ borderColor: "divider" }}>
+                     <SectionHeader sx={{ bgcolor: "var(--app-danger-bg)", borderColor: "divider" }}>
+                       <WarningAmberOutlinedIcon sx={{ fontSize: 17, color: "var(--app-danger-text)" }} />
+                       <Typography sx={{ fontSize: 13, fontWeight: 700, color: "var(--app-danger-text)" }}>
                         Vùng nguy hiểm
                       </Typography>
                     </SectionHeader>
@@ -1155,8 +1155,8 @@ export default function GroupSettingsDialog({
                             width: 34,
                             height: 34,
                             borderRadius: 2,
-                            bgcolor: "#FEE2E2",
-                            color: "#DC2626",
+                             bgcolor: "var(--app-danger-bg)",
+                             color: "var(--app-danger-text)",
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "center",
@@ -1167,10 +1167,10 @@ export default function GroupSettingsDialog({
                           <DeleteForeverOutlinedIcon sx={{ fontSize: 18 }} />
                         </Box>
                         <Box>
-                          <Typography sx={{ fontSize: 14, fontWeight: 600, color: "#111827" }}>
+                          <Typography sx={{ fontSize: 14, fontWeight: 600, color: "var(--app-text)" }}>
                             Giải tán nhóm
                           </Typography>
-                          <Typography sx={{ fontSize: 12, color: "#6B7280", mt: 0.25 }}>
+                          <Typography sx={{ fontSize: 12, color: "var(--app-text-secondary)", mt: 0.25 }}>
                             Xóa vĩnh viễn nhóm và toàn bộ tin nhắn. Không thể hoàn tác.
                           </Typography>
                         </Box>
@@ -1202,7 +1202,7 @@ export default function GroupSettingsDialog({
       >
         <DialogTitle sx={{ fontSize: 16, fontWeight: 700 }}>Giải tán nhóm?</DialogTitle>
         <DialogContent>
-          <Typography sx={{ fontSize: 13.5, color: "#4B5563" }}>
+          <Typography sx={{ fontSize: 13.5, color: "var(--app-text-secondary)" }}>
             Toàn bộ thành viên sẽ bị xóa khỏi nhóm và lịch sử tin nhắn sẽ không thể khôi phục. Bạn có chắc chắn?
           </Typography>
         </DialogContent>
