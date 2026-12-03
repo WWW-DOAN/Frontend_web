@@ -224,7 +224,8 @@ export const useFriendStore = create<FriendState>((set, get) => ({
     removeFriend: async (friendId) => {
         try {
             set({ error: null });
-            await friendService.removeFriend(friendId);
+            const res = await friendService.removeFriend(friendId);
+            if (!res.ok) throw new Error(res.payload?.message || "Hủy kết bạn thất bại");
             await get().fetchFriends();
             return true;
         } catch (error: any) {

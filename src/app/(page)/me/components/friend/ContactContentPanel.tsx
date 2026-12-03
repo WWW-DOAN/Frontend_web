@@ -3,16 +3,23 @@
 import React, {
   useCallback,
   useEffect,
+  useId,
   useState,
 } from "react";
 
 import {
+  Alert,
   Avatar,
   Box,
   Button,
   Card,
   CardContent,
   CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogContentText,
+  DialogTitle,
   Stack,
   Typography,
 } from "@mui/material";
@@ -232,6 +239,11 @@ const ContactContentPanel: React.FC<
   const acceptFriendRequest = useFriendStore((s) => s.acceptFriendRequest);
   const rejectFriendRequest = useFriendStore((s) => s.rejectFriendRequest);
   const cancelFriendRequest = useFriendStore((s) => s.cancelFriendRequest);
+  const removeFriend = useFriendStore((s) => s.removeFriend);
+  const [friendToRemove, setFriendToRemove] = useState<FriendUser | null>(null);
+  const [removingFriend, setRemovingFriend] = useState(false);
+  const [removeError, setRemoveError] = useState<string | null>(null);
+  const removeDialogId = useId();
 
   const [loading, setLoading] =
     useState(true);
@@ -314,22 +326,36 @@ const ContactContentPanel: React.FC<
     };
   }, [fetchData]);
 
-  const handleRemoveFriend = async (
-    friendId: string
-  ) => {
-    try {
-      await friendService.removeFriend(
-        friendId
-      );
+  const handleRemoveFriend = (friendId: string) => {
+    if (removingFriend) return;
+    const friend = friends.find((item) => item.id === friendId);
+    if (!friend) return;
+    setRemoveError(null);
+    setFriendToRemove(friend);
+  };
 
-      setFriends((prev) =>
-        prev.filter(
-          (friend) =>
-            friend.id !== friendId
-        )
-      );
-    } catch (error) {
-      console.error(error);
+  const handleCloseRemoveDialog = () => {
+    if (removingFriend) return;
+    setFriendToRemove(null);
+    setRemoveError(null);
+  };
+
+  const handleConfirmRemoveFriend = async () => {
+    if (!friendToRemove || removingFriend) return;
+    setRemovingFriend(true);
+    setRemoveError(null);
+    try {
+      const removed = await removeFriend(friendToRemove.id);
+      if (!removed) {
+        setRemoveError(useFriendStore.getState().error || t("FRIEND.REMOVE_FAILED"));
+        return;
+      }
+      setFriends((prev) => prev.filter((friend) => friend.id !== friendToRemove.id));
+      setFriendToRemove(null);
+    } catch {
+      setRemoveError(t("FRIEND.REMOVE_FAILED"));
+    } finally {
+      setRemovingFriend(false);
     }
   };
 
@@ -669,6 +695,40 @@ const ContactContentPanel: React.FC<
       </Header>
 
       {renderContent()}
+
+      <Dialog
+        open={Boolean(friendToRemove)}
+        onClose={handleCloseRemoveDialog}
+        aria-labelledby={`${removeDialogId}-title`}
+        aria-describedby={`${removeDialogId}-description`}
+        fullWidth
+        maxWidth="xs"
+        slotProps={{ paper: { sx: { borderRadius: 3 } } }}
+      >
+        <DialogTitle id={`${removeDialogId}-title`}>
+          {t("FRIEND.REMOVE_CONFIRM_TITLE")}
+        </DialogTitle>
+        <DialogContent aria-busy={removingFriend}>
+          <DialogContentText id={`${removeDialogId}-description`}>
+            {t("FRIEND.REMOVE_CONFIRM_MESSAGE", { name: friendToRemove?.displayName ?? "" })}
+          </DialogContentText>
+          {removeError && <Alert severity="error" sx={{ mt: 2 }}>{removeError}</Alert>}
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button autoFocus onClick={handleCloseRemoveDialog} disabled={removingFriend}>
+            {t("CONVO.CANCEL")}
+          </Button>
+          <Button
+            variant="contained"
+            color="error"
+            onClick={handleConfirmRemoveFriend}
+            disabled={removingFriend}
+            startIcon={removingFriend ? <CircularProgress size={16} color="inherit" /> : undefined}
+          >
+            {t(removingFriend ? "FRIEND.REMOVING" : "FRIEND.REMOVE_CONFIRM_BUTTON")}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </PanelContainer>
   );
 };

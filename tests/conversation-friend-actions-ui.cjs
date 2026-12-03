@@ -27,6 +27,9 @@ async function main() {
   let sentRequests = [];
   let pendingRequests = [{ id: 'incoming-request', senderId: incoming.id, receiverId: viewer.id, sender: incoming, status: 'pending' }];
   let failSend = true;
+  let failRemove = true;
+  let releaseRemoval;
+  const removalGate = new Promise(resolve => { releaseRemoval = resolve; });
   page.on('pageerror', error => errors.push(error.message));
   const respond = (route, body, status = 200) => route.fulfill({
     status, contentType: 'application/json', body: JSON.stringify(body),
@@ -37,7 +40,7 @@ async function main() {
     const path = new URL(route.request().url()).pathname.replace(/^\/api/, '');
     const method = route.request().method();
     if (method === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': '*' } });
-    if (method !== 'GET') mutations.push({ path, method, body: route.request().postDataJSON() });
+    if (method !== 'GET') mutations.push({ path, method, body: route.request().postData() ? route.request().postDataJSON() : null });
     if (path === '/users/me') return respond(route, viewer);
     if (path === '/auth/session') return respond(route, { userId: viewer.id, sessionId: 'friend-test' });
     if (path === '/conversations') return respond(route, { success: true, data: conversations, meta: { total: conversations.length, page: 1, hasNext: false } });
@@ -56,6 +59,12 @@ async function main() {
       assert.deepEqual(route.request().postDataJSON(), { action: 'accepted' });
       friends.push(incoming);
       pendingRequests = [];
+      return respond(route, { success: true });
+    }
+    if (path === `/friends/${friend.id}` && method === 'DELETE') {
+      if (failRemove) return respond(route, { message: 'Friend removal failed' }, 400);
+      await removalGate;
+      friends = friends.filter(item => item.id !== friend.id);
       return respond(route, { success: true });
     }
     if (path.endsWith('/group-calls/active')) return respond(route, null);
@@ -109,8 +118,53 @@ async function main() {
     await button('Thêm thành viên').first().click();
     await page.getByRole('dialog', { name: 'Thêm thành viên', exact: true }).waitFor();
     assert.equal(await button('Thêm bạn').count(), 0);
+    await page.keyboard.press('Escape');
+    await page.getByRole('dialog', { name: 'Thêm thành viên', exact: true }).waitFor({ state: 'hidden' });
+    await page.getByTestId('ContactsOutlinedIcon').click();
+    const friendCard = () => page.locator('.MuiCard-root').filter({ hasText: friend.displayName });
+    const removeDialog = () => page.getByRole('dialog', { name: 'Xác nhận xóa bạn', exact: true });
+    const deletions = () => mutations.filter(item => item.method === 'DELETE');
+    const openRemoval = async () => {
+      await friendCard().getByRole('button', { name: 'Xóa', exact: true }).click();
+      await removeDialog().waitFor();
+      assert.match(await removeDialog().innerText(), /Existing Friend/);
+    };
+    await openRemoval();
+    assert.equal(deletions().length, 0, 'opening confirmation must not remove a friend');
+    await removeDialog().getByRole('button', { name: 'Hủy', exact: true }).click();
+    await removeDialog().waitFor({ state: 'hidden' });
+    assert.equal(deletions().length, 0, 'cancel must not send a deletion request');
+    assert.equal(await friendCard().count(), 1);
+    await openRemoval();
+    await page.keyboard.press('Escape');
+    await removeDialog().waitFor({ state: 'hidden' });
+    assert.equal(deletions().length, 0, 'Escape must cancel without removing a friend');
+
+    await openRemoval();
+    await removeDialog().getByRole('button', { name: 'Xóa bạn', exact: true }).click();
+    await removeDialog().getByRole('alert').waitFor();
+    assert.match(await removeDialog().getByRole('alert').innerText(), /Friend removal failed/);
+    assert.equal(await friendCard().count(), 1, 'a failed request must keep the friend and dialog');
+    assert.equal(deletions().length, 1);
+
+    failRemove = false;
+    await removeDialog().getByRole('button', { name: 'Xóa bạn', exact: true }).click();
+    await removeDialog().getByRole('button', { name: 'Đang xóa...', exact: true }).waitFor();
+    assert.ok(await removeDialog().getByRole('button', { name: 'Đang xóa...', exact: true }).isDisabled());
+    assert.ok(await removeDialog().getByRole('button', { name: 'Hủy', exact: true }).isDisabled());
+    await page.keyboard.press('Escape');
+    assert.ok(await removeDialog().isVisible(), 'confirmation must stay open while removal is pending');
+    releaseRemoval();
+    await removeDialog().waitFor({ state: 'hidden' });
+    await friendCard().waitFor({ state: 'hidden' });
+    assert.equal(deletions().length, 2, 'confirming and retrying must each send only one request');
+    assert.ok(deletions().every(item => item.path === `/friends/${friend.id}`), 'only the selected friend may be removed');
+    await page.getByTestId('ChatOutlinedIcon').click();
+    await open(friend.displayName);
+    await button('Thêm bạn').waitFor();
     assert.deepEqual(errors, []);
     console.log('PASS: direct stranger, send failure/retry, sent request, existing friend, realtime acceptance, incoming acceptance, and group add-member dialog');
+    console.log('PASS: remove confirmation, cancel, Escape, failure/retry, pending controls, selected-friend removal, and shared friendship state');
   } catch (error) {
     console.error(JSON.stringify({ mutations, errors, text: (await page.locator('body').innerText()).slice(0, 2000) }));
     throw error;
