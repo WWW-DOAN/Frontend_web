@@ -46,6 +46,8 @@ import { MediaPreviewItem } from "@/src/common/components/MediaPreviewModal";
 import TypingIndicator from "./TypingIndicator";
 import { useTrans } from "@/src/common/utilities/hook/trans";
 import { buildPollTimeline } from "@/src/common/helpers/pollTimeline.helpers";
+import { useFriendStore } from "@/src/common/store/useFriendStore";
+import { isDirectConversationBlocked } from "@/src/common/helpers/messageBlock.helpers";
 
 interface ChatPanelProps {
   accessToken: string;
@@ -184,6 +186,8 @@ export default function ChatPanel({
   );
   const isGroup = conversation?.type === "group" || conversation?.type === "GROUP";
   const members = (conversation?.members || []) as any[];
+  const blockedUsers = useFriendStore(s => s.blockedUsers);
+  const isBlocked = isDirectConversationBlocked(conversationDetail || conversation, currentUserId, blockedUsers);
 
   const groupPermissions = useMemo(() => {
     const fromDetail = conversationDetail?.settings ?? conversation?.settings;
@@ -918,7 +922,11 @@ export default function ChatPanel({
         </Box>
       )}
       <InputWrap sx={{ display: selectedIds ? "none" : undefined }}>
-        <ChatInput
+        {isBlocked ? (
+          <Typography role="status" sx={{ p: 2, textAlign: "center", color: "text.secondary" }}>
+            {t("CHAT.BLOCKED_BY_ME")}
+          </Typography>
+        ) : <ChatInput
           disabled={!canSend}
           canSendMedia={canSendMedia}
           canCreatePoll={canCreatePoll}
@@ -937,7 +945,7 @@ export default function ChatPanel({
           }}
           replyMessage={replyMessageData}
           onCancelReply={handleCancelReply}
-        />
+        />}
       </InputWrap>
 
       <Dialog

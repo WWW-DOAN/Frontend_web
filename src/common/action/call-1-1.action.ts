@@ -6,6 +6,9 @@ import { playRingtone, playBusyTone, stopRingtone } from "../service/ringtone";
 import { toast } from "react-toastify";
 import { matchesCall } from "../helpers/callSignal";
 import { requireMediaDevices } from "../helpers/mediaDevices";
+import { useChatStore } from "../store/useChatStore";
+import { useFriendStore } from "../store/useFriendStore";
+import { isDirectConversationBlocked } from "../helpers/messageBlock.helpers";
 
 let peerConnection: RTCPeerConnection | null = null;
 let localStream: MediaStream | null = null;
@@ -72,6 +75,15 @@ function callErrorMessage(error: unknown): string {
   if (err?.name === "NotFoundError") return "Không tìm thấy micro hoặc camera. Hãy kiểm tra thiết bị.";
   if (err?.name === "NotReadableError") return "Không thể mở micro hoặc camera. Hãy kiểm tra ứng dụng đang sử dụng thiết bị.";
   return err?.message || "Không thể kết nối cuộc gọi";
+}
+
+function assertCallingAllowed(conversationId: string) {
+  const chat = useChatStore.getState();
+  const conversation = chat.conversationDetailById[conversationId]
+    || chat.listConversation.find(item => item.id === conversationId);
+  if (isDirectConversationBlocked(conversation, chat.currentUserId || getActiveUserId(), useFriendStore.getState().blockedUsers)) {
+    throw new Error("Bạn đã chặn người này. Hãy bỏ chặn để gọi điện.");
+  }
 }
 
 export function initCallUser() {
@@ -342,6 +354,7 @@ export async function startCall(conversationId: string, type: "AUDIO" | "VIDEO")
   useCallStore.getState().setStarting(true);
   let startedCallId: string | null = null;
   try {
+    assertCallingAllowed(conversationId);
     requireMediaDevices();
     localIceCandidatesBuffer = [];
     // Obtain permission before notifying the recipient about a new call.
@@ -413,6 +426,7 @@ export async function answerCall(conversationId: string, callId: string) {
 
   useCallStore.getState().setAnswering(true);
   try {
+    assertCallingAllowed(conversationId);
     requireMediaDevices();
     subscribeToConversation(conversationId);
     useCallStore.getState().setConnecting();

@@ -15,6 +15,8 @@ import SearchIcon from "@mui/icons-material/Search";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import { startCall, startGroupCall } from "@/src/common/action/call.action";
+import { useFriendStore } from "@/src/common/store/useFriendStore";
+import { isDirectConversationBlocked } from "@/src/common/helpers/messageBlock.helpers";
 import { useState } from "react";
 import UserProfileDialog from "@/src/shared/component/UserProfileDialog";
 
@@ -131,6 +133,8 @@ export default function ChatHeader({
   const convDetail = conversationId ? conversationDetailById[conversationId] : null;
   const listedConversation = listConversation.find((item) => item.id === conversationId);
   const conversation = convDetail || listedConversation;
+  const blockedUsers = useFriendStore(s => s.blockedUsers);
+  const isBlocked = isDirectConversationBlocked(conversation, currentUserId, blockedUsers);
   const t = useTrans();
   const [profileUserId, setProfileUserId] = useState<string | null>(null);
 
@@ -237,8 +241,8 @@ export default function ChatHeader({
       <Actions>
         {isDirect ? (
           <>
-            <ActionBtn aria-label={t("CHAT.CALL_AUDIO")} onClick={() => conversationId && startCall(conversationId, "AUDIO")}><PhoneIcon fontSize="small" /></ActionBtn>
-            <ActionBtn aria-label={t("CHAT.CALL_VIDEO")} onClick={() => conversationId && startCall(conversationId, "VIDEO")}><VideoCallIcon fontSize="small" /></ActionBtn>
+            <ActionBtn disabled={isBlocked} aria-label={t("CHAT.CALL_AUDIO")} onClick={() => conversationId && startCall(conversationId, "AUDIO")}><PhoneIcon fontSize="small" /></ActionBtn>
+            <ActionBtn disabled={isBlocked} aria-label={t("CHAT.CALL_VIDEO")} onClick={() => conversationId && startCall(conversationId, "VIDEO")}><VideoCallIcon fontSize="small" /></ActionBtn>
           </>
         ) : (
           <>

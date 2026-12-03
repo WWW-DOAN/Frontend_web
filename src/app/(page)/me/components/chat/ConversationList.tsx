@@ -413,7 +413,7 @@ export default function ConversationList({ filterUnread = false }: ConversationL
               <ItemRow>
                 <AppAvatar 
                   src={avatarSrc}
-                  name={displayName} 
+                  name={displayName}
                   size={44} 
                   isGroup={isGroup}
                 />

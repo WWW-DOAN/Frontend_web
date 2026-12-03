@@ -44,6 +44,8 @@ function harness(overrides = {}) {
     close() { this.closed = true; }
   }
   const { matchesCall } = load('helpers/callSignal.ts', {});
+  const { isDirectConversationBlocked } = load('helpers/messageBlock.helpers.ts', {});
+  const blockedUsers = overrides.blocked ? [{ id: 'peer' }] : [];
   const mediaGlobals = {
     navigator: overrides.missingMediaDevices ? {} : { mediaDevices: { getUserMedia: async () => { mediaRequests++; if (overrides.mediaError) throw overrides.mediaError; return stream; } } },
     window: { isSecureContext: !overrides.insecure, location: { href: 'http://192.168.0.7:3000/me' } },
@@ -58,6 +60,12 @@ function harness(overrides = {}) {
   };
   const actions = load('action/call-1-1.action.ts', {
     '../store/useCallStore': { useCallStore: { getState: () => state } },
+    '../store/useChatStore': { useChatStore: { getState: () => ({
+      currentUserId: userId, conversationDetailById: {},
+      listConversation: [{ id: 'conversation', type: 'DIRECT', members: [{ userId }, { userId: 'peer' }] }],
+    }) } },
+    '../store/useFriendStore': { useFriendStore: { getState: () => ({ blockedUsers }) } },
+    '../helpers/messageBlock.helpers': { isDirectConversationBlocked },
     '../service/call-service': { callService: service },
     '../socket/socket': { sendSocketMessage: (destination, body) => signals.push({ destination, body }), subscribeToConversation() {} },
     '../utilities/utils': { getcurrentUserId: () => userId },
@@ -71,8 +79,30 @@ function harness(overrides = {}) {
     setTimeout: (fn, ms) => { const timer = { fn, ms }; timers.push(timer); return timer; },
     clearTimeout: (timer) => { if (timer) timer.cancelled = true; },
   });
-  return { actions, state, signals, errors, timers, switchUser: (id) => { userId = id; }, starts: () => starts, mediaRequests: () => mediaRequests };
+  return { actions, state, signals, errors, timers, unblock: () => { blockedUsers.length = 0; },
+    switchUser: (id) => { userId = id; }, starts: () => starts, mediaRequests: () => mediaRequests };
 }
+
+test('blocked direct calls and callbacks stop before requesting the microphone or contacting the server', async () => {
+  const h = harness({ blocked: true });
+  for (const type of ['AUDIO', 'VIDEO']) await h.actions.startCall('conversation', type);
+  assert.equal(h.mediaRequests(), 0);
+  assert.equal(h.starts(), 0);
+  assert.equal(h.signals.length, 0);
+  assert.ok(h.errors.every(message => message.includes('bỏ chặn')));
+  h.unblock();
+  await h.actions.startCall('conversation', 'AUDIO');
+  assert.equal(h.starts(), 1);
+});
+
+test('answering a pending call after blocking closes it without requesting the microphone', async () => {
+  const h = harness({ blocked: true });
+  h.state.initiateCall({ callId: 'pending', conversationId: 'conversation', type: 'VIDEO' });
+  await h.actions.answerCall('conversation', 'pending');
+  assert.equal(h.mediaRequests(), 0);
+  assert.equal(h.state.active, false);
+  assert.match(h.errors[0], /bỏ chặn/);
+});
 
 test('switching accounts does not treat the current account own hangup as a remote hangup', () => {
   const h = harness();
