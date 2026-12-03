@@ -97,12 +97,15 @@ async function main() {
     localStorage.setItem('language', 'vi');
   }, { viewer, token });
   const button = name => page.getByRole('button', { name, exact: true });
+  const contactsNav = () => page.locator('[aria-label^="Lời mời kết bạn:"]');
+  const openContacts = () => contactsNav().click();
+  const openChats = () => contactsNav().locator('xpath=preceding-sibling::*[1]').click();
   const open = async name => {
     await page.getByTestId('conversation').filter({ hasText: name }).first().click();
     await page.getByText(/Thông tin (hội thoại|nhóm)/, { exact: true }).waitFor();
   };
   try {
-    await page.goto(process.env.FRIEND_ACTIONS_UI_URL || 'http://localhost:3000/me');
+    await page.goto(process.env.FRIEND_ACTIONS_UI_URL || 'http://localhost:3000/me', { waitUntil: 'domcontentloaded', timeout: 60000 });
     await page.getByTestId('conversation').filter({ hasText: stranger.displayName }).first().click();
     if (!await button('Thêm bạn').count()) await button('Thông tin').click();
     await button('Thêm bạn').waitFor();
@@ -142,7 +145,7 @@ async function main() {
     assert.equal(await button('Thêm bạn').count(), 0);
     await page.keyboard.press('Escape');
     await page.getByRole('dialog', { name: 'Thêm thành viên', exact: true }).waitFor({ state: 'hidden' });
-    await page.getByTestId('ContactsOutlinedIcon').click();
+    await openContacts();
     const friendCard = () => page.locator('.MuiCard-root').filter({ hasText: friend.displayName });
     const removeDialog = () => page.getByRole('dialog', { name: 'Xác nhận xóa bạn', exact: true });
     const deletions = () => mutations.filter(item => item.method === 'DELETE');
@@ -181,11 +184,11 @@ async function main() {
     await friendCard().waitFor({ state: 'hidden' });
     assert.equal(deletions().length, 2, 'confirming and retrying must each send only one request');
     assert.ok(deletions().every(item => item.path === `/friends/${friend.id}`), 'only the selected friend may be removed');
-    await page.getByTestId('ChatOutlinedIcon').click();
+    await openChats();
     await open(friend.displayName);
     await button('Thêm bạn').waitFor();
 
-    await page.getByTestId('ContactsOutlinedIcon').click();
+    await openContacts();
     const strangerCard = () => page.locator('.MuiCard-root').filter({ hasText: stranger.displayName });
     const blockDialog = () => page.getByRole('dialog', { name: 'Chặn người dùng', exact: true });
     const unblockDialog = () => page.getByRole('dialog', { name: 'Bỏ chặn người dùng', exact: true });
@@ -220,6 +223,8 @@ async function main() {
     await open(stranger.displayName);
     await button('Bỏ chặn').waitFor();
     await page.getByText('Bạn đã chặn người này. Hãy bỏ chặn để gửi tin nhắn.', { exact: true }).waitFor();
+    assert.ok(await button('Gọi thoại').isDisabled(), 'blocking disables audio calls after reload');
+    assert.ok(await button('Gọi video').isDisabled(), 'blocking disables video calls after reload');
     assert.equal(await page.getByPlaceholder('Nhập tin nhắn...', { exact: true }).count(), 0, 'blocked direct chats must have no composer');
     assert.equal(await button('Thêm bạn').count(), 0, 'blocked state must survive a reload');
     await button('Bỏ chặn').click();
@@ -235,6 +240,8 @@ async function main() {
     await unblockDialog().waitFor({ state: 'hidden' });
     await button('Thêm bạn').waitFor();
     assert.equal(await page.getByPlaceholder('Nhập tin nhắn...', { exact: true }).isEnabled(), true, 'unblocking restores the composer');
+    assert.ok(await button('Gọi thoại').isEnabled(), 'unblocking restores audio calls');
+    assert.ok(await button('Gọi video').isEnabled(), 'unblocking restores video calls');
     assert.equal(friends.some(item => item.id === stranger.id), false, 'unblocking must not restore a friendship');
 
     await button('Chặn').click();
@@ -243,7 +250,9 @@ async function main() {
     await button('Bỏ chặn').waitFor();
     await page.getByText('Bạn đã chặn người này. Hãy bỏ chặn để gửi tin nhắn.', { exact: true }).waitFor();
     assert.equal(await page.getByPlaceholder('Nhập tin nhắn...', { exact: true }).count(), 0, 'blocking an open chat must remove its composer immediately');
-    await page.getByTestId('ContactsOutlinedIcon').click();
+    assert.ok(await button('Gọi thoại').isDisabled(), 'blocking an open chat immediately disables audio calls');
+    assert.ok(await button('Gọi video').isDisabled(), 'blocking an open chat immediately disables video calls');
+    await openContacts();
     await button('Người đã chặn').click();
     await strangerCard().getByRole('button', { name: 'Bỏ chặn', exact: true }).click();
     await unblockDialog().getByRole('button', { name: 'Bỏ chặn', exact: true }).click();

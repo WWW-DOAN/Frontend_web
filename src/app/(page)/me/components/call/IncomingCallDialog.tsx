@@ -17,6 +17,7 @@ import AppAvatar from "@/src/shared/component/Avatar";
 import { matchesCall } from "@/src/common/helpers/callSignal";
 import { getcurrentUserId } from "@/src/common/utilities/utils";
 import { callService } from "@/src/common/service/call-service";
+import { useFriendStore } from "@/src/common/store/useFriendStore";
 
 const pulseRing = keyframes`
   0% { transform: scale(1); opacity: 0.8; }
@@ -194,6 +195,8 @@ export default function IncomingCallDialog() {
     const incomingHandler = (e: Event) => {
       const detail = (e as CustomEvent).detail;
       if (detail.started_by === getcurrentUserId()) return;
+      if (detail.type !== "incoming_group_call"
+        && useFriendStore.getState().blockedUsers.some(user => user.id === detail.started_by)) return;
       const store = useCallStore.getState();
       if (store.status !== "idle") return;
       setData(detail);

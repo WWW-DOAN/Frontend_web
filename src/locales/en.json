@@ -356,7 +356,7 @@
   "FRIEND.BLOCK_TITLE": "Block user",
   "FRIEND.UNBLOCK_TITLE": "Unblock user",
   "CHAT.BLOCKED_BY_ME": "You blocked this person. Unblock them to send messages.",
-  "FRIEND.BLOCK_MESSAGE": "Block {{name}}? Your friendship and any pending requests between you will be removed. Neither person can send direct messages or friend requests to the other while blocked.",
+  "FRIEND.BLOCK_MESSAGE": "Block {{name}}? Your friendship and any pending requests between you will be removed. Neither person can send direct messages, make calls or send friend requests to the other while blocked.",
   "FRIEND.UNBLOCK_MESSAGE": "Unblock {{name}}? Unblocking will not restore your previous friendship or friend requests.",
   "FRIEND.BLOCK_SUCCESS": "User blocked",
   "FRIEND.UNBLOCK_SUCCESS": "User unblocked",
